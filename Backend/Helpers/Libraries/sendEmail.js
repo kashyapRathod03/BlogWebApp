@@ -15,7 +15,8 @@ const isMissingOrPlaceholder = (value) => {
 };
 
 const resolveSmtpConfig = () => {
-  const host = (process.env.SMTP_HOST || process.env.EMAIL_HOST || "").trim();
+  const configuredHost = (process.env.SMTP_HOST || process.env.EMAIL_HOST || "").trim();
+  const host = configuredHost || "smtp.hostinger.com";
   const user = (
     process.env.EMAIL_USERNAME ||
     process.env.SMTP_USER ||
@@ -31,7 +32,8 @@ const resolveSmtpConfig = () => {
   if (host.toLowerCase().includes("gmail") && /^[a-z0-9]{4}(?:\s[a-z0-9]{4}){3}$/i.test(pass)) {
     pass = pass.replace(/\s+/g, "");
   }
-  const port = Number.parseInt(process.env.SMTP_PORT || process.env.EMAIL_PORT, 10) || 587;
+  const defaultPort = host.toLowerCase() === "smtp.hostinger.com" ? 465 : 587;
+  const port = Number.parseInt(process.env.SMTP_PORT || process.env.EMAIL_PORT, 10) || defaultPort;
   const rawSecure = process.env.SMTP_SECURE;
   const secure =
     typeof rawSecure === "string" && rawSecure.trim() !== ""
