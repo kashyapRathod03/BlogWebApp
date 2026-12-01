@@ -61,7 +61,7 @@ const login  = asyncErrorWrapper (async(req,res,next) => {
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const forgotpassword = asyncErrorWrapper(async (req, res, next) => {
-    const { URI, FRONTEND_URL, EMAIL_USERNAME, EMAIL_FROM } = process.env;
+    const { URI, FRONTEND_URL, EMAIL_USERNAME, SMTP_USER, EMAIL_USER, EMAIL_FROM } = process.env;
 
     const resetEmail = typeof req.body.email === "string" ? req.body.email.trim() : "";
 
@@ -83,8 +83,10 @@ const forgotpassword = asyncErrorWrapper(async (req, res, next) => {
 
     const forwardedProto = (req.headers["x-forwarded-proto"] || req.protocol || "https").split(",")[0].trim();
     const requestOrigin = req.get("host") ? `${forwardedProto}://${req.get("host")}` : "";
-    const baseUrl = (FRONTEND_URL || URI || requestOrigin).replace(/\/+$/, "");
+    const configuredUri = FRONTEND_URL || (URI && !URI.includes("localhost:3000") ? URI : "");
+    const baseUrl = (configuredUri || req.headers.origin || requestOrigin || "https://techorcas.com").replace(/\/+$/, "");
     const resetPasswordUrl = `${baseUrl}/resetpassword?resetPasswordToken=${resetPasswordToken}`;
+    const senderUser = (EMAIL_USERNAME || SMTP_USER || EMAIL_USER || "").trim();
 
     const emailTemplate = `
     <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #111827;">
@@ -104,7 +106,7 @@ const forgotpassword = asyncErrorWrapper(async (req, res, next) => {
 
     try {
         await sendEmail({
-            from: EMAIL_FROM || (EMAIL_USERNAME ? `"TechOrcas" <${EMAIL_USERNAME.trim()}>` : undefined),
+            from: EMAIL_FROM || (senderUser ? `"TechOrcas" <${senderUser}>` : undefined),
             to: user.email,
             subject: "Reset Your TechOrcas Password",
             text: `Reset your TechOrcas password using this link (expires in 1 hour): ${resetPasswordUrl}`,
@@ -116,14 +118,27 @@ const forgotpassword = asyncErrorWrapper(async (req, res, next) => {
             message: "Password reset link sent to your email."
         });
     } catch (error) {
-        console.error("Forgot password email error:", error.message || error);
+        console.error("Forgot password email error:", {
+            code: error.code,
+            responseCode: error.responseCode,
+            message: error.message || String(error),
+        });
 
         user.resetPasswordToken = undefined;
         user.resetPasswordExpire = undefined;
 
         await user.save();
 
-        return next(new CustomError("Email could not be sent. Please check SMTP configuration or try again later.", 500));
+        let clientMessage = "Email could not be sent. Please check SMTP configuration or try again later.";
+        if (error.code === "SMTP_NOT_CONFIGURED") {
+            clientMessage = "Email service is not configured on the server. Please set valid SMTP_HOST, SMTP_PORT, EMAIL_USERNAME, and EMAIL_PASS environment variables.";
+        } else if (error.code === "EAUTH" || error.responseCode === 535) {
+            clientMessage = "Email could not be sent: SMTP authentication failed. Please check EMAIL_USERNAME and EMAIL_PASS (or App Password).";
+        } else if (["ETIMEDOUT", "ECONNREFUSED", "ESOCKET", "ENOTFOUND"].includes(error.code)) {
+            clientMessage = "Email could not be sent: Unable to reach the SMTP server. Please check SMTP_HOST, SMTP_PORT, and SMTP_SECURE.";
+        }
+
+        return next(new CustomError(clientMessage, 500));
     }
 });
 

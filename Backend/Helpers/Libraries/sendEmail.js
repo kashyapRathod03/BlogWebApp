@@ -5,37 +5,70 @@ const PLACEHOLDER_VALUES = new Set([
   "your_password",
   "your_hostinger_email_password",
   "example@gmail.com",
+  "your_email@gmail.com",
 ]);
 
 const isMissingOrPlaceholder = (value) => {
   if (!value || typeof value !== "string") return true;
   const trimmed = value.trim();
-  return !trimmed || PLACEHOLDER_VALUES.has(trimmed);
+  return !trimmed || PLACEHOLDER_VALUES.has(trimmed.toLowerCase());
+};
+
+const resolveSmtpConfig = () => {
+  const host = (process.env.SMTP_HOST || process.env.EMAIL_HOST || "").trim();
+  const user = (
+    process.env.EMAIL_USERNAME ||
+    process.env.SMTP_USER ||
+    process.env.EMAIL_USER ||
+    ""
+  ).trim();
+  let pass = (
+    process.env.EMAIL_PASS ||
+    process.env.SMTP_PASS ||
+    process.env.EMAIL_PASSWORD ||
+    ""
+  ).trim();
+  if (host.toLowerCase().includes("gmail") && /^[a-z0-9]{4}(?:\s[a-z0-9]{4}){3}$/i.test(pass)) {
+    pass = pass.replace(/\s+/g, "");
+  }
+  const port = Number.parseInt(process.env.SMTP_PORT || process.env.EMAIL_PORT, 10) || 587;
+  const rawSecure = process.env.SMTP_SECURE;
+  const secure =
+    typeof rawSecure === "string" && rawSecure.trim() !== ""
+      ? rawSecure.trim().toLowerCase() === "true"
+      : port === 465;
+
+  return { host, port, secure, user, pass };
 };
 
 const sendEmail = async (mailOptions) => {
-  const { SMTP_HOST, SMTP_PORT, SMTP_SECURE, EMAIL_USERNAME, EMAIL_PASS } = process.env;
+  const { host, port, secure, user, pass } = resolveSmtpConfig();
 
-  if (isMissingOrPlaceholder(SMTP_HOST)) {
-    throw new Error("SMTP configuration error: SMTP_HOST is not configured.");
+  if (isMissingOrPlaceholder(host)) {
+    const err = new Error("SMTP configuration error: SMTP_HOST is not configured.");
+    err.code = "SMTP_NOT_CONFIGURED";
+    throw err;
   }
-  if (isMissingOrPlaceholder(EMAIL_USERNAME)) {
-    throw new Error("SMTP configuration error: EMAIL_USERNAME is not configured.");
+  if (isMissingOrPlaceholder(user)) {
+    const err = new Error("SMTP configuration error: EMAIL_USERNAME is not configured.");
+    err.code = "SMTP_NOT_CONFIGURED";
+    throw err;
   }
-  if (isMissingOrPlaceholder(EMAIL_PASS)) {
-    throw new Error("SMTP configuration error: EMAIL_PASS is not configured (still empty or placeholder).");
+  if (isMissingOrPlaceholder(pass)) {
+    const err = new Error("SMTP configuration error: EMAIL_PASS is not configured (still empty or placeholder).");
+    err.code = "SMTP_NOT_CONFIGURED";
+    throw err;
   }
-
-  const port = Number.parseInt(SMTP_PORT, 10) || 587;
-  const secure = SMTP_SECURE !== undefined ? SMTP_SECURE === "true" : port === 465;
 
   const transporter = nodemailer.createTransport({
-    host: SMTP_HOST.trim(),
+    host,
     port,
     secure,
+    requireTLS: !secure && port === 587,
+    family: 4,
     auth: {
-      user: EMAIL_USERNAME.trim(),
-      pass: EMAIL_PASS,
+      user,
+      pass,
     },
     connectionTimeout: 10000,
     greetingTimeout: 10000,
@@ -43,12 +76,16 @@ const sendEmail = async (mailOptions) => {
     tls: { rejectUnauthorized: false },
   });
 
-  const info = await transporter.sendMail(mailOptions);
+  const finalMailOptions = {
+    ...mailOptions,
+    from: mailOptions.from || `"TechOrcas" <${user}>`,
+  };
+
+  const info = await transporter.sendMail(finalMailOptions);
 
   console.log(`Message sent: ${info.messageId}`);
   return info;
 };
 
 module.exports = sendEmail;
-
-
+module.exports.resolveSmtpConfig = resolveSmtpConfig;
