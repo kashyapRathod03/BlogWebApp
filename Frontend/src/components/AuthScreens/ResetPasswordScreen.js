@@ -14,12 +14,21 @@ const ResetPasswordScreen = () => {
   const [loading, setLoading] = useState(false);
 
   const search = useLocation().search;
-  const token = new URLSearchParams(search).get("resetPasswordToken") || search.split("=")[1] || "";
+  const queryParams = new URLSearchParams(search);
+  const token = (queryParams.get("resetPasswordToken") || "").trim();
 
   const resetPasswordHandler = async (e) => {
     e.preventDefault();
     setError("");
     setSuccess("");
+
+    if (!token) {
+      return setError("Reset token is missing or invalid. Please request a new reset link.");
+    }
+
+    if (password.length < 6) {
+      return setError("Password must be at least 6 characters long.");
+    }
 
     if (password !== confirmPassword) {
       setPassword("");
@@ -30,10 +39,12 @@ const ResetPasswordScreen = () => {
     setLoading(true);
     try {
       const { data } = await axios.put(
-        `/auth/resetpassword?resetPasswordToken=${token}`,
+        `/auth/resetpassword?resetPasswordToken=${encodeURIComponent(token)}`,
         { password }
       );
       setSuccess(data.message || "Password reset successfully.");
+      setPassword("");
+      setConfirmPassword("");
     } catch (err) {
       setError(err.response?.data?.error || "Unable to reset password.");
     } finally {
@@ -57,6 +68,14 @@ const ResetPasswordScreen = () => {
             Choose a strong new password for your account.
           </p>
 
+          {!token && !success && (
+            <div className="to-alert to-alert--error">
+              <span>Invalid or missing password reset link.</span>
+              <Link to="/forgotpassword" style={{ textDecoration: "underline" }}>
+                Request New Link
+              </Link>
+            </div>
+          )}
           {error && <div className="to-alert to-alert--error">{error}</div>}
           {success && (
             <div className="to-alert to-alert--success">

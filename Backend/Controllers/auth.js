@@ -58,97 +58,110 @@ const login  = asyncErrorWrapper (async(req,res,next) => {
 
 
 
-const forgotpassword  = asyncErrorWrapper( async (req,res,next) => {
-    const {URI,EMAIL_USERNAME} = process.env ; 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-    const resetEmail = req.body.email  ;
+const forgotpassword = asyncErrorWrapper(async (req, res, next) => {
+    const { URI, FRONTEND_URL, EMAIL_USERNAME, EMAIL_FROM } = process.env;
 
-    const user = await User.findOne({email : resetEmail})
+    const resetEmail = typeof req.body.email === "string" ? req.body.email.trim() : "";
 
-    if(!user ) {
-        return next(new CustomError( "There is no user with that email",400))
+    if (!resetEmail) {
+        return next(new CustomError("Please provide an email address", 400));
+    }
+
+    const user = await User.findOne({
+        email: { $regex: new RegExp(`^${escapeRegex(resetEmail)}$`, "i") }
+    });
+
+    if (!user) {
+        return next(new CustomError("There is no user with that email", 400));
     }
 
     const resetPasswordToken = user.getResetPasswordTokenFromUser();
 
-    await user.save()  ;
+    await user.save();
 
-    const resetPasswordUrl = `${URI}/resetpassword?resetPasswordToken=${resetPasswordToken}`
+    const forwardedProto = (req.headers["x-forwarded-proto"] || req.protocol || "https").split(",")[0].trim();
+    const requestOrigin = req.get("host") ? `${forwardedProto}://${req.get("host")}` : "";
+    const baseUrl = (FRONTEND_URL || URI || requestOrigin).replace(/\/+$/, "");
+    const resetPasswordUrl = `${baseUrl}/resetpassword?resetPasswordToken=${resetPasswordToken}`;
 
     const emailTemplate = `
-    <h3 style="color : red "> Reset Your Password </h3>
-    <p> This <a href=${resetPasswordUrl}   
-     target='_blank'  >Link </a> will expire in 1 hours </p> 
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #111827;">
+      <h2 style="color: #0A0F29;">Reset Your TechOrcas Password</h2>
+      <p>We received a request to reset the password for your account (${user.email}).</p>
+      <p style="margin: 24px 0;">
+        <a href="${resetPasswordUrl}" target="_blank" rel="noopener noreferrer"
+           style="background-color: #00C9C8; color: #061024; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: 600; display: inline-block;">
+          Reset Password
+        </a>
+      </p>
+      <p>Or copy and paste this link into your browser:</p>
+      <p style="word-break: break-all; color: #2563EB;">${resetPasswordUrl}</p>
+      <p style="font-size: 13px; color: #6B7280;">This link will expire in 1 hour. If you did not request this, you can safely ignore this email.</p>
+    </div>
     `;
 
     try {
-
-        sendEmail({
-            from: EMAIL_USERNAME,
-            to: resetEmail, 
-            subject: " ✔ Reset Your Password  ✔", 
+        await sendEmail({
+            from: EMAIL_FROM || (EMAIL_USERNAME ? `"TechOrcas" <${EMAIL_USERNAME.trim()}>` : undefined),
+            to: user.email,
+            subject: "Reset Your TechOrcas Password",
+            text: `Reset your TechOrcas password using this link (expires in 1 hour): ${resetPasswordUrl}`,
             html: emailTemplate
-        })
+        });
 
-        return res.status(200)
-        .json({
+        return res.status(200).json({
             success: true,
-            message: "Email Send"
-        })
+            message: "Password reset link sent to your email."
+        });
+    } catch (error) {
+        console.error("Forgot password email error:", error.message || error);
 
-    }
-
-    catch(error ) {
-
-        user.resetPasswordToken = undefined ;
-        user.resetPasswordExpire = undefined  ;
+        user.resetPasswordToken = undefined;
+        user.resetPasswordExpire = undefined;
 
         await user.save();
-   
-        return next(new CustomError('Email could not be send ', 500))
+
+        return next(new CustomError("Email could not be sent. Please check SMTP configuration or try again later.", 500));
+    }
+});
+
+
+const resetpassword = asyncErrorWrapper(async (req, res, next) => {
+    const newPassword = req.body.newPassword || req.body.password;
+    const rawToken = req.query.resetPasswordToken;
+    const resetPasswordToken = typeof rawToken === "string" ? rawToken.trim() : "";
+
+    if (!resetPasswordToken) {
+        return next(new CustomError("Please provide a valid token", 400));
     }
 
-
-
-})
-
-
-const resetpassword  =asyncErrorWrapper(  async (req,res,next) => {
-
-    const newPassword = req.body.newPassword || req.body.password
-
-    const {resetPasswordToken} = req.query
-
-    if(!resetPasswordToken) {
-
-        return next(new CustomError("Please provide a valid token ",400))
+    if (!newPassword || typeof newPassword !== "string" || newPassword.length < 6) {
+        return next(new CustomError("Please provide a password with at least 6 characters", 400));
     }
 
     const user = await User.findOne({
+        resetPasswordToken: resetPasswordToken,
+        resetPasswordExpire: { $gt: Date.now() }
+    });
 
-        resetPasswordToken :resetPasswordToken ,
-        resetPasswordExpire : { $gt: Date.now() }
-
-    })
-    
-    if(!user) {
-        return next(new CustomError("Invalid token or Session Expired" ,400))
+    if (!user) {
+        return next(new CustomError("Invalid token or Session Expired", 400));
     }
 
+    user.password = newPassword;
 
-    user.password = newPassword ; 
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
 
-    user.resetPasswordToken = undefined 
-    user.resetPasswordExpire = undefined
-
-    await user.save() ; 
+    await user.save();
 
     return res.status(200).json({
-        success :true ,
-        message : "Reset Password access successfull"
-    })
-
-})
+        success: true,
+        message: "Reset Password access successfull"
+    });
+});
 
 
 module.exports ={

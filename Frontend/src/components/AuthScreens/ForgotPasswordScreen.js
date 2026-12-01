@@ -17,10 +17,16 @@ const ForgotPasswordScreen = () => {
     e.preventDefault();
     setError("");
     setSuccess("");
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      return setError("Please enter your email address.");
+    }
+
     setLoading(true);
 
     try {
-      const { data } = await axios.post("/auth/forgotpassword", { email });
+      const { data } = await axios.post("/auth/forgotpassword", { email: trimmedEmail });
       setSuccess(data.message || "Reset password link sent to your email.");
     } catch (err) {
       setError(err.response?.data?.error || "Unable to process password reset request.");

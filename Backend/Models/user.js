@@ -87,7 +87,8 @@ UserSchema.methods.getResetPasswordTokenFromUser =function(){
 
     this.resetPasswordToken = resetPasswordToken
     
-    this.resetPasswordExpire =Date.now()+ parseInt(RESET_PASSWORD_EXPIRE)
+    const expireMs = Number.parseInt(RESET_PASSWORD_EXPIRE, 10)
+    this.resetPasswordExpire = Date.now() + (Number.isFinite(expireMs) && expireMs > 0 ? expireMs : 3600000)
 
     return resetPasswordToken
 }

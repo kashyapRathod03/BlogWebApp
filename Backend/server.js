@@ -24,6 +24,7 @@ for (const envPath of envPaths) {
 }
 
 const { UPLOAD_DIR } = require("./Config/upload");
+const seoRoute = require("./Routers/seo");
 
 connectDatabase();
 
@@ -81,6 +82,9 @@ app.get(["/api/health", "/health"], cacheNoStore, (req, res) => {
   });
 });
 
+// Dynamic SEO Routes (MUST be mounted before express.static and SPA catch-all)
+app.use("/", seoRoute);
+
 // Mount API & Feature Routes
 app.use("/", IndexRoute);
 
@@ -127,6 +131,8 @@ if (distDir) {
   // Catch-all SPA fallback route for React Router URLs (/article/*, /dashboard, etc.)
   app.get("*", (req, res, next) => {
     if (
+      req.path === "/sitemap.xml" ||
+      req.path === "/robots.txt" ||
       req.path.startsWith("/api") ||
       req.path.startsWith("/auth") ||
       req.path.startsWith("/story") ||
