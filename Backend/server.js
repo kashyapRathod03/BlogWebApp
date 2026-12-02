@@ -25,6 +25,10 @@ for (const envPath of envPaths) {
 
 const { UPLOAD_DIR } = require("./Config/upload");
 const seoRoute = require("./Routers/seo");
+const {
+  injectSeoIntoHtml,
+  buildSeoDataForRequest,
+} = require("./Helpers/seo/seoHtmlHelper");
 
 connectDatabase();
 
@@ -128,11 +132,15 @@ if (distDir) {
     })
   );
 
-  // Catch-all SPA fallback route for React Router URLs (/article/*, /dashboard, etc.)
-  app.get("*", (req, res, next) => {
+  // Catch-all SPA fallback route for React Router URLs (/blog/*, /article/*, /dashboard, etc.)
+  const indexHtmlPath = path.join(distDir, "index.html");
+
+  app.get("*", async (req, res, next) => {
     if (
       req.path === "/sitemap.xml" ||
       req.path === "/robots.txt" ||
+      req.path === "/llms.txt" ||
+      req.path === "/llms-full.txt" ||
       req.path.startsWith("/api") ||
       req.path.startsWith("/auth") ||
       req.path.startsWith("/story") ||
@@ -145,8 +153,19 @@ if (distDir) {
       return next();
     }
 
-    res.setHeader("Cache-Control", "no-cache, must-revalidate");
-    res.sendFile(path.join(distDir, "index.html"));
+    try {
+      const baseHtml = await fs.promises.readFile(indexHtmlPath, "utf8");
+      const seoData = await buildSeoDataForRequest(req.path);
+      const enrichedHtml = injectSeoIntoHtml(baseHtml, seoData);
+
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      return res.status(200).send(enrichedHtml);
+    } catch (err) {
+      console.error("SEO HTML injection fallback:", err.message);
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      return res.sendFile(indexHtmlPath);
+    }
   });
 }
 
