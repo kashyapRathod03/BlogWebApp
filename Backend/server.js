@@ -125,9 +125,16 @@ if (distDir) {
       immutable: true,
       index: false,
       setHeaders: (res, filePath) => {
+        const baseName = path.basename(filePath);
         if (filePath.endsWith("index.html")) {
           // Serve index.html with no-cache so deployments reflect immediately
           res.setHeader("Cache-Control", "no-cache, must-revalidate");
+        } else if (
+          /^(favicon\.ico|favicon-48x48\.png|favicon-96x96\.png|apple-touch-icon\.png|logo192\.png|logo512\.png|manifest\.json|company-logo\.png)$/.test(
+            baseName
+          )
+        ) {
+          res.setHeader("Cache-Control", "public, max-age=86400");
         } else if (
           filePath.includes("/assets/") ||
           filePath.includes("\\assets\\") ||
