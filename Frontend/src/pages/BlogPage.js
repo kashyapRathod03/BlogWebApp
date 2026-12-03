@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { FiSearch, FiEdit3, FiChevronLeft, FiChevronRight, FiHeart, FiMessageSquare } from "react-icons/fi";
 import { BLOG_CATEGORIES } from "../data/siteData";
 import { AuthContext } from "../Context/AuthContext";
@@ -21,6 +22,7 @@ const BlogPage = () => {
   const { activeUser } = useContext(AuthContext);
   const location = useLocation();
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
 
   const params = new URLSearchParams(location.search);
   const searchKey = params.get("search") || "";
@@ -134,17 +136,23 @@ const BlogPage = () => {
         <div className="to-container">
           {/* Category Navigation */}
           <div className="to-filter-bar" style={{ marginBottom: 24 }} role="tablist" aria-label="Blog Categories">
-            {BLOG_CATEGORIES.map((category) => (
-              <button
+            {BLOG_CATEGORIES.map((category, idx) => (
+              <motion.button
                 key={category}
                 type="button"
                 role="tab"
                 aria-selected={categoryParam === category}
                 className={`to-filter-pill ${categoryParam === category ? "to-filter-pill--active" : ""}`}
                 onClick={() => updateQuery(searchKey, category, labelParam, 1)}
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.32, delay: Math.min(idx, 6) * 0.04 }}
+                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
               >
                 {category}
-              </button>
+              </motion.button>
             ))}
           </div>
 
@@ -210,8 +218,8 @@ const BlogPage = () => {
                       : "Latest Articles"}
                   </h2>
                   <div className="to-grid-3">
-                    {gridStories.map((story) => (
-                      <BlogCard key={story._id} story={story} />
+                    {gridStories.map((story, idx) => (
+                      <BlogCard key={story._id} story={story} index={idx} />
                     ))}
                   </div>
                 </div>

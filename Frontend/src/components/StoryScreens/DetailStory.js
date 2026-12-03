@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, { useEffect, useMemo, useRef, useState, useContext } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
+import { motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
 import {
   FiArrowLeft,
   FiArrowRight,
@@ -35,6 +36,30 @@ import OptimizedImage from "../common/OptimizedImage";
 import "../../Css/DetailStory.css";
 import "../../Css/Pages.css";
 
+const ArticleReadingProgress = ({ targetRef }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ["start start", "end end"],
+  });
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 28,
+    restDelta: 0.001,
+  });
+
+  return (
+    <motion.div
+      className="to-article-reading-progress"
+      aria-hidden="true"
+      style={{
+        scaleX: shouldReduceMotion ? scrollYProgress : scaleX,
+        transformOrigin: "0% 50%",
+      }}
+    />
+  );
+};
+
 const DetailStory = () => {
   const { activeUser, refreshAuth } = useContext(AuthContext);
   const [likeStatus, setLikeStatus] = useState(false);
@@ -47,6 +72,8 @@ const DetailStory = () => {
   const [activeHeadingId, setActiveHeadingId] = useState("");
   const [copiedUrl, setCopiedUrl] = useState(false);
   const proseRef = useRef(null);
+  const articlePageRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
 
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -276,7 +303,8 @@ const DetailStory = () => {
   };
 
   return (
-    <main className="to-article-page">
+    <main ref={articlePageRef} className="to-article-page">
+      <ArticleReadingProgress targetRef={articlePageRef} />
       <SEOHead
         title={story.title}
         description={story.searchDescription || story.excerpt || excerpt}
@@ -287,7 +315,12 @@ const DetailStory = () => {
       />
 
       <div className="to-container">
-        <header className="to-article-header">
+        <motion.header
+          className="to-article-header"
+          initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        >
           <Breadcrumb
             items={[
               { label: "Home", to: "/" },
@@ -406,7 +439,7 @@ const DetailStory = () => {
               )}
             </div>
           </div>
-        </header>
+        </motion.header>
 
         <div className="to-article-layout">
           <div>
@@ -439,14 +472,20 @@ const DetailStory = () => {
             )}
 
             {story.image && (
-              <OptimizedImage
-                className="to-article-hero-img"
-                src={getImageUrl(story.image)}
-                alt={story.title}
-                variant="full"
-                fetchpriority="high"
-                loading="eager"
-              />
+              <motion.div
+                initial={shouldReduceMotion ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 18, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <OptimizedImage
+                  className="to-article-hero-img"
+                  src={getImageUrl(story.image)}
+                  alt={story.title}
+                  variant="full"
+                  fetchpriority="high"
+                  loading="eager"
+                />
+              </motion.div>
             )}
 
             <article

@@ -1,10 +1,12 @@
 import React, { useEffect } from "react";
 import axios from "axios";
 import { BrowserRouter as Router, Routes, Route, Outlet } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import PrivateRoute from "./components/Routing/PrivateRoute";
 import Header from "./components/GeneralScreens/Header";
 import Footer from "./components/GeneralScreens/Footer";
 import ScrollToTop from "./components/UI/ScrollToTop";
+import SmoothScrollProvider from "./components/common/SmoothScrollProvider";
 
 // Centralized Smart API Base URL (Hostinger unified vs. Render backup)
 export const API_URL =
@@ -66,9 +68,11 @@ const App = () => {
   }, []);
 
   return (
-    <Router>
-      <ScrollToTop />
-      <div className="App">
+    <MotionConfig reducedMotion="user">
+      <SmoothScrollProvider>
+        <Router>
+          <ScrollToTop />
+          <div className="App">
       <Routes>
         <Route path="/" element={<LayoutsWithHeader />}>
           {/* Agency & Publication Routes */}
@@ -111,9 +115,11 @@ const App = () => {
         <Route path="/register" element={<RegisterScreen />} />
         <Route path="/forgotpassword" element={<ForgotPasswordScreen />} />
         <Route path="/resetpassword" element={<ResetPasswordScreen />} />
-      </Routes>
-    </div>
-  </Router>
+          </Routes>
+          </div>
+        </Router>
+      </SmoothScrollProvider>
+    </MotionConfig>
   );
 };
 

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { motion, useReducedMotion } from "framer-motion";
 import { FiArrowRight, FiCheckCircle } from "react-icons/fi";
 import {
   TRUST_LABELS,
@@ -21,11 +22,22 @@ import CTASection from "../components/UI/CTASection";
 import EmptyState from "../components/UI/EmptyState";
 import LoadingState from "../components/UI/LoadingState";
 import SEOHead from "../components/UI/SEOHead";
+import TechorcasRobot from "../components/common/TechorcasRobot";
 import "../Css/Pages.css";
+
+const HERO_HEADLINE_LINES = [
+  { text: "Building Intelligent", accent: false },
+  { text: "Digital Solutions for a", accent: false },
+  { text: "Smarter Future.", accent: true },
+];
+
+const APPLE_EASE = [0.22, 1, 0.36, 1];
 
 const HomePage = () => {
   const [latestStories, setLatestStories] = useState([]);
   const [storiesLoading, setStoriesLoading] = useState(true);
+  const heroRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     let active = true;
@@ -55,20 +67,61 @@ const HomePage = () => {
         canonicalPath="/"
       />
 
-      {/* Section 1: Hero */}
-      <section className="to-hero">
+      {/* Section 1: Hero with Kinetic Masked Headline & Interactive Techorcas AI Robot */}
+      <section ref={heroRef} className="to-hero">
         <div className="to-container to-hero__grid">
-          <div className="to-fade-in">
-            <span className="to-eyebrow">Software Engineering &amp; AI Solutions</span>
+          <div>
+            <motion.span
+              className="to-eyebrow"
+              initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: APPLE_EASE }}
+            >
+              Software Engineering &amp; AI Solutions
+            </motion.span>
+
             <h1 className="to-hero__title">
-              Building Intelligent Digital Solutions for a{" "}
-              <span className="to-gradient-text">Smarter Future.</span>
+              {HERO_HEADLINE_LINES.map((line, index) => (
+                <span key={line.text} className="to-mask-line">
+                  <motion.span
+                    className={`to-mask-line__inner ${line.accent ? "to-gradient-text" : ""}`}
+                    initial={shouldReduceMotion ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0 }}
+                    animate={{ y: "0%", opacity: 1 }}
+                    transition={{
+                      duration: 0.62,
+                      delay: index * 0.06,
+                      ease: APPLE_EASE,
+                    }}
+                  >
+                    {line.text}
+                  </motion.span>
+                  {index < HERO_HEADLINE_LINES.length - 1 ? " " : null}
+                </span>
+              ))}
             </h1>
-            <p className="to-hero__desc">
-              From custom software and web applications to AI-powered automation, we help
-              businesses transform ideas into scalable digital products.
-            </p>
-            <div className="to-hero__actions">
+
+            <div className="to-mask-line" style={{ display: "block" }}>
+              <motion.p
+                className="to-hero__desc"
+                initial={shouldReduceMotion ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0 }}
+                animate={{ y: "0%", opacity: 1 }}
+                transition={{
+                  duration: 0.62,
+                  delay: 0.22,
+                  ease: APPLE_EASE,
+                }}
+              >
+                From custom software and web applications to AI-powered automation, we help
+                businesses transform ideas into scalable digital products.
+              </motion.p>
+            </div>
+
+            <motion.div
+              className="to-hero__actions"
+              initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.3, ease: APPLE_EASE }}
+            >
               <Button to="/services" variant="primary" size="lg">
                 <span>Explore Our Services</span>
                 <FiArrowRight size={17} aria-hidden="true" />
@@ -76,46 +129,22 @@ const HomePage = () => {
               <Button to="/contact" variant="secondary" size="lg">
                 Let&apos;s Discuss Your Project
               </Button>
-            </div>
+            </motion.div>
           </div>
 
-          <div className="to-hero__visual to-fade-in" aria-label="TechOrcas Architecture Overview">
-            <div className="to-arch-header">
-              <div className="to-arch-dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <span>techorcas.system.topology</span>
-            </div>
+          <div className="to-hero__mascot-col" aria-label="TechOrcas AI Mascot & Architecture">
+            <TechorcasRobot heroRef={heroRef} />
 
-            <div className="to-arch-nodes">
-              <div className="to-arch-node to-arch-node--teal">
-                <span className="to-arch-node__label">01 / CLIENT LAYER</span>
-                <span className="to-arch-node__value">React &amp; TypeScript UI</span>
-              </div>
-              <div className="to-arch-node to-arch-node--purple">
-                <span className="to-arch-node__label">02 / INTELLIGENCE</span>
-                <span className="to-arch-node__value">Spring AI + RAG Agents</span>
-              </div>
-              <div className="to-arch-node">
-                <span className="to-arch-node__label">03 / CORE SERVICES</span>
-                <span className="to-arch-node__value">Spring Boot &amp; Node.js APIs</span>
-              </div>
-              <div className="to-arch-node">
-                <span className="to-arch-node__label">04 / DATA &amp; OPS</span>
-                <span className="to-arch-node__value">PostgreSQL · MongoDB · Docker</span>
-              </div>
-            </div>
-
-            <pre className="to-arch-code">
-              <code>{`POST /api/workflows/execute
-{
-  "pipeline": "document-rag-sync",
-  "engine": "spring-ai + postgresql",
-  "verification": "schema-validated"
-}`}</code>
-            </pre>
+            <motion.div
+              className="to-hero__telemetry"
+              initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.42, ease: APPLE_EASE }}
+            >
+              <span className="to-badge to-badge--teal">Spring AI + RAG</span>
+              <span className="to-badge to-badge--purple">React + Node.js</span>
+              <span className="to-badge">MongoDB · Docker</span>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -124,11 +153,18 @@ const HomePage = () => {
       <section className="to-trust-strip" aria-label="Core Capabilities">
         <div className="to-container">
           <div className="to-trust-strip__list">
-            {TRUST_LABELS.map((label) => (
-              <div key={label} className="to-trust-strip__item">
+            {TRUST_LABELS.map((label, idx) => (
+              <motion.div
+                key={label}
+                className="to-trust-strip__item"
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: idx * 0.06, ease: APPLE_EASE }}
+              >
                 <span className="to-trust-strip__dot" aria-hidden="true" />
                 <span>{label}</span>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -144,13 +180,22 @@ const HomePage = () => {
           />
 
           <div className="to-bento-grid">
-            {HOME_SERVICES_BENTO.map((service) => (
-              <div
+            {HOME_SERVICES_BENTO.map((service, idx) => (
+              <motion.div
                 key={service.slug}
                 className={service.size === "wide" ? "to-bento-wide" : "to-bento-standard"}
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.46,
+                  delay: Math.min(idx, 5) * 0.07,
+                  ease: APPLE_EASE,
+                }}
+                whileHover={shouldReduceMotion ? undefined : { y: -4 }}
               >
                 <ServiceCard service={service} />
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -167,14 +212,21 @@ const HomePage = () => {
           />
 
           <div className="to-grid-4">
-            {WHY_TECHORCAS.map((item) => (
-              <article key={item.title} className="to-card">
+            {WHY_TECHORCAS.map((item, idx) => (
+              <motion.article
+                key={item.title}
+                className="to-card"
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.44, delay: idx * 0.07, ease: APPLE_EASE }}
+              >
                 <div className="to-icon-box">
                   <IconResolver name={item.icon} size={20} />
                 </div>
                 <h3 style={{ fontSize: "1.12rem", marginBottom: 10 }}>{item.title}</h3>
                 <p style={{ fontSize: "0.92rem", marginBottom: 0 }}>{item.description}</p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>
@@ -190,8 +242,18 @@ const HomePage = () => {
           />
 
           <div className="to-grid-3">
-            {FEATURED_SOLUTIONS_SUMMARY.map((sol) => (
-              <article key={sol.id} className="to-card to-card--interactive" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {FEATURED_SOLUTIONS_SUMMARY.map((sol, idx) => (
+              <motion.article
+                key={sol.id}
+                className="to-card to-card--interactive to-card--motion"
+                style={{ display: "flex", flexDirection: "column", gap: 12 }}
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: idx * 0.07, ease: APPLE_EASE }}
+                whileHover={shouldReduceMotion ? undefined : { y: -6, scale: 1.01 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+              >
                 <span className="to-badge to-badge--purple" style={{ alignSelf: "flex-start" }}>
                   {sol.category}
                 </span>
@@ -202,7 +264,7 @@ const HomePage = () => {
                     <TechnologyBadge key={t} name={t} />
                   ))}
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
 
@@ -225,8 +287,16 @@ const HomePage = () => {
           />
 
           <div className="to-stack-grid">
-            {TECH_STACK_CATEGORIES.map((group) => (
-              <div key={group.category} className="to-card" style={{ padding: 24 }}>
+            {TECH_STACK_CATEGORIES.map((group, idx) => (
+              <motion.div
+                key={group.category}
+                className="to-card"
+                style={{ padding: 24 }}
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.44, delay: idx * 0.07, ease: APPLE_EASE }}
+              >
                 <h3
                   style={{
                     fontSize: "0.95rem",
@@ -251,7 +321,7 @@ const HomePage = () => {
                     />
                   ))}
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -267,15 +337,22 @@ const HomePage = () => {
           />
 
           <div className="to-process-timeline">
-            {DEVELOPMENT_PROCESS.map((stage) => (
-              <div key={stage.step} className="to-process-step">
+            {DEVELOPMENT_PROCESS.map((stage, idx) => (
+              <motion.div
+                key={stage.step}
+                className="to-process-step"
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.44, delay: idx * 0.07, ease: APPLE_EASE }}
+              >
                 <span className="to-process-step__num">
                   <FiCheckCircle size={15} aria-hidden="true" />
                   STEP {stage.step}
                 </span>
                 <h3 style={{ fontSize: "1.2rem", marginBottom: 8 }}>{stage.title}</h3>
                 <p style={{ fontSize: "0.92rem", marginBottom: 0 }}>{stage.description}</p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -292,8 +369,17 @@ const HomePage = () => {
           />
 
           <div className="to-grid-3">
-            {PORTFOLIO_PROJECTS.slice(0, 3).map((project) => (
-              <ProjectCard key={project.slug} project={project} />
+            {PORTFOLIO_PROJECTS.slice(0, 3).map((project, idx) => (
+              <motion.div
+                key={project.slug}
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: idx * 0.07, ease: APPLE_EASE }}
+                whileHover={shouldReduceMotion ? undefined : { y: -5 }}
+              >
+                <ProjectCard project={project} />
+              </motion.div>
             ))}
           </div>
 
@@ -338,8 +424,8 @@ const HomePage = () => {
             <LoadingState message="Loading latest articles..." />
           ) : latestStories.length > 0 ? (
             <div className="to-grid-3">
-              {latestStories.map((story) => (
-                <BlogCard key={story._id} story={story} />
+              {latestStories.map((story, idx) => (
+                <BlogCard key={story._id} story={story} index={idx} />
               ))}
             </div>
           ) : (

@@ -54,6 +54,162 @@
   gap: 14px;
 }
 
+/* Kinetic Masked Headline Reveal */
+.to-mask-line {
+  display: block;
+  overflow: hidden;
+}
+
+.to-mask-line__inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Interactive Techorcas AI Robot Stage */
+.to-hero__mascot-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+}
+
+.to-robot-stage {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px 12px;
+  will-change: transform, opacity;
+}
+
+.to-robot-halo {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 40% 40%, rgba(0, 201, 200, 0.24), transparent 62%),
+    radial-gradient(circle at 65% 65%, rgba(168, 116, 255, 0.22), transparent 66%);
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.to-robot-sonar {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 201, 200, 0.55);
+  box-shadow: 0 0 28px rgba(0, 201, 200, 0.28);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.to-robot-speech {
+  position: absolute;
+  top: -8px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 22, 54, 0.92);
+  border: 1px solid rgba(0, 201, 200, 0.45);
+  box-shadow: 0 10px 28px rgba(3, 6, 18, 0.55);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: calc(100vw - 48px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.to-robot-speech__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 0 10px var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.to-robot-trigger {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: inherit;
+  outline-offset: 6px;
+}
+
+.to-robot-float {
+  width: min(300px, 78vw);
+  will-change: transform;
+}
+
+.to-robot-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.to-robot-status {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(21, 27, 53, 0.85);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(10px);
+}
+
+.to-robot-status__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.to-robot-status__pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 0 8px var(--accent-primary);
+}
+
+.to-robot-status__hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  border-left: 1px solid var(--border-subtle);
+  padding-left: 10px;
+}
+
+.to-hero__telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
 /* Abstract Node Architecture Visualization */
 .to-hero__visual {
   position: relative;

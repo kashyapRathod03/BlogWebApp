@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext, useRef } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
 import {
   FiChevronDown,
   FiMenu,
@@ -51,9 +52,17 @@ const Header = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -77,6 +86,14 @@ const Header = () => {
   return (
     <>
       <header className={`to-header ${scrolled ? "to-header--scrolled" : ""}`}>
+        <motion.div
+          className="to-scroll-progress"
+          aria-hidden="true"
+          style={{
+            scaleX: shouldReduceMotion ? scrollYProgress : scaleX,
+            transformOrigin: "0% 50%",
+          }}
+        />
         <div className="to-container to-header__inner">
           <Link to="/" aria-label="TechOrcas Home">
             <Logo />

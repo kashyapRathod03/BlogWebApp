@@ -279,11 +279,42 @@
 
 /* Blog Card & Featured Article */
 .to-blog-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 0;
   overflow: hidden;
   height: 100%;
+  will-change: transform;
+}
+
+.to-card--motion:hover {
+  transform: none;
+}
+
+.to-spotlight-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(0, 201, 200, 0.18) 0%,
+    rgba(168, 116, 255, 0.10) 42%,
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 220ms ease;
+  will-change: transform, opacity;
+}
+
+.to-blog-card__media,
+.to-blog-card__body {
+  position: relative;
+  z-index: 2;
 }
 
 .to-blog-card__media {

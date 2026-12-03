@@ -8,7 +8,11 @@ const ScrollToTop = () => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
+    if (window.__lenis) {
+      window.__lenis.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
   }, [pathname]);
 
   useEffect(() => {
@@ -24,7 +28,13 @@ const ScrollToTop = () => {
       type="button"
       className="to-scroll-top"
       aria-label="Back to top"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => {
+        if (window.__lenis) {
+          window.__lenis.scrollTo(0);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }}
     >
       <FiArrowUp size={18} />
     </button>

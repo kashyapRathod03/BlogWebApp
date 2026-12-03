@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { FiArrowRight, FiCalendar, FiClock, FiEye } from "react-icons/fi";
 import {
   formatArticleDate,
@@ -10,12 +11,55 @@ import {
 import OptimizedImage from "../common/OptimizedImage";
 import "./ui.css";
 
-const BlogCard = ({ story }) => {
+const BlogCard = ({ story, index = 0 }) => {
   const category = story.category || "Engineering Insights";
   const imageSrc = getImageUrl(story.image);
+  const cardRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
+  const [isHovered, setIsHovered] = useState(false);
+
+  const mouseX = useMotionValue(-180);
+  const mouseY = useMotionValue(-180);
+  const glowX = useSpring(mouseX, { stiffness: 260, damping: 24 });
+  const glowY = useSpring(mouseY, { stiffness: 260, damping: 24 });
+
+  const handleMouseMove = (e) => {
+    if (shouldReduceMotion || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    mouseX.set(e.clientX - rect.left - 140);
+    mouseY.set(e.clientY - rect.top - 140);
+  };
 
   return (
-    <article className="to-card to-card--interactive to-blog-card">
+    <motion.article
+      ref={cardRef}
+      className="to-card to-card--interactive to-card--motion to-blog-card"
+      initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{
+        duration: 0.45,
+        delay: Math.min(index, 6) * 0.07,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      whileHover={shouldReduceMotion ? undefined : { y: -6, scale: 1.01 }}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onMouseMove={handleMouseMove}
+    >
+      {!shouldReduceMotion && (
+        <motion.div
+          className="to-spotlight-glow"
+          aria-hidden="true"
+          style={{
+            x: glowX,
+            y: glowY,
+            opacity: isHovered ? 1 : 0,
+          }}
+        />
+      )}
+
       <Link to={`/blog/${story.slug}`} className="to-blog-card__media">
         <OptimizedImage src={imageSrc} alt={story.title} variant="preview" loading="lazy" />
       </Link>
@@ -75,7 +119,7 @@ const BlogCard = ({ story }) => {
           </Link>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 };
 

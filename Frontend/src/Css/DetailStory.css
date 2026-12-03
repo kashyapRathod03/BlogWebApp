@@ -6,6 +6,18 @@
   padding: 40px 0 88px;
 }
 
+.to-article-reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  z-index: 140;
+  pointer-events: none;
+  will-change: transform;
+}
+
 .to-article-header {
   max-width: 820px;
   margin: 0 auto 24px;
