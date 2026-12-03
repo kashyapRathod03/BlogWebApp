@@ -4,7 +4,8 @@
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteCond %{REQUEST_URI} !^/(api|auth|story|user|comment|uploads|storyImages|userPhotos)/
+  RewriteCond %{REQUEST_URI} !^/(api|auth|story|user|comment|uploads|storyImages|userPhotos|\.well-known)/
+  RewriteCond %{REQUEST_URI} !^/(robots\.txt|sitemap\.xml|llms\.txt|llms-full\.txt)$
   RewriteRule . /index.html [L]
 </IfModule>
 

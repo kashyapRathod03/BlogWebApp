@@ -35,7 +35,7 @@ const LoginScreen = () => {
 
   return (
     <div className="to-auth-page">
-      <SEOHead title="Sign In" description="Sign in to your TechOrcas contributor account." canonicalPath="/login" />
+      <SEOHead title="Sign In" description="Sign in to your TechOrcas contributor account." canonicalPath="/login" noindex />
       <div className="to-auth-shell">
         <div className="to-auth-panel">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>

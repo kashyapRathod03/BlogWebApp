@@ -48,7 +48,7 @@ const RegisterScreen = () => {
 
   return (
     <div className="to-auth-page">
-      <SEOHead title="Create Account" description="Create a TechOrcas Insights contributor account." canonicalPath="/register" />
+      <SEOHead title="Create Account" description="Create a TechOrcas Insights contributor account." canonicalPath="/register" noindex />
       <div className="to-auth-shell">
         <div className="to-auth-panel">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>

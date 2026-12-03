@@ -1,5 +1,12 @@
 const mongoose = require("mongoose");
 const Story = require("../../Models/story");
+const {
+  STUDIO_INFO,
+  SERVICES_CATALOG,
+  SOLUTIONS_CATALOG,
+  PORTFOLIO_CATALOG,
+  CORE_FAQS,
+} = require("./siteCatalog");
 
 const DEFAULT_BASE_URL = "https://techorcas.com";
 
@@ -109,22 +116,46 @@ const formatIsoDate = (dateValue) => {
   return date.toISOString();
 };
 
+const NOINDEX_PREFIXES = [
+  "/login",
+  "/register",
+  "/forgotpassword",
+  "/resetpassword",
+  "/profile",
+  "/edit_profile",
+  "/change_password",
+  "/addstory",
+  "/my-stories",
+  "/my-blogs",
+  "/readlist",
+  "/dashboard",
+  "/admin",
+];
+
+const isNoIndexPath = (normalizedPath = "/") => {
+  const lower = normalizedPath.toLowerCase();
+  if (NOINDEX_PREFIXES.some((prefix) => lower === prefix || lower.startsWith(`${prefix}/`))) {
+    return true;
+  }
+  return /^\/story\/[^/]+\/(edit|delete|like|addcomment)\/?$/i.test(lower);
+};
+
 const injectSeoIntoHtml = (html, seoData = {}) => {
   if (!html || typeof html !== "string") return html;
 
   const baseUrl = (seoData.baseUrl || getBaseUrl()).replace(/\/$/, "");
   const title = seoData.title || "TechOrcas — Intelligent Digital Solutions & Engineering Insights";
-  const description =
-    seoData.description ||
-    "Techorcas is a technology engineering studio and editorial publication focused on custom software development, AI automation, AEO, GEO, and DineOS.";
+  const description = seoData.description || STUDIO_INFO.description;
   const canonicalUrl = seoData.canonicalUrl || `${baseUrl}/`;
   const ogType = seoData.ogType || "website";
   const ogImage = seoData.ogImage || `${baseUrl}/logo512.png`;
   const twitterCard = seoData.twitterCard || "summary_large_image";
+  const robotsDirective = seoData.noindex
+    ? "noindex, nofollow"
+    : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
   let output = html;
 
-  // Replace existing title or inject later
   if (/<title>[\s\S]*?<\/title>/i.test(output)) {
     output = output.replace(
       /<title>[\s\S]*?<\/title>/i,
@@ -132,10 +163,13 @@ const injectSeoIntoHtml = (html, seoData = {}) => {
     );
   }
 
-  // Remove existing meta description, canonical, og:*, twitter:*, or server-json-ld so we don't duplicate
   output = output
     .replace(/<meta\s+[^>]*name=["']description["'][^>]*>\s*/gi, "")
+    .replace(/<meta\s+[^>]*name=["']robots["'][^>]*>\s*/gi, "")
     .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>\s*/gi, "")
+    .replace(/<link\s+[^>]*rel=["']alternate["'][^>]*type=["']text\/(?:plain|markdown)["'][^>]*>\s*/gi, "")
+    .replace(/<link\s+[^>]*rel=["']sitemap["'][^>]*>\s*/gi, "")
+    .replace(/<link\s+[^>]*rel=["']mcp-server-card["'][^>]*>\s*/gi, "")
     .replace(/<meta\s+[^>]*property=["']og:[^"']+["'][^>]*>\s*/gi, "")
     .replace(/<meta\s+[^>]*name=["']twitter:[^"']+["'][^>]*>\s*/gi, "")
     .replace(/<script\s+[^>]*id=["']server-json-ld["'][^>]*>[\s\S]*?<\/script>\s*/gi, "");
@@ -145,9 +179,14 @@ const injectSeoIntoHtml = (html, seoData = {}) => {
       ? [`  <title>${escapeHtml(title)}</title>`]
       : []),
     `  <meta name="description" content="${escapeHtml(description)}" />`,
+    `  <meta name="robots" content="${escapeHtml(robotsDirective)}" />`,
     `  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
-    `  <link rel="alternate" type="text/plain" title="LLMs Summary" href="${escapeHtml(baseUrl)}/llms.txt" />`,
-    `  <meta property="og:site_name" content="Techorcas" />`,
+    `  <link rel="alternate" type="text/markdown" title="LLMs Summary" href="${escapeHtml(baseUrl)}/llms.txt" />`,
+    `  <link rel="alternate" type="text/markdown" title="Full LLM Knowledge Archive" href="${escapeHtml(baseUrl)}/llms-full.txt" />`,
+    `  <link rel="sitemap" type="application/xml" title="Sitemap" href="${escapeHtml(baseUrl)}/sitemap.xml" />`,
+    `  <link rel="mcp-server-card" type="application/json" href="${escapeHtml(baseUrl)}/.well-known/mcp/server-card.json" />`,
+    `  <meta property="og:site_name" content="TechOrcas" />`,
+    `  <meta property="og:locale" content="en_US" />`,
     `  <meta property="og:title" content="${escapeHtml(title)}" />`,
     `  <meta property="og:description" content="${escapeHtml(description)}" />`,
     `  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
@@ -184,56 +223,55 @@ const injectSeoIntoHtml = (html, seoData = {}) => {
 
 const STATIC_PAGE_META = {
   "/services": {
-    title: "Software Engineering & AI Services | Techorcas",
+    title: "Software Engineering & AI Services | TechOrcas",
     description:
-      "Explore Techorcas custom software development, AI automation, web & mobile apps, SaaS architecture, and API integration services.",
+      "Explore TechOrcas custom software development, AI automation, web & mobile apps, SaaS architecture, and API integration services.",
     heading: "Software Engineering & AI Services",
     summary:
-      "Techorcas delivers custom software development, AI-powered business automation, web and mobile engineering, SaaS product architecture, and resilient API integrations.",
+      "TechOrcas delivers 12 focused engineering services spanning custom software development, AI-powered business automation, web and mobile engineering, SaaS product architecture, and resilient API integrations.",
   },
   "/solutions": {
-    title: "Enterprise Solutions & DineOS QR Ordering | Techorcas",
+    title: "Enterprise Solutions & AI Workflows | TechOrcas",
     description:
-      "Discover Techorcas enterprise solutions including DineOS QR restaurant ordering & billing systems, CRM workspaces, and automated business workflows.",
-    heading: "Enterprise Software Solutions & DineOS",
+      "Discover TechOrcas enterprise solutions including AI-powered automation, custom CRM/ERP workspaces, SaaS platforms, and data reporting hubs.",
+    heading: "Enterprise Software & AI Solutions",
     summary:
-      "From DineOS QR restaurant ordering and billing systems to enterprise management hubs and workflow automation, Techorcas builds scalable domain-specific software.",
+      "From grounded RAG knowledge systems and workflow automation to enterprise management hubs and multi-tenant SaaS platforms, TechOrcas builds scalable domain-specific software.",
   },
   "/portfolio": {
-    title: "Engineering Portfolio & Case Studies | Techorcas",
+    title: "Engineering Portfolio & Case Studies | TechOrcas",
     description:
-      "Case studies and production software systems engineered by Techorcas across AI automation, SaaS platforms, and hospitality tech.",
-    heading: "Techorcas Engineering Portfolio",
+      "Live platforms and engineering reference architectures engineered by TechOrcas across web, AI automation, SaaS platforms, and enterprise operations.",
+    heading: "TechOrcas Engineering Portfolio",
     summary:
-      "Production systems, AI automation pipelines, and full-stack web platforms designed and shipped by the Techorcas engineering studio.",
+      "Production systems, AI automation blueprints, and full-stack web platforms designed and shipped by the TechOrcas engineering studio.",
   },
   "/about": {
-    title: "About Techorcas — Technology Engineering Studio",
+    title: "About TechOrcas — Technology Engineering Studio",
     description:
-      "Techorcas is a technology engineering studio and editorial publication focused on custom software, AI automation, AEO, GEO, and DineOS.",
-    heading: "About Techorcas",
-    summary:
-      "Techorcas is a technology engineering studio and editorial publication focused on custom software development, AI automation, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), and DineOS QR restaurant ordering & billing systems.",
+      "TechOrcas is a technology engineering studio and editorial publication focused on custom software, AI automation, and scalable digital platforms.",
+    heading: "About TechOrcas",
+    summary: STUDIO_INFO.description,
   },
   "/contact": {
-    title: "Contact Techorcas | Start Your Software or AI Project",
+    title: "Contact TechOrcas | Start Your Software or AI Project",
     description:
-      "Get in touch with Techorcas to discuss custom software engineering, AI automation, AEO/GEO strategy, or DineOS deployments.",
-    heading: "Contact Techorcas",
+      "Get in touch with TechOrcas at partners@techorcas.com to discuss custom software engineering, AI automation, or technical consulting.",
+    heading: "Contact TechOrcas",
     summary:
-      "Connect with the Techorcas engineering team to discuss custom software, AI automation workflows, or technical consulting.",
+      "Connect with the TechOrcas engineering team at partners@techorcas.com to discuss custom software, AI automation workflows, or technical consulting.",
   },
   "/privacy": {
-    title: "Privacy Policy | Techorcas",
-    description: "Read the Techorcas privacy policy regarding data handling, analytics, and platform security.",
+    title: "Privacy Policy | TechOrcas",
+    description: "Read the TechOrcas privacy policy regarding data handling, analytics, and platform security.",
     heading: "Privacy Policy",
-    summary: "Privacy practices and data protection commitments for Techorcas.",
+    summary: "Privacy practices and data protection commitments for TechOrcas.",
   },
   "/terms": {
-    title: "Terms of Service | Techorcas",
-    description: "Review the Techorcas terms of service governing website and software platform usage.",
+    title: "Terms of Service | TechOrcas",
+    description: "Review the TechOrcas terms of service governing website and software platform usage.",
     heading: "Terms of Service",
-    summary: "Terms and conditions for using Techorcas services and editorial content.",
+    summary: "Terms and conditions for using TechOrcas services and editorial content.",
   },
 };
 
@@ -290,9 +328,8 @@ const buildArticleListHtml = (stories = [], baseUrl) => {
 
 const buildHomepageSeoData = async (baseUrl) => {
   const stories = await fetchLatestStoriesForCrawler(10);
-  const title = "Techorcas — Custom Software Engineering, AI Automation & Tech Insights";
-  const description =
-    "Techorcas is a technology engineering studio and editorial publication focused on custom software development, AI automation, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), and DineOS QR restaurant ordering & billing systems.";
+  const title = "TechOrcas — Custom Software Engineering, AI Automation & Tech Insights";
+  const description = STUDIO_INFO.description;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -300,19 +337,40 @@ const buildHomepageSeoData = async (baseUrl) => {
       {
         "@type": "Organization",
         "@id": `${baseUrl}/#organization`,
-        name: "Techorcas",
+        name: "TechOrcas",
         url: baseUrl,
+        email: STUDIO_INFO.email,
         logo: {
           "@type": "ImageObject",
           url: `${baseUrl}/logo512.png`,
         },
+        sameAs: STUDIO_INFO.sameAs,
+        contactPoint: {
+          "@type": "ContactPoint",
+          email: STUDIO_INFO.email,
+          contactType: "customer service",
+          availableLanguage: ["English"],
+        },
         description,
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": `${baseUrl}/#service`,
+        name: "TechOrcas Software Engineering & AI Studio",
+        url: baseUrl,
+        email: STUDIO_INFO.email,
+        image: `${baseUrl}/logo512.png`,
+        description,
+        provider: {
+          "@id": `${baseUrl}/#organization`,
+        },
+        areaServed: "Worldwide",
       },
       {
         "@type": "WebSite",
         "@id": `${baseUrl}/#website`,
         url: baseUrl,
-        name: "Techorcas",
+        name: "TechOrcas",
         description,
         publisher: {
           "@id": `${baseUrl}/#organization`,
@@ -323,13 +381,29 @@ const buildHomepageSeoData = async (baseUrl) => {
           "query-input": "required name=search_term_string",
         },
       },
+      {
+        "@type": "FAQPage",
+        "@id": `${baseUrl}/#faq`,
+        mainEntity: CORE_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.a,
+          },
+        })),
+      },
     ],
   };
+
+  const servicesLinks = SERVICES_CATALOG.slice(0, 6)
+    .map((s) => `<li><a href="/services/${escapeHtml(s.slug)}">${escapeHtml(s.title)}</a> — ${escapeHtml(s.shortDesc)}</li>`)
+    .join("\n      ");
 
   const semanticHtml = `
 <main>
   <header>
-    <h1>Techorcas — Custom Software Engineering, AI Automation &amp; Tech Insights</h1>
+    <h1>TechOrcas — Building Intelligent Digital Solutions for a Smarter Future</h1>
     <p>${escapeHtml(description)}</p>
     <nav aria-label="Primary Navigation">
       <a href="/services">Services</a> |
@@ -341,6 +415,12 @@ const buildHomepageSeoData = async (baseUrl) => {
       <a href="/llms.txt">LLMs Directory</a>
     </nav>
   </header>
+  <section aria-label="Core Engineering Services">
+    <h2>Core Engineering Services</h2>
+    <ul>
+      ${servicesLinks}
+    </ul>
+  </section>
   <section aria-label="Latest Published Articles">
     <h2>Latest Published Articles</h2>
     ${buildArticleListHtml(stories, baseUrl)}
@@ -356,6 +436,136 @@ const buildHomepageSeoData = async (baseUrl) => {
     ogImage: `${baseUrl}/logo512.png`,
     jsonLd,
     semanticHtml,
+    markdown: [
+      `# ${STUDIO_INFO.name}`,
+      "",
+      `> ${STUDIO_INFO.description}`,
+      "",
+      "## Core Engineering Services",
+      ...SERVICES_CATALOG.map((s) => `- [${s.title}](${baseUrl}/services/${s.slug}): ${s.shortDesc}`),
+      "",
+      "## Enterprise Solutions",
+      ...SOLUTIONS_CATALOG.map((sol) => `- **${sol.title}** (${sol.sector}): ${sol.summary}`),
+      "",
+      "## Latest Published Articles",
+      ...(stories.length
+        ? stories.map((st) => `- [${st.title}](${baseUrl}/blog/${encodeURIComponent(String(st.slug || st._id))}): ${getCleanExcerpt(st, 150)}`)
+        : [`- [Browse TechOrcas Engineering Blog](${baseUrl}/blog)`]),
+      "",
+      `Contact: ${STUDIO_INFO.email} | Website: ${baseUrl}/contact`,
+      "",
+    ].join("\n"),
+  };
+};
+
+const buildServiceDetailSeoData = (slug, baseUrl) => {
+  const service = SERVICES_CATALOG.find((s) => s.slug === slug);
+  if (!service) return null;
+  const canonicalUrl = `${baseUrl}/services/${service.slug}`;
+  const graph = [
+    {
+      "@type": "Service",
+      name: service.title,
+      serviceType: service.category,
+      description: service.shortDesc,
+      url: canonicalUrl,
+      provider: {
+        "@type": "Organization",
+        name: "TechOrcas",
+        url: baseUrl,
+        email: STUDIO_INFO.email,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Services", item: `${baseUrl}/services` },
+        { "@type": "ListItem", position: 3, name: service.title, item: canonicalUrl },
+      ],
+    },
+  ];
+  if (Array.isArray(service.faqs) && service.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: service.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.q,
+        acceptedAnswer: { "@type": "Answer", text: faq.a },
+      })),
+    });
+  }
+
+  return {
+    baseUrl,
+    title: `${service.title} | TechOrcas`,
+    description: service.shortDesc,
+    canonicalUrl,
+    ogType: "website",
+    ogImage: `${baseUrl}/logo512.png`,
+    jsonLd: { "@context": "https://schema.org", "@graph": graph },
+    semanticHtml: `<main><h1>${escapeHtml(service.title)}</h1><p>${escapeHtml(service.shortDesc)}</p><h2>Deliverables</h2><ul>${service.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul></main>`,
+    markdown: [
+      `# ${service.title}`,
+      "",
+      `Category: ${service.category}`,
+      "",
+      service.shortDesc,
+      "",
+      "## Deliverables",
+      ...service.deliverables.map((d) => `- ${d}`),
+      "",
+      "## Technologies",
+      service.technologies.join(", "),
+      "",
+      ...(service.faqs?.length
+        ? ["## Frequently Asked Questions", ...service.faqs.flatMap((f) => [`### ${f.q}`, f.a, ""])]
+        : []),
+    ].join("\n"),
+  };
+};
+
+const buildPortfolioDetailSeoData = (slug, baseUrl) => {
+  const project = PORTFOLIO_CATALOG.find((p) => p.slug === slug);
+  if (!project) return null;
+  const canonicalUrl = `${baseUrl}/portfolio/${project.slug}`;
+  return {
+    baseUrl,
+    title: `${project.title} | TechOrcas`,
+    description: project.shortDesc,
+    canonicalUrl,
+    ogType: "article",
+    ogImage: `${baseUrl}/logo512.png`,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CreativeWork",
+          name: project.title,
+          description: project.shortDesc,
+          url: canonicalUrl,
+          creator: { "@type": "Organization", name: "TechOrcas", url: baseUrl },
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+            { "@type": "ListItem", position: 2, name: "Portfolio", item: `${baseUrl}/portfolio` },
+            { "@type": "ListItem", position: 3, name: project.title, item: canonicalUrl },
+          ],
+        },
+      ],
+    },
+    semanticHtml: `<main><h1>${escapeHtml(project.title)}</h1><p>${escapeHtml(project.shortDesc)}</p><p>Technologies: ${escapeHtml(project.technologies.join(", "))}</p></main>`,
+    markdown: [
+      `# ${project.title}`,
+      "",
+      `${project.category} · ${project.badge}`,
+      "",
+      project.shortDesc,
+      "",
+      `Technologies: ${project.technologies.join(", ")}`,
+    ].join("\n"),
   };
 };
 
@@ -371,7 +581,7 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
   const ogImage = resolveStoryImageUrl(story.image, baseUrl);
   const datePublished = formatIsoDate(story.publishedAt || story.createdAt);
   const dateModified = formatIsoDate(story.updatedAt || story.publishedAt || story.createdAt);
-  const authorName = story.author?.username || "Techorcas Editorial";
+  const authorName = story.author?.username || "TechOrcas Editorial";
   const category = story.category || "Engineering Insights";
 
   const plainBody = stripHtml(story.content || "", { preserveParagraphs: true });
@@ -384,31 +594,43 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: story.title,
-    description,
-    image: ogImage,
-    url: canonicalUrl,
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": canonicalUrl,
-    },
-    datePublished,
-    dateModified,
-    articleSection: category,
-    author: {
-      "@type": "Person",
-      name: authorName,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "Techorcas",
-      url: baseUrl,
-      logo: {
-        "@type": "ImageObject",
-        url: `${baseUrl}/logo512.png`,
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        headline: story.title,
+        description,
+        image: ogImage,
+        url: canonicalUrl,
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": canonicalUrl,
+        },
+        datePublished,
+        dateModified,
+        articleSection: category,
+        author: {
+          "@type": "Person",
+          name: authorName,
+        },
+        publisher: {
+          "@type": "Organization",
+          name: "TechOrcas",
+          url: baseUrl,
+          logo: {
+            "@type": "ImageObject",
+            url: `${baseUrl}/logo512.png`,
+          },
+        },
       },
-    },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${baseUrl}/blog` },
+          { "@type": "ListItem", position: 3, name: story.title, item: canonicalUrl },
+        ],
+      },
+    ],
   };
 
   const semanticHtml = `
@@ -423,46 +645,69 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
       ${bodyParagraphs || `<p>${escapeHtml(description)}</p>`}
     </section>
     <footer>
-      <a href="/blog">Browse All Techorcas Articles</a>
+      <a href="/blog">Browse All TechOrcas Articles</a>
     </footer>
   </article>
 </main>`.trim();
 
   return {
     baseUrl,
-    title: `${story.title} | Techorcas`,
+    title: `${story.title} | TechOrcas`,
     description,
     canonicalUrl,
     ogType: "article",
     ogImage,
     jsonLd,
     semanticHtml,
+    markdown: [
+      `# ${story.title}`,
+      "",
+      `- Category: ${category}`,
+      `- Author: ${authorName}`,
+      `- Published: ${datePublished.split("T")[0]}`,
+      `- Canonical URL: ${canonicalUrl}`,
+      "",
+      plainBody || description,
+      "",
+    ].join("\n"),
   };
 };
 
 const buildSeoDataForRequest = async (reqPath) => {
   const baseUrl = getBaseUrl();
   const normalizedPath = (reqPath || "/").split("?")[0];
+  const noindex = isNoIndexPath(normalizedPath);
 
   if (normalizedPath === "/" || normalizedPath === "") {
     return buildHomepageSeoData(baseUrl);
   }
 
-  // Match /blog/:slug or /article/:slug
-  const articleMatch = normalizedPath.match(/^\/(?:blog|article)\/([^/]+)\/?$/i);
+  const serviceMatch = normalizedPath.match(/^\/services\/([^/]+)\/?$/i);
+  if (serviceMatch) {
+    const serviceSeo = buildServiceDetailSeoData(decodeURIComponent(serviceMatch[1]), baseUrl);
+    if (serviceSeo) return serviceSeo;
+  }
+
+  const portfolioMatch = normalizedPath.match(/^\/portfolio\/([^/]+)\/?$/i);
+  if (portfolioMatch) {
+    const projectSeo = buildPortfolioDetailSeoData(decodeURIComponent(portfolioMatch[1]), baseUrl);
+    if (projectSeo) return projectSeo;
+  }
+
+  const articleMatch = normalizedPath.match(/^\/(?:blog|article|story)\/([^/]+)\/?$/i);
   if (articleMatch) {
     const slugParam = decodeURIComponent(articleMatch[1]);
     const articleSeo = await buildArticleSeoData(slugParam, baseUrl);
-    if (articleSeo) return articleSeo;
+    if (articleSeo) return { ...articleSeo, noindex };
   }
 
   if (normalizedPath === "/blog" || normalizedPath === "/blog/") {
     const stories = await fetchLatestStoriesForCrawler(10);
     const description =
-      "Engineering articles, technical guides, AI automation patterns, and AEO/GEO insights published by Techorcas.";
+      "Engineering articles, technical guides, AI automation patterns, and full-stack software insights published by TechOrcas.";
     return {
       baseUrl,
-      title: "Engineering Blog & AI Insights | Techorcas",
+      title: "Engineering Blog & AI Insights | TechOrcas",
       description,
       canonicalUrl: `${baseUrl}/blog`,
       ogType: "website",
@@ -470,22 +715,30 @@ const buildSeoDataForRequest = async (reqPath) => {
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "Blog",
-        name: "Techorcas Blog",
+        name: "TechOrcas Blog",
         url: `${baseUrl}/blog`,
         description,
         publisher: {
           "@type": "Organization",
-          name: "Techorcas",
+          name: "TechOrcas",
           url: baseUrl,
         },
       },
-      semanticHtml: `<main><h1>Techorcas Engineering Blog</h1><p>${escapeHtml(description)}</p>${buildArticleListHtml(stories, baseUrl)}</main>`,
+      semanticHtml: `<main><h1>TechOrcas Engineering Blog</h1><p>${escapeHtml(description)}</p>${buildArticleListHtml(stories, baseUrl)}</main>`,
+      markdown: [
+        "# TechOrcas Engineering Blog",
+        "",
+        description,
+        "",
+        ...stories.map((s) => `- [${s.title}](${baseUrl}/blog/${encodeURIComponent(String(s.slug || s._id))}): ${getCleanExcerpt(s, 150)}`),
+      ].join("\n"),
     };
   }
 
-  const staticMeta = STATIC_PAGE_META[normalizedPath.replace(/\/$/, "")];
+  const cleanKey = normalizedPath.replace(/\/$/, "");
+  const staticMeta = STATIC_PAGE_META[cleanKey];
   if (staticMeta) {
-    const canonicalUrl = `${baseUrl}${normalizedPath.replace(/\/$/, "")}`;
+    const canonicalUrl = `${baseUrl}${cleanKey}`;
     return {
       baseUrl,
       title: staticMeta.title,
@@ -493,6 +746,7 @@ const buildSeoDataForRequest = async (reqPath) => {
       canonicalUrl,
       ogType: "website",
       ogImage: `${baseUrl}/logo512.png`,
+      noindex,
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -501,34 +755,41 @@ const buildSeoDataForRequest = async (reqPath) => {
         url: canonicalUrl,
         isPartOf: {
           "@type": "WebSite",
-          name: "Techorcas",
+          name: "TechOrcas",
           url: baseUrl,
         },
       },
-      semanticHtml: `<main><h1>${escapeHtml(staticMeta.heading)}</h1><p>${escapeHtml(staticMeta.summary)}</p><nav><a href="/">Home</a> | <a href="/blog">Blog</a> | <a href="/services">Services</a> | <a href="/contact">Contact</a></nav></main>`,
+      semanticHtml: `<main><h1>${escapeHtml(staticMeta.heading)}</h1><p>${escapeHtml(staticMeta.summary)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/portfolio">Portfolio</a> | <a href="/blog">Blog</a> | <a href="/contact">Contact</a></nav></main>`,
+      markdown: [
+        `# ${staticMeta.heading}`,
+        "",
+        staticMeta.summary,
+        "",
+        `URL: ${canonicalUrl}`,
+      ].join("\n"),
     };
   }
 
-  // Generic SPA fallback
   const canonicalUrl = `${baseUrl}${normalizedPath}`;
-  const defaultDescription =
-    "Techorcas is a technology engineering studio and editorial publication focused on custom software development, AI automation, AEO, GEO, and DineOS.";
   return {
     baseUrl,
-    title: "Techorcas — Intelligent Digital Solutions & Engineering Insights",
-    description: defaultDescription,
+    title: "TechOrcas — Intelligent Digital Solutions & Engineering Insights",
+    description: STUDIO_INFO.description,
     canonicalUrl,
     ogType: "website",
     ogImage: `${baseUrl}/logo512.png`,
+    noindex,
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "Organization",
-      name: "Techorcas",
+      name: "TechOrcas",
       url: baseUrl,
+      email: STUDIO_INFO.email,
       logo: `${baseUrl}/logo512.png`,
-      description: defaultDescription,
+      description: STUDIO_INFO.description,
     },
-    semanticHtml: `<main><h1>Techorcas</h1><p>${escapeHtml(defaultDescription)}</p><nav><a href="/">Home</a> | <a href="/blog">Blog</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/contact">Contact</a></nav></main>`,
+    semanticHtml: `<main><h1>TechOrcas</h1><p>${escapeHtml(STUDIO_INFO.description)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/blog">Blog</a> | <a href="/contact">Contact</a></nav></main>`,
+    markdown: `# TechOrcas\n\n${STUDIO_INFO.description}\n\nURL: ${canonicalUrl}\n`,
   };
 };
 
@@ -541,4 +802,5 @@ module.exports = {
   resolveStoryImageUrl,
   injectSeoIntoHtml,
   buildSeoDataForRequest,
+  isNoIndexPath,
 };

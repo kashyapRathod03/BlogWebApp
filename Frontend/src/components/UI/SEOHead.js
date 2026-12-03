@@ -17,6 +17,7 @@ const SEOHead = ({
   canonicalPath,
   ogType = "website",
   ogImage,
+  noindex = false,
   jsonLd,
 }) => {
   useEffect(() => {
@@ -25,21 +26,37 @@ const SEOHead = ({
       : "TechOrcas — Intelligent Digital Solutions & Engineering Insights";
     document.title = fullTitle;
 
+    upsertMeta(
+      "name",
+      "robots",
+      noindex
+        ? "noindex, nofollow"
+        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    );
+
     if (description) {
       upsertMeta("name", "description", description);
       upsertMeta("property", "og:description", description);
+      upsertMeta("name", "twitter:description", description);
     }
 
+    upsertMeta("property", "og:site_name", "TechOrcas");
     upsertMeta("property", "og:title", fullTitle);
     upsertMeta("property", "og:type", ogType);
+    upsertMeta("name", "twitter:card", "summary_large_image");
+    upsertMeta("name", "twitter:title", fullTitle);
 
     const origin = window.location.origin;
     const canonicalUrl = canonicalPath ? `${origin}${canonicalPath}` : window.location.href;
+    const resolvedImage = ogImage
+      ? ogImage.startsWith("http")
+        ? ogImage
+        : `${origin}${ogImage}`
+      : `${origin}/logo512.png`;
 
     upsertMeta("property", "og:url", canonicalUrl);
-    if (ogImage) {
-      upsertMeta("property", "og:image", ogImage.startsWith("http") ? ogImage : `${origin}${ogImage}`);
-    }
+    upsertMeta("property", "og:image", resolvedImage);
+    upsertMeta("name", "twitter:image", resolvedImage);
 
     let canonicalEl = document.querySelector('link[rel="canonical"]');
     if (!canonicalEl) {
@@ -64,7 +81,7 @@ const SEOHead = ({
       const ld = document.getElementById("to-json-ld");
       if (ld) ld.remove();
     };
-  }, [title, description, canonicalPath, ogType, ogImage, jsonLd]);
+  }, [title, description, canonicalPath, ogType, ogImage, noindex, jsonLd]);
 
   return null;
 };

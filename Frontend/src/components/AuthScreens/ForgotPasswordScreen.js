@@ -37,7 +37,7 @@ const ForgotPasswordScreen = () => {
 
   return (
     <div className="to-auth-page">
-      <SEOHead title="Forgot Password" canonicalPath="/forgotpassword" />
+      <SEOHead title="Forgot Password" canonicalPath="/forgotpassword" noindex />
       <div className="to-auth-shell to-auth-shell--single">
         <div className="to-auth-panel">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 26 }}>

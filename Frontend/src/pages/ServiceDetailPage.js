@@ -29,6 +29,36 @@ const ServiceDetailPage = () => {
         title={service.title}
         description={service.shortDesc}
         canonicalPath={`/services/${service.slug}`}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Service",
+              name: service.title,
+              serviceType: service.category,
+              description: service.shortDesc,
+              url: `https://techorcas.com/services/${service.slug}`,
+              provider: {
+                "@type": "Organization",
+                name: "TechOrcas",
+                url: "https://techorcas.com",
+                email: "partners@techorcas.com",
+              },
+            },
+            ...(service.faqs?.length
+              ? [
+                  {
+                    "@type": "FAQPage",
+                    mainEntity: service.faqs.map((faq) => ({
+                      "@type": "Question",
+                      name: faq.q,
+                      acceptedAnswer: { "@type": "Answer", text: faq.a },
+                    })),
+                  },
+                ]
+              : []),
+          ],
+        }}
       />
 
       <PageHero

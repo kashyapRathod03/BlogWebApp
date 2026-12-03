@@ -72,6 +72,30 @@ const HomePage = () => {
         title="Software Development, IT Consulting & AI Solutions"
         description="From custom software and web applications to AI-powered automation, TechOrcas helps businesses transform ideas into scalable digital products."
         canonicalPath="/"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://techorcas.com/#organization",
+              name: "TechOrcas",
+              url: "https://techorcas.com",
+              email: "partners@techorcas.com",
+              logo: { "@type": "ImageObject", url: "https://techorcas.com/logo512.png" },
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://techorcas.com/#website",
+              url: "https://techorcas.com",
+              name: "TechOrcas",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: "https://techorcas.com/blog?search={search_term_string}",
+                "query-input": "required name=search_term_string",
+              },
+            },
+          ],
+        }}
       />
 
       {/* Section 1: Hero with Kinetic Masked Headline, Multi-Layer Depth Parallax & Silver Metallic Robot */}

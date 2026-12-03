@@ -10,6 +10,7 @@ const commentRoute = require("./comment")
 const contactRoute = require("./contact")
 const newsletterRoute = require("./newsletter")
 const { uploadRouter } = require("./upload")
+const mcpRoute = require("./mcp")
 
 // Standard root-level routes (preserved for existing client calls)
 router.use("/auth", authRoute)
@@ -30,6 +31,7 @@ router.use("/api/comment", commentRoute)
 router.use("/api/contact", contactRoute)
 router.use("/api/newsletter", newsletterRoute)
 router.use("/api/upload", uploadRouter)
+router.use("/api/mcp", mcpRoute)
 
 // Protected wallet and admin namespaces with strict zero-cache policy
 router.use("/api/wallet", cachePrivate, (req, res) => {

@@ -54,7 +54,7 @@ const ResetPasswordScreen = () => {
 
   return (
     <div className="to-auth-page">
-      <SEOHead title="Reset Password" canonicalPath="/resetpassword" />
+      <SEOHead title="Reset Password" canonicalPath="/resetpassword" noindex />
       <div className="to-auth-shell to-auth-shell--single">
         <div className="to-auth-panel">
           <div style={{ marginBottom: 24 }}>

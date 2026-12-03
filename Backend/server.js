@@ -28,6 +28,7 @@ const seoRoute = require("./Routers/seo");
 const {
   injectSeoIntoHtml,
   buildSeoDataForRequest,
+  getBaseUrl,
 } = require("./Helpers/seo/seoHtmlHelper");
 
 connectDatabase();
@@ -36,6 +37,12 @@ const app = express();
 
 // Security & Parsing
 app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  next();
+});
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -141,6 +148,7 @@ if (distDir) {
       req.path === "/robots.txt" ||
       req.path === "/llms.txt" ||
       req.path === "/llms-full.txt" ||
+      req.path.startsWith("/.well-known") ||
       req.path.startsWith("/api") ||
       req.path.startsWith("/auth") ||
       req.path.startsWith("/story") ||
@@ -154,8 +162,41 @@ if (distDir) {
     }
 
     try {
-      const baseHtml = await fs.promises.readFile(indexHtmlPath, "utf8");
+      const baseUrl = getBaseUrl();
       const seoData = await buildSeoDataForRequest(req.path);
+
+      res.setHeader("Vary", "Accept");
+      res.setHeader("Content-Signal", "search=yes, ai-input=yes, ai-train=no");
+      res.setHeader(
+        "X-Robots-Tag",
+        seoData.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1"
+      );
+      res.setHeader(
+        "Link",
+        [
+          `<${baseUrl}/llms.txt>; rel="alternate"; type="text/markdown"; title="LLM Context"`,
+          `<${baseUrl}/llms-full.txt>; rel="alternate"; type="text/markdown"; title="Full LLM Knowledge Archive"`,
+          `<${baseUrl}/sitemap.xml>; rel="sitemap"; type="application/xml"`,
+          `<${baseUrl}/.well-known/mcp/server-card.json>; rel="mcp-server-card"; type="application/json"`,
+          `<${baseUrl}/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"`,
+        ].join(", ")
+      );
+
+      const acceptHeader = (req.headers.accept || "").toLowerCase();
+      if (
+        !seoData.noindex &&
+        acceptHeader.includes("text/markdown") &&
+        req.accepts(["html", "markdown"]) === "markdown" &&
+        seoData.markdown
+      ) {
+        const approxTokens = Math.max(1, Math.ceil(seoData.markdown.length / 4));
+        res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+        res.setHeader("x-markdown-tokens", String(approxTokens));
+        res.setHeader("Cache-Control", "public, max-age=300");
+        return res.status(200).send(seoData.markdown);
+      }
+
+      const baseHtml = await fs.promises.readFile(indexHtmlPath, "utf8");
       const enrichedHtml = injectSeoIntoHtml(baseHtml, seoData);
 
       res.setHeader("Content-Type", "text/html; charset=utf-8");

@@ -6,6 +6,12 @@ const {
   stripHtml,
   getCleanExcerpt,
 } = require("../Helpers/seo/seoHtmlHelper");
+const {
+  STUDIO_INFO,
+  SERVICES_CATALOG,
+  SOLUTIONS_CATALOG,
+  PORTFOLIO_CATALOG,
+} = require("../Helpers/seo/siteCatalog");
 
 const router = express.Router();
 
@@ -32,18 +38,56 @@ const sanitizeMarkdownLinkText = (str = "") =>
     .replace(/\]/g, "\\]")
     .trim();
 
-// Public static routes matching Frontend/src/App.js
 const STATIC_ROUTES = [
-  { path: "/", changefreq: "daily", priority: "1.0", title: "Home", desc: "Techorcas studio overview, core capabilities, and engineering highlights." },
-  { path: "/services", changefreq: "weekly", priority: "0.9", title: "Services", desc: "Custom software development, AI automation, web & mobile engineering, and API integrations." },
-  { path: "/solutions", changefreq: "weekly", priority: "0.9", title: "Solutions", desc: "Enterprise management hubs, workflow automation, and DineOS QR restaurant ordering & billing." },
-  { path: "/portfolio", changefreq: "weekly", priority: "0.8", title: "Portfolio", desc: "Case studies and production software systems built by Techorcas." },
-  { path: "/blog", changefreq: "daily", priority: "0.9", title: "Blog", desc: "Technical engineering articles, AI automation guides, and AEO/GEO insights." },
-  { path: "/about", changefreq: "monthly", priority: "0.7", title: "About", desc: "About Techorcas engineering studio and editorial mission." },
-  { path: "/contact", changefreq: "monthly", priority: "0.8", title: "Contact", desc: "Start a software or AI project with Techorcas." },
-  { path: "/privacy", changefreq: "yearly", priority: "0.3", title: "Privacy Policy", desc: "Techorcas privacy policy and data handling practices." },
-  { path: "/terms", changefreq: "yearly", priority: "0.3", title: "Terms of Service", desc: "Techorcas terms of service." },
+  { path: "/", changefreq: "daily", priority: "1.0", title: "Home", desc: "TechOrcas engineering studio overview, core capabilities, and latest insights." },
+  { path: "/services", changefreq: "weekly", priority: "0.9", title: "Services", desc: "12 engineering services covering custom software, AI automation, web/mobile, SaaS, and APIs." },
+  { path: "/solutions", changefreq: "weekly", priority: "0.9", title: "Solutions", desc: "Enterprise management systems, AI RAG assistants, workflow automation, and SaaS platforms." },
+  { path: "/portfolio", changefreq: "weekly", priority: "0.8", title: "Portfolio", desc: "Production platforms and reference architectures engineered by TechOrcas." },
+  { path: "/blog", changefreq: "daily", priority: "0.9", title: "Blog", desc: "Technical engineering articles, AI automation guides, and software architecture notes." },
+  { path: "/about", changefreq: "monthly", priority: "0.7", title: "About", desc: "About TechOrcas engineering mission, values, and technical capabilities." },
+  { path: "/contact", changefreq: "monthly", priority: "0.8", title: "Contact", desc: "Start a custom software or AI automation project (partners@techorcas.com)." },
+  { path: "/privacy", changefreq: "yearly", priority: "0.3", title: "Privacy Policy", desc: "TechOrcas privacy policy and data handling practices." },
+  { path: "/terms", changefreq: "yearly", priority: "0.3", title: "Terms & Conditions", desc: "TechOrcas terms of service." },
 ];
+
+router.get("/robots.txt", (req, res) => {
+  const baseUrl = getBaseUrl();
+  const robotsTxt = [
+    "User-agent: *",
+    "Content-Signal: search=yes, ai-input=yes, ai-train=no",
+    "Allow: /",
+    "Disallow: /api/",
+    "Disallow: /login",
+    "Disallow: /register",
+    "Disallow: /dashboard",
+    "Disallow: /admin",
+    "",
+    "User-agent: GPTBot",
+    "Allow: /",
+    "",
+    "User-agent: OAI-SearchBot",
+    "Allow: /",
+    "",
+    "User-agent: ChatGPT-User",
+    "Allow: /",
+    "",
+    "User-agent: ClaudeBot",
+    "Allow: /",
+    "",
+    "User-agent: PerplexityBot",
+    "Allow: /",
+    "",
+    "User-agent: Google-Extended",
+    "Allow: /",
+    "",
+    `Sitemap: ${baseUrl}/sitemap.xml`,
+    "",
+  ].join("\n");
+
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  return res.status(200).send(robotsTxt);
+});
 
 router.get("/sitemap.xml", async (req, res) => {
   const baseUrl = getBaseUrl();
@@ -57,6 +101,24 @@ router.get("/sitemap.xml", async (req, res) => {
     <priority>${route.priority}</priority>
   </url>`
   );
+
+  for (const service of SERVICES_CATALOG) {
+    urlEntries.push(`  <url>
+    <loc>${escapeXml(`${baseUrl}/services/${service.slug}`)}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>`);
+  }
+
+  for (const project of PORTFOLIO_CATALOG) {
+    urlEntries.push(`  <url>
+    <loc>${escapeXml(`${baseUrl}/portfolio/${project.slug}`)}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>`);
+  }
 
   try {
     if (mongoose.connection.readyState === 1) {
@@ -90,71 +152,35 @@ router.get("/sitemap.xml", async (req, res) => {
 ${urlEntries.join("\n")}
 </urlset>`;
 
-  res.header("Content-Type", "application/xml; charset=utf-8");
-  res.header("Cache-Control", "public, max-age=3600");
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600");
   return res.status(200).send(xml);
 });
 
-router.get("/robots.txt", (req, res) => {
-  const BASE_URL = getBaseUrl();
-  const robotsTxt = [
-    "User-agent: *",
-    "Allow: /",
-    "Disallow: /api/",
-    "Disallow: /login",
-    "Disallow: /register",
-    "Disallow: /dashboard",
-    "Disallow: /admin",
-    "",
-    "User-agent: GPTBot",
-    "Allow: /",
-    "",
-    "User-agent: OAI-SearchBot",
-    "Allow: /",
-    "",
-    "User-agent: ChatGPT-User",
-    "Allow: /",
-    "",
-    "User-agent: ClaudeBot",
-    "Allow: /",
-    "",
-    "User-agent: anthropic-ai",
-    "Allow: /",
-    "",
-    "User-agent: PerplexityBot",
-    "Allow: /",
-    "",
-    "User-agent: Google-Extended",
-    "Allow: /",
-    "",
-    "User-agent: Amazonbot",
-    "Allow: /",
-    "",
-    "User-agent: Applebot-Extended",
-    "Allow: /",
-    "",
-    `Sitemap: ${BASE_URL}/sitemap.xml`,
-    "",
-  ].join("\n");
-
-  res.setHeader("Content-Type", "text/plain; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=3600");
-  return res.status(200).send(robotsTxt);
-});
-
 router.get("/llms.txt", async (req, res) => {
-  const BASE_URL = getBaseUrl();
+  const baseUrl = getBaseUrl();
   const lines = [
-    "# Techorcas",
+    `# ${STUDIO_INFO.name}`,
     "",
-    "> Techorcas is a technology engineering studio and editorial publication focused on custom software development, AI automation, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), and DineOS QR restaurant ordering & billing systems.",
+    `> ${STUDIO_INFO.description}`,
     "",
-    "## Core Resources",
-    `- [Homepage](${BASE_URL}/): Techorcas engineering studio overview and featured capabilities.`,
-    `- [XML Sitemap](${BASE_URL}/sitemap.xml): Complete machine-readable index of public pages and published articles.`,
-    `- [Full LLM Archive](${BASE_URL}/llms-full.txt): Full plain-text/Markdown content of the latest 20 published articles.`,
+    "## Core Pages & Discovery",
+    `- [Homepage](${baseUrl}/): ${STUDIO_INFO.tagline}.`,
+    `- [Full LLM Knowledge Archive](${baseUrl}/llms-full.txt): Complete Markdown knowledge base of TechOrcas services, solutions, and latest published articles.`,
+    `- [XML Sitemap](${baseUrl}/sitemap.xml): Machine-readable index of all public pages, services, portfolio builds, and articles.`,
+    `- [MCP Server Card](${baseUrl}/.well-known/mcp/server-card.json): Model Context Protocol capability metadata and public read-only tools.`,
     ...STATIC_ROUTES.filter((r) => r.path !== "/").map(
-      (r) => `- [${r.title}](${BASE_URL}${r.path}): ${r.desc}`
+      (r) => `- [${r.title}](${baseUrl}${r.path}): ${r.desc}`
+    ),
+    "",
+    "## Engineering Services",
+    ...SERVICES_CATALOG.map(
+      (s) => `- [${s.title}](${baseUrl}/services/${s.slug}): ${s.shortDesc}`
+    ),
+    "",
+    "## Portfolio & Reference Architectures",
+    ...PORTFOLIO_CATALOG.map(
+      (p) => `- [${p.title}](${baseUrl}/portfolio/${p.slug}): ${p.shortDesc}`
     ),
     "",
     "## Latest Published Articles",
@@ -177,7 +203,7 @@ router.get("/llms.txt", async (req, res) => {
           if (!slugOrId) continue;
           const title = sanitizeMarkdownLinkText(story.title || "Untitled Article");
           const excerpt = getCleanExcerpt(story, 160);
-          const url = `${BASE_URL}/blog/${encodeURIComponent(String(slugOrId))}`;
+          const url = `${baseUrl}/blog/${encodeURIComponent(String(slugOrId))}`;
           lines.push(`- [${title}](${url}): ${excerpt}`);
         }
       }
@@ -190,21 +216,61 @@ router.get("/llms.txt", async (req, res) => {
   }
 
   lines.push("");
+  lines.push("## Contact");
+  lines.push(`- Email: ${STUDIO_INFO.email}`);
+  lines.push(`- Contact Form: ${baseUrl}/contact`);
+  lines.push("");
 
-  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+  res.setHeader("Content-Signal", "search=yes, ai-input=yes, ai-train=no");
+  res.setHeader("X-Robots-Tag", "all");
   res.setHeader("Cache-Control", "public, max-age=3600");
   return res.status(200).send(lines.join("\n"));
 });
 
 router.get("/llms-full.txt", async (req, res) => {
-  const BASE_URL = getBaseUrl();
+  const baseUrl = getBaseUrl();
   const sections = [
-    "# Techorcas — Full Published Articles",
+    `# ${STUDIO_INFO.name} — Full Knowledge & Engineering Archive`,
     "",
-    "> Techorcas is a technology engineering studio and editorial publication focused on custom software development, AI automation, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), and DineOS QR restaurant ordering & billing systems.",
+    `> ${STUDIO_INFO.description}`,
     "",
-    `Directory: ${BASE_URL}/llms.txt`,
-    `Sitemap: ${BASE_URL}/sitemap.xml`,
+    `- Summary Directory: ${baseUrl}/llms.txt`,
+    `- XML Sitemap: ${baseUrl}/sitemap.xml`,
+    `- MCP Server Card: ${baseUrl}/.well-known/mcp/server-card.json`,
+    `- Contact Email: ${STUDIO_INFO.email}`,
+    "",
+    "## Engineering Services",
+    "",
+    ...SERVICES_CATALOG.flatMap((s) => [
+      `### ${s.title}`,
+      `- URL: ${baseUrl}/services/${s.slug}`,
+      `- Category: ${s.category}`,
+      `- Summary: ${s.shortDesc}`,
+      `- Deliverables: ${s.deliverables.join(", ")}`,
+      `- Technologies: ${s.technologies.join(", ")}`,
+      ...(s.faqs || []).map((f) => `- FAQ — ${f.q} ${f.a}`),
+      "",
+    ]),
+    "## Enterprise Solutions",
+    "",
+    ...SOLUTIONS_CATALOG.flatMap((sol) => [
+      `### ${sol.title}`,
+      `- Sector: ${sol.sector}`,
+      `- Summary: ${sol.summary}`,
+      "",
+    ]),
+    "## Portfolio & Reference Architectures",
+    "",
+    ...PORTFOLIO_CATALOG.flatMap((proj) => [
+      `### ${proj.title}`,
+      `- URL: ${baseUrl}/portfolio/${proj.slug}`,
+      `- Type: ${proj.category} (${proj.badge})`,
+      `- Summary: ${proj.shortDesc}`,
+      `- Technologies: ${proj.technologies.join(", ")}`,
+      "",
+    ]),
+    "## Published Engineering Articles",
     "",
   ];
 
@@ -224,15 +290,15 @@ router.get("/llms-full.txt", async (req, res) => {
         for (const story of stories) {
           const slugOrId = story.slug || story._id;
           if (!slugOrId) continue;
-          const url = `${BASE_URL}/blog/${encodeURIComponent(String(slugOrId))}`;
+          const url = `${baseUrl}/blog/${encodeURIComponent(String(slugOrId))}`;
           const published = formatLastMod(story.publishedAt || story.createdAt);
-          const authorName = story.author?.username || "Techorcas Editorial";
+          const authorName = story.author?.username || "TechOrcas Editorial";
           const category = story.category || "Engineering Insights";
           const bodyText = stripHtml(story.content || "", { preserveParagraphs: true });
 
           sections.push("---");
           sections.push("");
-          sections.push(`## ${String(story.title || "Untitled Article").trim()}`);
+          sections.push(`### ${String(story.title || "Untitled Article").trim()}`);
           sections.push(`- URL: ${url}`);
           sections.push(`- Published: ${published}`);
           sections.push(`- Author: ${authorName}`);
@@ -250,9 +316,152 @@ router.get("/llms-full.txt", async (req, res) => {
     sections.push("Full article archive temporarily unavailable.");
   }
 
-  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+  res.setHeader("Content-Signal", "search=yes, ai-input=yes, ai-train=no");
+  res.setHeader("X-Robots-Tag", "all");
   res.setHeader("Cache-Control", "public, max-age=3600");
   return res.status(200).send(sections.join("\n"));
+});
+
+router.get("/.well-known/mcp/server-card.json", (req, res) => {
+  const baseUrl = getBaseUrl();
+  const serverCard = {
+    serverInfo: {
+      name: "techorcas-mcp-server",
+      title: "TechOrcas Engineering & Publishing MCP Server",
+      version: "1.0.0",
+      description: STUDIO_INFO.description,
+    },
+    protocolVersion: "2025-03-26",
+    authentication: {
+      required: false,
+      schemes: ["none"],
+    },
+    capabilities: {
+      tools: { listChanged: false },
+      resources: { subscribe: false, listChanged: false },
+      prompts: { listChanged: false },
+    },
+    transport: {
+      type: "streamable-http",
+      endpoint: `${baseUrl}/api/mcp`,
+    },
+    resources: [
+      {
+        uri: "techorcas://llms.txt",
+        url: `${baseUrl}/llms.txt`,
+        name: "TechOrcas LLMs Summary",
+        description: "Concise Markdown summary of TechOrcas services, solutions, and engineering articles.",
+        mimeType: "text/markdown",
+      },
+      {
+        uri: "techorcas://services",
+        url: `${baseUrl}/services`,
+        name: "TechOrcas Engineering Services",
+        description: "Structured catalog of TechOrcas software and AI services.",
+        mimeType: "application/json",
+      },
+    ],
+    tools: [
+      {
+        name: "search_articles",
+        description: "Search published TechOrcas engineering articles by keyword or category.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            search: { type: "string", description: "Keyword query" },
+            category: { type: "string", description: "Category filter" },
+            limit: { type: "integer", minimum: 1, maximum: 20, default: 10 },
+          },
+        },
+      },
+      {
+        name: "get_article",
+        description: "Retrieve a single published engineering article by slug.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            slug: { type: "string", description: "Article URL slug" },
+          },
+          required: ["slug"],
+        },
+      },
+      {
+        name: "list_services",
+        description: "List TechOrcas custom software engineering and AI automation services.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            category: { type: "string", description: "Optional service category" },
+          },
+        },
+      },
+    ],
+    prompts: [],
+    documentationUrl: `${baseUrl}/llms.txt`,
+  };
+
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  return res.status(200).json(serverCard);
+});
+
+router.get("/.well-known/api-catalog", (req, res) => {
+  const baseUrl = getBaseUrl();
+  const catalog = {
+    linkset: [
+      {
+        anchor: `${baseUrl}/`,
+        "service-desc": [
+          { href: `${baseUrl}/.well-known/mcp/server-card.json`, type: "application/json" },
+        ],
+        "service-doc": [
+          { href: `${baseUrl}/llms.txt`, type: "text/markdown" },
+          { href: `${baseUrl}/llms-full.txt`, type: "text/markdown" },
+        ],
+        status: [
+          { href: `${baseUrl}/api/health`, type: "application/json" },
+        ],
+        item: [
+          { href: `${baseUrl}/api/articles`, type: "application/json" },
+          { href: `${baseUrl}/api/mcp`, type: "application/json" },
+          { href: `${baseUrl}/sitemap.xml`, type: "application/xml" },
+        ],
+      },
+    ],
+  };
+
+  res.setHeader("Content-Type", "application/linkset+json; charset=utf-8");
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  return res.status(200).json(catalog);
+});
+
+router.get("/.well-known/agent-skills/index.json", (req, res) => {
+  const baseUrl = getBaseUrl();
+  const payload = {
+    $schema: "https://schemas.agentskills.io/index/v1",
+    provider: {
+      name: STUDIO_INFO.name,
+      url: baseUrl,
+      contact: STUDIO_INFO.email,
+    },
+    skills: [
+      {
+        name: "techorcas-knowledge-search",
+        description: "Search and read TechOrcas engineering articles, software services, and solutions via MCP or Markdown endpoints.",
+        type: "mcp",
+        endpoint: `${baseUrl}/api/mcp`,
+        documentation: `${baseUrl}/llms.txt`,
+      },
+    ],
+  };
+
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  return res.status(200).json(payload);
 });
 
 module.exports = router;
