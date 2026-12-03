@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import { FiArrowRight, FiCheckCircle } from "react-icons/fi";
+import { FiArrowRight, FiCheckCircle, FiSearch } from "react-icons/fi";
 import {
   TRUST_LABELS,
   HOME_SERVICES_BENTO,
@@ -38,6 +39,8 @@ const APPLE_EASE = [0.22, 1, 0.36, 1];
 const HomePage = () => {
   const [latestStories, setLatestStories] = useState([]);
   const [storiesLoading, setStoriesLoading] = useState(true);
+  const [homeSearch, setHomeSearch] = useState("");
+  const navigate = useNavigate();
   const heroRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -460,6 +463,31 @@ const HomePage = () => {
               <FiArrowRight size={15} aria-hidden="true" />
             </Button>
           </div>
+
+          <form
+            className="to-search-bar"
+            toolname="search_techorcas_articles"
+            tooldescription="Search engineering articles and AI guides on TechOrcas"
+            style={{ marginBottom: 32 }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = homeSearch.trim();
+              navigate(q ? `/blog?search=${encodeURIComponent(q)}` : "/blog");
+            }}
+          >
+            <FiSearch size={18} color="#7C859E" aria-hidden="true" />
+            <input
+              type="search"
+              name="query"
+              placeholder="Search engineering articles and AI guides..."
+              aria-label="Search engineering articles"
+              value={homeSearch}
+              onChange={(e) => setHomeSearch(e.target.value)}
+            />
+            <Button type="submit" variant="primary" size="sm">
+              Search
+            </Button>
+          </form>
 
           {storiesLoading ? (
             <LoadingState message="Loading latest articles..." />

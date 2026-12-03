@@ -14,37 +14,50 @@ const SmoothScrollProvider = ({ children }) => {
       return undefined;
     }
 
-    const lenis = new Lenis({
-      lerp: 0.08,
-      smoothWheel: true,
-      respectReducedMotion: true,
-      prevent: (node) =>
-        Boolean(
-          node &&
-            node.closest &&
-            node.closest(
-              "pre, code, [role='dialog'], .Inclusive-comment-sidebar, .to-mobile-drawer, .to-nav__dropdown, .to-user-dropdown, [data-lenis-prevent]"
-            )
-        ),
-    });
-
-    window.__lenis = lenis;
-
+    let lenis = null;
     let rafId = null;
-    const raf = (time) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
-    };
-    rafId = window.requestAnimationFrame(raf);
+
+    try {
+      lenis = new Lenis({
+        lerp: 0.08,
+        smoothWheel: true,
+        respectReducedMotion: true,
+        prevent: (node) =>
+          Boolean(
+            node &&
+              node.closest &&
+              node.closest(
+                "pre, code, [role='dialog'], .Inclusive-comment-sidebar, .to-mobile-drawer, .to-nav__dropdown, .to-user-dropdown, [data-lenis-prevent]"
+              )
+          ),
+      });
+
+      window.__lenis = lenis;
+
+      const raf = (time) => {
+        if (!lenis) return;
+        lenis.raf(time);
+        rafId = window.requestAnimationFrame(raf);
+      };
+      if (typeof window.requestAnimationFrame === "function") {
+        rafId = window.requestAnimationFrame(raf);
+      }
+    } catch (_) {
+      lenis = null;
+    }
 
     return () => {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
-      if (window.__lenis === lenis) {
-        delete window.__lenis;
-      }
-      lenis.destroy();
+      try {
+        if (rafId !== null && typeof window.cancelAnimationFrame === "function") {
+          window.cancelAnimationFrame(rafId);
+        }
+        if (lenis && window.__lenis === lenis) {
+          delete window.__lenis;
+        }
+        if (lenis && typeof lenis.destroy === "function") {
+          lenis.destroy();
+        }
+      } catch (_) {}
     };
   }, []);
 

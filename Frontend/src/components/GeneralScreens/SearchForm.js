@@ -19,6 +19,8 @@ const SearchForm = () => {
      
         <form
             className="search-form"
+            toolname="search_techorcas_articles"
+            tooldescription="Search engineering articles and AI guides on TechOrcas"
             onSubmit={handleSubmit}
         >
             <input

@@ -106,7 +106,13 @@ const BlogPage = () => {
         description="Explore technology trends, software engineering practices, AI innovations and ideas shaping the digital world."
         breadcrumbs={[{ label: "Home", to: "/" }, { label: "Blog" }]}
       >
-        <form className="to-search-bar" onSubmit={handleSearchSubmit} style={{ width: "100%" }}>
+        <form
+          className="to-search-bar"
+          toolname="search_techorcas_articles"
+          tooldescription="Search engineering articles and AI guides on TechOrcas"
+          onSubmit={handleSearchSubmit}
+          style={{ width: "100%" }}
+        >
           <FiSearch size={18} color="#7C859E" aria-hidden="true" />
           <input
             type="search"

@@ -214,7 +214,8 @@ const injectSeoIntoHtml = (html, seoData = {}) => {
   if (seoData.semanticHtml) {
     output = output.replace(
       /<div\s+id=["']root["']\s*>\s*<\/div>/i,
-      () => `<div id="root">${seoData.semanticHtml}</div>`
+      () =>
+        `<div id="root"></div>\n    <div id="seo-ssr-content" class="sr-only" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">${seoData.semanticHtml}</div>`
     );
   }
 
@@ -673,40 +674,88 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
   };
 };
 
+const VALID_SPA_EXACT_ROUTES = new Set([
+  "/",
+  "/services",
+  "/solutions",
+  "/portfolio",
+  "/blog",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/my-stories",
+  "/my-blogs",
+  "/addstory",
+  "/profile",
+  "/edit_profile",
+  "/change_password",
+  "/readlist",
+  "/login",
+  "/register",
+  "/forgotpassword",
+  "/resetpassword",
+]);
+
+const buildNotFoundSeoData = (reqPath, baseUrl) => {
+  const description = "The requested page or article could not be found on TechOrcas.";
+  return {
+    baseUrl,
+    statusCode: 404,
+    noindex: true,
+    title: "404 - Page Not Found | TechOrcas",
+    description,
+    canonicalUrl: `${baseUrl}${reqPath}`,
+    ogType: "website",
+    ogImage: `${baseUrl}/logo512.png`,
+    jsonLd: null,
+    semanticHtml: `<main><h1>404 - Page Not Found</h1><p>${escapeHtml(description)}</p><nav><a href="/">Back to Home</a> | <a href="/blog">Explore Blog</a> | <a href="/services">Services</a></nav></main>`,
+    markdown: null,
+  };
+};
+
 const buildSeoDataForRequest = async (reqPath) => {
   const baseUrl = getBaseUrl();
   const normalizedPath = (reqPath || "/").split("?")[0];
-  const noindex = isNoIndexPath(normalizedPath);
+  const cleanKey = normalizedPath.length > 1 ? normalizedPath.replace(/\/+$/, "") : "/";
+  const lowerKey = cleanKey.toLowerCase();
+  const noindex = isNoIndexPath(cleanKey);
 
-  if (normalizedPath === "/" || normalizedPath === "") {
+  if (cleanKey === "/") {
     return buildHomepageSeoData(baseUrl);
   }
 
-  const serviceMatch = normalizedPath.match(/^\/services\/([^/]+)\/?$/i);
+  const serviceMatch = cleanKey.match(/^\/services\/([^/]+)$/i);
   if (serviceMatch) {
     const serviceSeo = buildServiceDetailSeoData(decodeURIComponent(serviceMatch[1]), baseUrl);
-    if (serviceSeo) return serviceSeo;
+    return serviceSeo || buildNotFoundSeoData(cleanKey, baseUrl);
   }
 
-  const portfolioMatch = normalizedPath.match(/^\/portfolio\/([^/]+)\/?$/i);
+  const portfolioMatch = cleanKey.match(/^\/portfolio\/([^/]+)$/i);
   if (portfolioMatch) {
     const projectSeo = buildPortfolioDetailSeoData(decodeURIComponent(portfolioMatch[1]), baseUrl);
-    if (projectSeo) return projectSeo;
+    return projectSeo || buildNotFoundSeoData(cleanKey, baseUrl);
   }
 
-  const articleMatch = normalizedPath.match(/^\/(?:blog|article|story)\/([^/]+)\/?$/i);
+  const articleMatch = cleanKey.match(/^\/(?:blog|article|story)\/([^/]+)$/i);
   if (articleMatch) {
     const slugParam = decodeURIComponent(articleMatch[1]);
     const articleSeo = await buildArticleSeoData(slugParam, baseUrl);
-    if (articleSeo) return { ...articleSeo, noindex };
+    if (articleSeo) {
+      return { ...articleSeo, noindex, statusCode: 200 };
+    }
+    if (mongoose.connection.readyState === 1) {
+      return buildNotFoundSeoData(cleanKey, baseUrl);
+    }
   }
 
-  if (normalizedPath === "/blog" || normalizedPath === "/blog/") {
+  if (lowerKey === "/blog") {
     const stories = await fetchLatestStoriesForCrawler(10);
     const description =
       "Engineering articles, technical guides, AI automation patterns, and full-stack software insights published by TechOrcas.";
     return {
       baseUrl,
+      statusCode: 200,
       title: "Engineering Blog & AI Insights | TechOrcas",
       description,
       canonicalUrl: `${baseUrl}/blog`,
@@ -735,12 +784,12 @@ const buildSeoDataForRequest = async (reqPath) => {
     };
   }
 
-  const cleanKey = normalizedPath.replace(/\/$/, "");
-  const staticMeta = STATIC_PAGE_META[cleanKey];
+  const staticMeta = STATIC_PAGE_META[lowerKey];
   if (staticMeta) {
-    const canonicalUrl = `${baseUrl}${cleanKey}`;
+    const canonicalUrl = `${baseUrl}${lowerKey}`;
     return {
       baseUrl,
+      statusCode: 200,
       title: staticMeta.title,
       description: staticMeta.description,
       canonicalUrl,
@@ -770,27 +819,34 @@ const buildSeoDataForRequest = async (reqPath) => {
     };
   }
 
-  const canonicalUrl = `${baseUrl}${normalizedPath}`;
-  return {
-    baseUrl,
-    title: "TechOrcas — Intelligent Digital Solutions & Engineering Insights",
-    description: STUDIO_INFO.description,
-    canonicalUrl,
-    ogType: "website",
-    ogImage: `${baseUrl}/logo512.png`,
-    noindex,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "TechOrcas",
-      url: baseUrl,
-      email: STUDIO_INFO.email,
-      logo: `${baseUrl}/logo512.png`,
+  // Known auth/private SPA routes or protected story sub-routes still render the SPA shell with 200 + noindex
+  const isStoryActionRoute = /^\/story\/[^/]+\/(?:like|edit|delete|addcomment)$/i.test(cleanKey);
+  if (VALID_SPA_EXACT_ROUTES.has(lowerKey) || isStoryActionRoute) {
+    const canonicalUrl = `${baseUrl}${cleanKey}`;
+    return {
+      baseUrl,
+      statusCode: 200,
+      title: "TechOrcas — Intelligent Digital Solutions & Engineering Insights",
       description: STUDIO_INFO.description,
-    },
-    semanticHtml: `<main><h1>TechOrcas</h1><p>${escapeHtml(STUDIO_INFO.description)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/blog">Blog</a> | <a href="/contact">Contact</a></nav></main>`,
-    markdown: `# TechOrcas\n\n${STUDIO_INFO.description}\n\nURL: ${canonicalUrl}\n`,
-  };
+      canonicalUrl,
+      ogType: "website",
+      ogImage: `${baseUrl}/logo512.png`,
+      noindex,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "TechOrcas",
+        url: baseUrl,
+        email: STUDIO_INFO.email,
+        logo: `${baseUrl}/logo512.png`,
+        description: STUDIO_INFO.description,
+      },
+      semanticHtml: `<main><h1>TechOrcas</h1><p>${escapeHtml(STUDIO_INFO.description)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/blog">Blog</a> | <a href="/contact">Contact</a></nav></main>`,
+      markdown: null,
+    };
+  }
+
+  return buildNotFoundSeoData(cleanKey, baseUrl);
 };
 
 module.exports = {

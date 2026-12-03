@@ -55,7 +55,13 @@ const NewsletterForm = () => {
       <div>
         {error && <div className="to-alert to-alert--error">{error}</div>}
         {success && <div className="to-alert to-alert--success">{success}</div>}
-        <form className="to-newsletter-form" onSubmit={handleSubmit} noValidate>
+        <form
+          className="to-newsletter-form"
+          toolname="subscribe_techorcas_newsletter"
+          tooldescription="Subscribe to receive new TechOrcas engineering insights"
+          onSubmit={handleSubmit}
+          noValidate
+        >
           <input
             type="email"
             className="to-input"

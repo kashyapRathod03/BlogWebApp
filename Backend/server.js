@@ -164,6 +164,7 @@ if (distDir) {
     try {
       const baseUrl = getBaseUrl();
       const seoData = await buildSeoDataForRequest(req.path);
+      const statusCode = seoData.statusCode || 200;
 
       res.setHeader("Vary", "Accept");
       res.setHeader("Content-Signal", "search=yes, ai-input=yes, ai-train=no");
@@ -184,6 +185,7 @@ if (distDir) {
 
       const acceptHeader = (req.headers.accept || "").toLowerCase();
       if (
+        statusCode === 200 &&
         !seoData.noindex &&
         acceptHeader.includes("text/markdown") &&
         req.accepts(["html", "markdown"]) === "markdown" &&
@@ -201,7 +203,7 @@ if (distDir) {
 
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache, must-revalidate");
-      return res.status(200).send(enrichedHtml);
+      return res.status(statusCode).send(enrichedHtml);
     } catch (err) {
       console.error("SEO HTML injection fallback:", err.message);
       res.setHeader("Cache-Control", "no-cache, must-revalidate");

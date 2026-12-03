@@ -72,7 +72,13 @@ const ContactForm = ({ defaultService = "" }) => {
   };
 
   return (
-    <form className="to-card" onSubmit={handleSubmit} noValidate>
+    <form
+      className="to-card"
+      toolname="contact_techorcas"
+      tooldescription="Submit a software engineering or AI automation project inquiry to TechOrcas"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <h3 style={{ fontSize: "1.35rem", marginBottom: 6 }}>Start a Project Discussion</h3>
       <p style={{ fontSize: "0.92rem", marginBottom: 22 }}>
         Share your requirements and our engineers will respond with next steps.

@@ -4,7 +4,7 @@ import SEOHead from "../UI/SEOHead";
 
 const NotFound = () => (
   <main className="to-section">
-    <SEOHead title="Page Not Found" />
+    <SEOHead title="Page Not Found" noindex />
     <div className="to-container" style={{ maxWidth: 640, textAlign: "center" }}>
       <div className="to-card" style={{ padding: "56px 32px" }}>
         <span className="to-eyebrow to-eyebrow--purple">Error 404</span>
