@@ -13,7 +13,32 @@ import Header from "./components/GeneralScreens/Header";
 import Footer from "./components/GeneralScreens/Footer";
 import ScrollToTop from "./components/UI/ScrollToTop";
 import SmoothScrollProvider from "./components/common/SmoothScrollProvider";
-import { registerWebMcpTools } from "./utils/webMcp";
+import { initWebMcp } from "./utils/webMcp";
+
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <main className="to-section">
+          <div className="to-container" style={{ textAlign: "center", padding: "60px 24px" }}>
+            <h1>TechOrcas</h1>
+            <p>Unable to render this view. Please reload the page or visit our blog.</p>
+          </div>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 // Centralized Smart API Base URL (Hostinger unified vs. Render backup)
 export const API_URL =
@@ -78,7 +103,7 @@ const LayoutsWithHeader = () => {
 
 const App = () => {
   useEffect(() => {
-    registerWebMcpTools();
+    initWebMcp();
   }, []);
 
   // Conditional wake-up & keep-alive ping (only active if external backup VITE_API_URL is configured)
@@ -97,7 +122,8 @@ const App = () => {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <AppErrorBoundary>
+      <MotionConfig reducedMotion="user">
       <SmoothScrollProvider>
         <Router>
           <ScrollToTop />
@@ -149,6 +175,7 @@ const App = () => {
         </Router>
       </SmoothScrollProvider>
     </MotionConfig>
+    </AppErrorBoundary>
   );
 };
 

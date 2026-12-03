@@ -20,7 +20,7 @@ const SearchForm = () => {
         <form
             className="search-form"
             toolname="search_techorcas_articles"
-            tooldescription="Search engineering articles and AI guides on TechOrcas"
+            tooldescription="Search articles and engineering guides on TechOrcas"
             onSubmit={handleSubmit}
         >
             <input

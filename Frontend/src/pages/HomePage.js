@@ -79,12 +79,26 @@ const HomePage = () => {
           "@context": "https://schema.org",
           "@graph": [
             {
-              "@type": "Organization",
+              "@type": ["Organization", "LocalBusiness"],
               "@id": "https://techorcas.com/#organization",
               name: "TechOrcas",
               url: "https://techorcas.com",
+              logo: "https://techorcas.com/logo192.png",
               email: "partners@techorcas.com",
-              logo: { "@type": "ImageObject", url: "https://techorcas.com/logo512.png" },
+              telephone: "+91-79-4000-0000",
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: "SG Highway",
+                addressLocality: "Ahmedabad",
+                addressRegion: "Gujarat",
+                postalCode: "380054",
+                addressCountry: "IN",
+              },
+              sameAs: [
+                "https://github.com/kashyapRathod03/BlogWebApp",
+                "https://www.linkedin.com/company/techorcas",
+                "https://x.com/techorcas",
+              ],
             },
             {
               "@type": "WebSite",
@@ -467,7 +481,7 @@ const HomePage = () => {
           <form
             className="to-search-bar"
             toolname="search_techorcas_articles"
-            tooldescription="Search engineering articles and AI guides on TechOrcas"
+            tooldescription="Search articles and engineering guides on TechOrcas"
             style={{ marginBottom: 32 }}
             onSubmit={(e) => {
               e.preventDefault();

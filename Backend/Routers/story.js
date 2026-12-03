@@ -23,7 +23,7 @@ const {
 const router = express.Router();
 
 // 1. Static Public Read Routes (Cached for CDN & Edge delivery)
-router.get(["/getAllStories", "/articles", "/public/articles"], cachePublic(60), getAllStories);
+router.get(["/", "/getAllStories", "/articles", "/public/articles"], cachePublic(60), getAllStories);
 router.get(["/categories", "/public/categories"], cachePublic(300), getCategories);
 
 // 2. Static Private Author & Management Routes (Zero Cache Protection)

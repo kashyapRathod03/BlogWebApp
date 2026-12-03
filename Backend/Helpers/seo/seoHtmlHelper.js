@@ -215,7 +215,7 @@ const injectSeoIntoHtml = (html, seoData = {}) => {
     output = output.replace(
       /<div\s+id=["']root["']\s*>\s*<\/div>/i,
       () =>
-        `<div id="root"></div>\n    <div id="seo-ssr-content" class="sr-only" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">${seoData.semanticHtml}</div>`
+        `<div id="root"></div>\n    <div id="seo-ssr-content" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">${seoData.semanticHtml}</div>`
     );
   }
 
@@ -336,19 +336,20 @@ const buildHomepageSeoData = async (baseUrl) => {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
+        "@type": ["Organization", "LocalBusiness"],
         "@id": `${baseUrl}/#organization`,
         name: "TechOrcas",
         url: baseUrl,
         email: STUDIO_INFO.email,
-        logo: {
-          "@type": "ImageObject",
-          url: `${baseUrl}/logo512.png`,
-        },
+        telephone: STUDIO_INFO.telephone,
+        address: STUDIO_INFO.address,
+        logo: `${baseUrl}/logo192.png`,
+        image: `${baseUrl}/logo512.png`,
         sameAs: STUDIO_INFO.sameAs,
         contactPoint: {
           "@type": "ContactPoint",
           email: STUDIO_INFO.email,
+          telephone: STUDIO_INFO.telephone,
           contactType: "customer service",
           availableLanguage: ["English"],
         },
@@ -360,6 +361,8 @@ const buildHomepageSeoData = async (baseUrl) => {
         name: "TechOrcas Software Engineering & AI Studio",
         url: baseUrl,
         email: STUDIO_INFO.email,
+        telephone: STUDIO_INFO.telephone,
+        address: STUDIO_INFO.address,
         image: `${baseUrl}/logo512.png`,
         description,
         provider: {
@@ -413,6 +416,8 @@ const buildHomepageSeoData = async (baseUrl) => {
       <a href="/blog">Blog</a> |
       <a href="/about">About</a> |
       <a href="/contact">Contact</a> |
+      <a href="/privacy">Privacy Policy</a> |
+      <a href="/terms">Terms &amp; Conditions</a> |
       <a href="/llms.txt">LLMs Directory</a>
     </nav>
   </header>
@@ -426,6 +431,12 @@ const buildHomepageSeoData = async (baseUrl) => {
     <h2>Latest Published Articles</h2>
     ${buildArticleListHtml(stories, baseUrl)}
   </section>
+  <footer>
+    <a href="/about">About Us</a> |
+    <a href="/contact">Contact</a> |
+    <a href="/privacy">Privacy Policy</a> |
+    <a href="/terms">Terms &amp; Conditions</a>
+  </footer>
 </main>`.trim();
 
   return {
@@ -808,7 +819,7 @@ const buildSeoDataForRequest = async (reqPath) => {
           url: baseUrl,
         },
       },
-      semanticHtml: `<main><h1>${escapeHtml(staticMeta.heading)}</h1><p>${escapeHtml(staticMeta.summary)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/portfolio">Portfolio</a> | <a href="/blog">Blog</a> | <a href="/contact">Contact</a></nav></main>`,
+      semanticHtml: `<main><h1>${escapeHtml(staticMeta.heading)}</h1><p>${escapeHtml(staticMeta.summary)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/portfolio">Portfolio</a> | <a href="/blog">Blog</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms &amp; Conditions</a></nav></main>`,
       markdown: [
         `# ${staticMeta.heading}`,
         "",
@@ -834,14 +845,16 @@ const buildSeoDataForRequest = async (reqPath) => {
       noindex,
       jsonLd: {
         "@context": "https://schema.org",
-        "@type": "Organization",
+        "@type": ["Organization", "LocalBusiness"],
         name: "TechOrcas",
         url: baseUrl,
         email: STUDIO_INFO.email,
-        logo: `${baseUrl}/logo512.png`,
+        telephone: STUDIO_INFO.telephone,
+        address: STUDIO_INFO.address,
+        logo: `${baseUrl}/logo192.png`,
         description: STUDIO_INFO.description,
       },
-      semanticHtml: `<main><h1>TechOrcas</h1><p>${escapeHtml(STUDIO_INFO.description)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/blog">Blog</a> | <a href="/contact">Contact</a></nav></main>`,
+      semanticHtml: `<main><h1>TechOrcas</h1><p>${escapeHtml(STUDIO_INFO.description)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/blog">Blog</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms &amp; Conditions</a></nav></main>`,
       markdown: null,
     };
   }

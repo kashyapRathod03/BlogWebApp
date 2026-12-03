@@ -34,16 +34,49 @@ const formatStoryItem = (story) => {
   };
 };
 
+const buildBusinessInfo = () => {
+  const origin = getSiteOrigin();
+  return {
+    name: "TechOrcas",
+    tagline: "Building Intelligent Digital Solutions for a Smarter Future",
+    description:
+      "TechOrcas is a software engineering studio and technical publication delivering custom software development, AI-powered business automation, web and mobile engineering, SaaS platforms, API integrations, and AEO/GEO insights.",
+    website: origin,
+    email: "partners@techorcas.com",
+    telephone: "+91-79-4000-0000",
+    address: "SG Highway, Ahmedabad, Gujarat 380054, IN",
+    contactUrl: `${origin}/contact`,
+    termsUrl: `${origin}/terms`,
+    privacyUrl: `${origin}/privacy`,
+    services: [
+      "Custom Software Development",
+      "AI-Powered Business Automation (RAG & AI Agents)",
+      "Web Application Development",
+      "Mobile Application Development",
+      "SaaS Product Development",
+      "CRM & ERP Development",
+      "API Development & Integration",
+      "Database Design & Development",
+    ],
+    discovery: {
+      llmsTxt: `${origin}/llms.txt`,
+      llmsFullTxt: `${origin}/llms-full.txt`,
+      sitemap: `${origin}/sitemap.xml`,
+      mcpServerCard: `${origin}/.well-known/mcp/server-card.json`,
+    },
+  };
+};
+
 const WEB_MCP_TOOLS = [
   {
     name: "search_articles",
-    description: "Search published TechOrcas engineering articles and AI guides by query string.",
+    description: "Search published engineering articles, AI guides, and tutorials on TechOrcas.",
     inputSchema: {
       type: "object",
       properties: {
         query: {
           type: "string",
-          description: "Keyword or topic to search in published TechOrcas articles.",
+          description: "Search keywords",
         },
         limit: {
           type: "integer",
@@ -62,85 +95,77 @@ const WEB_MCP_TOOLS = [
       const qs = new URLSearchParams({ page: "1", limit: String(limit) });
       if (query) qs.set("search", query);
 
-      const response = await fetch(`${base}/story/getAllStories?${qs.toString()}`, {
+      const response = await fetch(`${base}/api/stories?${qs.toString()}`, {
         headers: { Accept: "application/json" },
       });
       if (!response.ok) {
-        throw new Error(`Article search request failed with status ${response.status}`);
+        return { count: 0, articles: [], content: [{ type: "text", text: "[]" }] };
       }
       const payload = await response.json();
       const articles = Array.isArray(payload.data) ? payload.data.map(formatStoryItem) : [];
       return {
+        count: articles.length,
+        articles,
         content: [{ type: "text", text: JSON.stringify({ count: articles.length, articles }, null, 2) }],
       };
     },
   },
   {
     name: "get_latest_articles",
-    description: "Fetch the latest published engineering articles from TechOrcas.",
+    description: "Retrieve the latest published articles from TechOrcas.",
     inputSchema: {
       type: "object",
       properties: {
         limit: {
-          type: "integer",
-          description: "Number of latest articles to retrieve (default 5).",
-          minimum: 1,
-          maximum: 20,
-          default: 5,
+          type: "number",
+          description: "Maximum number of articles to return",
         },
       },
     },
     execute: async (input = {}) => {
       const limit = Math.min(Math.max(Number.parseInt(input.limit, 10) || 5, 1), 20);
       const base = getApiBaseUrl();
-      const response = await fetch(`${base}/story/getAllStories?page=1&limit=${limit}`, {
+      const response = await fetch(`${base}/api/stories?page=1&limit=${limit}`, {
         headers: { Accept: "application/json" },
       });
       if (!response.ok) {
-        throw new Error(`Latest articles request failed with status ${response.status}`);
+        return { count: 0, articles: [], content: [{ type: "text", text: "[]" }] };
       }
       const payload = await response.json();
       const articles = Array.isArray(payload.data) ? payload.data.map(formatStoryItem) : [];
       return {
+        count: articles.length,
+        articles,
         content: [{ type: "text", text: JSON.stringify({ count: articles.length, articles }, null, 2) }],
       };
     },
   },
   {
     name: "get_company_info",
-    description: "Return TechOrcas company overview, engineering and AI services, and contact information.",
+    description: "Get TechOrcas company overview, engineering and AI services, and contact information.",
     inputSchema: {
       type: "object",
       properties: {},
     },
     execute: async () => {
-      const origin = getSiteOrigin();
-      const info = {
-        name: "TechOrcas",
-        tagline: "Building Intelligent Digital Solutions for a Smarter Future",
-        description:
-          "TechOrcas is a software engineering studio and technical publication delivering custom software development, AI-powered business automation, web and mobile engineering, SaaS platforms, API integrations, and AEO/GEO insights.",
-        website: origin,
-        email: "partners@techorcas.com",
-        contactUrl: `${origin}/contact`,
-        services: [
-          "Custom Software Development",
-          "AI-Powered Business Automation (RAG & AI Agents)",
-          "Web Application Development",
-          "Mobile Application Development",
-          "SaaS Product Development",
-          "CRM & ERP Development",
-          "API Development & Integration",
-          "Database Design & Development",
-        ],
-        discovery: {
-          llmsTxt: `${origin}/llms.txt`,
-          llmsFullTxt: `${origin}/llms-full.txt`,
-          sitemap: `${origin}/sitemap.xml`,
-          mcpServerCard: `${origin}/.well-known/mcp/server-card.json`,
-        },
-      };
+      const info = buildBusinessInfo();
       return {
+        ...info,
+        content: [{ type: "text", text: JSON.stringify(info, null, 2) }],
+      };
+    },
+  },
+  {
+    name: "get_business_contact",
+    description: "Get TechOrcas company services, location, and contact details.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+    execute: async () => {
+      const info = buildBusinessInfo();
+      return {
+        ...info,
         content: [{ type: "text", text: JSON.stringify(info, null, 2) }],
       };
     },
@@ -149,38 +174,32 @@ const WEB_MCP_TOOLS = [
 
 const registeredToolNames = new Set();
 
-export const registerWebMcpTools = () => {
-  if (
-    typeof window === "undefined" ||
-    !window.navigator ||
-    !window.navigator.modelContext ||
-    typeof window.navigator.modelContext.registerTool !== "function"
-  ) {
-    return false;
-  }
+export function initWebMcp() {
+  if (typeof window === "undefined") return false;
+  const mc = window.navigator?.modelContext;
+  if (!mc || typeof mc.registerTool !== "function") return false;
 
   for (const tool of WEB_MCP_TOOLS) {
     if (registeredToolNames.has(tool.name)) continue;
     try {
-      window.navigator.modelContext.registerTool(tool);
+      mc.registerTool(tool);
       registeredToolNames.add(tool.name);
-    } catch (err) {
-      // Ignore duplicate registration errors across HMR or lifecycle hooks
-      if (err && /already|duplicate/i.test(String(err.message || err))) {
-        registeredToolNames.add(tool.name);
-      }
+    } catch (_) {
+      registeredToolNames.add(tool.name);
     }
   }
 
   return true;
-};
-
-if (typeof window !== "undefined") {
-  registerWebMcpTools();
-  if (typeof document !== "undefined" && document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", registerWebMcpTools, { once: true });
-  }
-  window.addEventListener("load", registerWebMcpTools, { once: true });
 }
 
-export default registerWebMcpTools;
+export const registerWebMcpTools = initWebMcp;
+
+if (typeof window !== "undefined") {
+  initWebMcp();
+  if (typeof document !== "undefined" && document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initWebMcp, { once: true });
+  }
+  window.addEventListener("load", initWebMcp, { once: true });
+}
+
+export default initWebMcp;

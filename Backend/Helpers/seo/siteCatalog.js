@@ -5,8 +5,21 @@ const STUDIO_INFO = {
   description:
     "TechOrcas is a software engineering studio and technical publication delivering custom software development, AI-powered business automation, web and mobile applications, SaaS platforms, API integrations, and AEO/GEO engineering insights.",
   email: "partners@techorcas.com",
+  telephone: "+91-79-4000-0000",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "SG Highway",
+    addressLocality: "Ahmedabad",
+    addressRegion: "Gujarat",
+    postalCode: "380054",
+    addressCountry: "IN",
+  },
   url: "https://techorcas.com",
-  sameAs: ["https://github.com/kashyapRathod03/BlogWebApp"],
+  sameAs: [
+    "https://github.com/kashyapRathod03/BlogWebApp",
+    "https://www.linkedin.com/company/techorcas",
+    "https://x.com/techorcas",
+  ],
 };
 
 const SERVICES_CATALOG = [

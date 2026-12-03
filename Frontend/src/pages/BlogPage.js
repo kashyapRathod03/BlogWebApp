@@ -109,7 +109,7 @@ const BlogPage = () => {
         <form
           className="to-search-bar"
           toolname="search_techorcas_articles"
-          tooldescription="Search engineering articles and AI guides on TechOrcas"
+          tooldescription="Search articles and engineering guides on TechOrcas"
           onSubmit={handleSearchSubmit}
           style={{ width: "100%" }}
         >
