@@ -376,7 +376,7 @@ const TechorcasRobot = ({ heroRef }) => {
                   <rect x="132" y="346" width="116" height="22" rx="11" fill="url(#jointRecess)" stroke="#8E95A0" strokeWidth="1.4" />
                   <rect x="148" y="366" width="32" height="8" rx="4" fill="#5A606A" />
                   <rect x="200" y="366" width="32" height="8" rx="4" fill="#5A606A" />
-                  <rect x="166" y="354" width="48" height="4" rx="2" fill="#D96B27" opacity="0.75" />
+                  <rect x="166" y="354" width="48" height="4" rx="2" fill="#38BDF8" opacity="0.75" />
 
                   {/* Brushed Aluminum Torso Chassis */}
                   <rect
@@ -437,7 +437,7 @@ const TechorcasRobot = ({ heroRef }) => {
                     cx="170"
                     cy="274"
                     r="5"
-                    fill="#D96B27"
+                    fill="#38BDF8"
                     animate={
                       shouldReduceMotion
                         ? undefined
@@ -510,7 +510,7 @@ const TechorcasRobot = ({ heroRef }) => {
                   {/* Precision Aluminum Sensor Mast / Antenna */}
                   <rect x="184" y="34" width="12" height="32" rx="6" fill="url(#silverHoriz)" stroke="url(#silverBevel)" strokeWidth="1.2" />
                   <circle cx="190" cy="30" r="8" fill="url(#silverShell)" stroke="url(#silverBevel)" strokeWidth="1.2" />
-                  <circle cx="190" cy="30" r="3" fill="#D96B27" />
+                  <circle cx="190" cy="30" r="3" fill="#38BDF8" />
 
                   {/* Ear Acoustic Transducer Pods */}
                   <rect x="66" y="106" width="22" height="54" rx="11" fill="url(#jointRecess)" stroke="#8E95A0" strokeWidth="1.5" />
@@ -575,7 +575,7 @@ const TechorcasRobot = ({ heroRef }) => {
                   />
 
                   {/* Hardware Indicator LED on Visor Rim */}
-                  <circle cx="190" cy="97" r="2.6" fill="#D96B27" />
+                  <circle cx="190" cy="97" r="2.6" fill="#38BDF8" />
 
                   {/* Cursor-Tracking Visor Optical Eyes */}
                   <motion.g style={shouldReduceMotion ? undefined : { x: eyeX, y: eyeY }}>
@@ -611,7 +611,7 @@ const TechorcasRobot = ({ heroRef }) => {
                     <path
                       d="M178 151 Q190 156 202 151"
                       fill="none"
-                      stroke="#D96B27"
+                      stroke="#38BDF8"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                     />

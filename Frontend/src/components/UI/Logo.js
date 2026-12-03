@@ -18,14 +18,14 @@ const Logo = ({ showText = true }) => (
           <stop offset="100%" stopColor="#8E95A0" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="9" fill="#1D1E22" stroke="rgba(255,255,255,0.16)" />
+      <rect width="32" height="32" rx="9" fill="#121824" stroke="rgba(226,232,240,0.14)" />
       <path
         d="M9 11.5C9 9.567 10.567 8 12.5 8H20.5C22.433 8 24 9.567 24 11.5C24 13.433 22.433 15 20.5 15H15.5C13.567 15 12 16.567 12 18.5V24"
         stroke="url(#toLogoGrad)"
         strokeWidth="2.4"
         strokeLinecap="round"
       />
-      <circle cx="20.5" cy="20.5" r="3" fill="#D96B27" />
+      <circle cx="20.5" cy="20.5" r="3" fill="#38BDF8" />
     </svg>
     {showText && (
       <span className="to-logo__wordmark">

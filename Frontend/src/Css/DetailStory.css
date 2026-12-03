@@ -89,9 +89,9 @@
 }
 
 .to-action-pill--active {
-  border-color: rgba(217, 107, 39, 0.45);
-  background: rgba(217, 107, 39, 0.14);
-  color: var(--accent-primary-hover);
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--accent-primary);
 }
 
 .to-action-pill--danger:hover {

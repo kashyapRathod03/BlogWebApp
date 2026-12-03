@@ -83,19 +83,19 @@
 }
 
 .skeleton-wrapper.light {
-    background-color: #1D1E22;
+    background-color: #121824;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .skeleton-wrapper.dark {
-    background-color: #17181C;
+    background-color: #0E1420;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .skeleton-wrapper .skeleton {
-    background-color: #2A2C32;
+    background-color: #1C2536;
 }
 
 

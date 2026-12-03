@@ -34,7 +34,7 @@
 
 .to-auth-aside {
   padding: 42px 38px;
-  background: linear-gradient(160deg, #1E2025 0%, #141518 100%);
+  background: linear-gradient(160deg, #161E2E 0%, #0E1420 100%);
   border-left: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
@@ -87,14 +87,14 @@
   border-radius: var(--radius-md);
   padding: 28px 20px;
   text-align: center;
-  background: #141518;
+  background: #0E1420;
   cursor: pointer;
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .to-upload-zone:hover {
   border-color: var(--accent-primary);
-  background: rgba(217, 107, 39, 0.06);
+  background: rgba(56, 189, 248, 0.08);
 }
 
 .to-upload-zone input[type="file"] {
@@ -106,7 +106,7 @@
 
 /* Dark Theme Overrides for CKEditor 5 */
 .to-ckeditor-wrap .ck.ck-toolbar {
-  background: #18191D !important;
+  background: #121824 !important;
   border-color: var(--border-subtle) !important;
   border-radius: 12px 12px 0 0 !important;
 }
@@ -118,12 +118,12 @@
 
 .to-ckeditor-wrap .ck.ck-toolbar .ck-button:hover,
 .to-ckeditor-wrap .ck.ck-toolbar .ck-button.ck-on {
-  background: rgba(217, 107, 39, 0.15) !important;
+  background: rgba(56, 189, 248, 0.15) !important;
   color: var(--accent-primary-hover) !important;
 }
 
 .to-ckeditor-wrap .ck.ck-editor__main > .ck-editor__editable {
-  background: #141518 !important;
+  background: #0E1420 !important;
   color: var(--text-primary) !important;
   border-color: var(--border-subtle) !important;
   border-radius: 0 0 12px 12px !important;
@@ -133,7 +133,7 @@
 
 .to-ckeditor-wrap .ck.ck-editor__main > .ck-editor__editable.ck-focused {
   border-color: var(--accent-primary) !important;
-  box-shadow: 0 0 0 3px rgba(217, 107, 39, 0.16) !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16) !important;
 }
 
 /* Profile & Readlist */
