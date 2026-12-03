@@ -82,11 +82,11 @@ const ContactPage = () => (
               }}
             >
               <li style={{ display: "flex", gap: 10 }}>
-                <FiClock size={17} color="#00C9C8" style={{ flexShrink: 0, marginTop: 3 }} />
+                <FiClock size={17} color="var(--accent-primary)" style={{ flexShrink: 0, marginTop: 3 }} />
                 <span>Our engineering team reviews your inquiry and prepares focused technical questions.</span>
               </li>
               <li style={{ display: "flex", gap: 10 }}>
-                <FiShield size={17} color="#A874FF" style={{ flexShrink: 0, marginTop: 3 }} />
+                <FiShield size={17} color="var(--metallic-mid)" style={{ flexShrink: 0, marginTop: 3 }} />
                 <span>We align on architecture, scope, and practical milestones before writing code.</span>
               </li>
             </ul>

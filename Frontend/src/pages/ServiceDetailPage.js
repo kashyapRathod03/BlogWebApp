@@ -58,7 +58,7 @@ const ServiceDetailPage = () => {
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 14 }}>
               {service.problems.map((problem) => (
                 <li key={problem} style={{ display: "flex", gap: 10, color: "var(--text-secondary)" }}>
-                  <FiAlertCircle size={18} color="#A874FF" style={{ flexShrink: 0, marginTop: 3 }} />
+                  <FiAlertCircle size={18} color="var(--metallic-mid)" style={{ flexShrink: 0, marginTop: 3 }} />
                   <span>{problem}</span>
                 </li>
               ))}
@@ -71,7 +71,7 @@ const ServiceDetailPage = () => {
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 12 }}>
               {service.deliverables.map((item) => (
                 <li key={item} style={{ display: "flex", gap: 10, color: "var(--text-primary)", fontWeight: 500 }}>
-                  <FiCheckCircle size={18} color="#00C9C8" style={{ flexShrink: 0, marginTop: 3 }} />
+                  <FiCheckCircle size={18} color="var(--accent-primary)" style={{ flexShrink: 0, marginTop: 3 }} />
                   <span>{item}</span>
                 </li>
               ))}

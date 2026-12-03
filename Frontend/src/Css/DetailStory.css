@@ -12,7 +12,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  background: linear-gradient(90deg, var(--metallic-dark), var(--accent-primary));
   z-index: 140;
   pointer-events: none;
   will-change: transform;
@@ -89,9 +89,9 @@
 }
 
 .to-action-pill--active {
-  border-color: rgba(0, 201, 200, 0.45);
-  background: rgba(0, 201, 200, 0.12);
-  color: var(--accent-primary);
+  border-color: rgba(217, 107, 39, 0.45);
+  background: rgba(217, 107, 39, 0.14);
+  color: var(--accent-primary-hover);
 }
 
 .to-action-pill--danger:hover {

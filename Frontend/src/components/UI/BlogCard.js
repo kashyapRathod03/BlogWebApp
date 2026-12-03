@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import { FiArrowRight, FiCalendar, FiClock, FiEye } from "react-icons/fi";
 import {
   formatArticleDate,
@@ -9,6 +9,7 @@ import {
   getImageUrl,
 } from "../../utils/articleUtils";
 import OptimizedImage from "../common/OptimizedImage";
+import AnimatedCounter from "../common/AnimatedCounter";
 import "./ui.css";
 
 const BlogCard = ({ story, index = 0 }) => {
@@ -20,14 +21,33 @@ const BlogCard = ({ story, index = 0 }) => {
 
   const mouseX = useMotionValue(-180);
   const mouseY = useMotionValue(-180);
+  const normX = useMotionValue(0);
+  const normY = useMotionValue(0);
+
   const glowX = useSpring(mouseX, { stiffness: 260, damping: 24 });
   const glowY = useSpring(mouseY, { stiffness: 260, damping: 24 });
+
+  // 3D perspective tilt capped at +-4deg
+  const tiltSpringCfg = { stiffness: 240, damping: 22, mass: 0.6 };
+  const rotateY = useSpring(useTransform(normX, [-1, 1], [-4, 4]), tiltSpringCfg);
+  const rotateX = useSpring(useTransform(normY, [-1, 1], [4, -4]), tiltSpringCfg);
 
   const handleMouseMove = (e) => {
     if (shouldReduceMotion || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left - 140);
-    mouseY.set(e.clientY - rect.top - 140);
+    if (!rect.width || !rect.height) return;
+    const localX = e.clientX - rect.left;
+    const localY = e.clientY - rect.top;
+    mouseX.set(localX - 140);
+    mouseY.set(localY - 140);
+    normX.set(Math.max(-1, Math.min(1, (localX / rect.width) * 2 - 1)));
+    normY.set(Math.max(-1, Math.min(1, (localY / rect.height) * 2 - 1)));
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    normX.set(0);
+    normY.set(0);
   };
 
   return (
@@ -42,22 +62,40 @@ const BlogCard = ({ story, index = 0 }) => {
         delay: Math.min(index, 6) * 0.07,
         ease: [0.22, 1, 0.36, 1],
       }}
+      style={
+        shouldReduceMotion
+          ? undefined
+          : {
+              transformPerspective: 900,
+              rotateX,
+              rotateY,
+            }
+      }
       whileHover={shouldReduceMotion ? undefined : { y: -6, scale: 1.01 }}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
       onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseLeave={handleMouseLeave}
       onMouseMove={handleMouseMove}
     >
       {!shouldReduceMotion && (
-        <motion.div
-          className="to-spotlight-glow"
-          aria-hidden="true"
-          style={{
-            x: glowX,
-            y: glowY,
-            opacity: isHovered ? 1 : 0,
-          }}
-        />
+        <>
+          <motion.div
+            className="to-spotlight-glow"
+            aria-hidden="true"
+            style={{
+              x: glowX,
+              y: glowY,
+              opacity: isHovered ? 1 : 0,
+            }}
+          />
+          <motion.div
+            className="to-card-sheen"
+            aria-hidden="true"
+            initial={{ x: "-130%", opacity: 0 }}
+            animate={isHovered ? { x: "180%", opacity: [0, 1, 0] } : { x: "-130%", opacity: 0 }}
+            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </>
       )}
 
       <Link to={`/blog/${story.slug}`} className="to-blog-card__media">
@@ -77,9 +115,9 @@ const BlogCard = ({ story, index = 0 }) => {
             <FiClock size={12} aria-hidden="true" />
             {getReadingTimeLabel(story)}
           </span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--accent-primary)" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--accent-primary-hover)" }}>
             <FiEye size={12} aria-hidden="true" />
-            {story.views || 0}
+            <AnimatedCounter value={story.views || 0} />
           </span>
         </div>
 
@@ -98,9 +136,9 @@ const BlogCard = ({ story, index = 0 }) => {
                   fontSize: "0.72rem",
                   padding: "1px 6px",
                   borderRadius: 4,
-                  background: "rgba(0, 201, 200, 0.1)",
-                  color: "var(--accent-primary)",
-                  border: "1px solid rgba(0, 201, 200, 0.2)",
+                  background: "rgba(255, 255, 255, 0.05)",
+                  color: "var(--text-secondary)",
+                  border: "1px solid rgba(255, 255, 255, 0.12)",
                 }}
               >
                 #{lbl}

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { FiArrowRight, FiCheck } from "react-icons/fi";
 import { ALL_SERVICES } from "../data/siteData";
 import PageHero from "../components/UI/PageHero";
@@ -11,6 +12,7 @@ import "../Css/Pages.css";
 const ServicesPage = () => {
   const categories = ["All", ...Array.from(new Set(ALL_SERVICES.map((s) => s.category)))];
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const shouldReduceMotion = useReducedMotion();
 
   const visibleServices =
     selectedCategory === "All"
@@ -35,26 +37,41 @@ const ServicesPage = () => {
       <section className="to-section">
         <div className="to-container">
           <div className="to-filter-bar" style={{ marginBottom: 32 }} role="tablist" aria-label="Service Categories">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={selectedCategory === cat}
-                className={`to-filter-pill ${selectedCategory === cat ? "to-filter-pill--active" : ""}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
+            {categories.map((cat) => {
+              const isActive = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`to-filter-pill ${isActive ? "to-filter-pill--active" : ""}`}
+                  onClick={() => setSelectedCategory(cat)}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeCategoryPill"
+                      className="to-filter-pill__bg"
+                      transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                    />
+                  )}
+                  <span className="to-filter-pill__label">{cat}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="to-grid-2">
             {visibleServices.map((srv, idx) => (
-              <article
+              <motion.article
                 key={srv.slug}
-                className="to-card to-card--interactive"
+                className="to-card to-card--interactive to-card--motion"
                 style={{ display: "flex", flexDirection: "column", gap: 16 }}
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.4, delay: Math.min(idx, 5) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={shouldReduceMotion ? undefined : { y: -5 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
                   <span className="to-badge to-badge--teal">{srv.category}</span>
@@ -91,7 +108,7 @@ const ServicesPage = () => {
                           color: "var(--text-secondary)",
                         }}
                       >
-                        <FiCheck size={14} color="#00C9C8" aria-hidden="true" />
+                        <FiCheck size={14} color="var(--accent-primary)" aria-hidden="true" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -110,7 +127,7 @@ const ServicesPage = () => {
                     <FiArrowRight size={15} aria-hidden="true" />
                   </Link>
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>

@@ -134,26 +134,35 @@ const BlogPage = () => {
 
       <section className="to-section" style={{ paddingTop: 40 }}>
         <div className="to-container">
-          {/* Category Navigation */}
+          {/* Category Navigation with Sliding layoutId Pill */}
           <div className="to-filter-bar" style={{ marginBottom: 24 }} role="tablist" aria-label="Blog Categories">
-            {BLOG_CATEGORIES.map((category, idx) => (
-              <motion.button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={categoryParam === category}
-                className={`to-filter-pill ${categoryParam === category ? "to-filter-pill--active" : ""}`}
-                onClick={() => updateQuery(searchKey, category, labelParam, 1)}
-                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.32, delay: Math.min(idx, 6) * 0.04 }}
-                whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-              >
-                {category}
-              </motion.button>
-            ))}
+            {BLOG_CATEGORIES.map((category, idx) => {
+              const isActive = categoryParam === category;
+              return (
+                <motion.button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`to-filter-pill ${isActive ? "to-filter-pill--active" : ""}`}
+                  onClick={() => updateQuery(searchKey, category, labelParam, 1)}
+                  initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.32, delay: Math.min(idx, 6) * 0.04 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeCategoryPill"
+                      className="to-filter-pill__bg"
+                      transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                    />
+                  )}
+                  <span className="to-filter-pill__label">{category}</span>
+                </motion.button>
+              );
+            })}
           </div>
 
           {labelParam !== "All" && (

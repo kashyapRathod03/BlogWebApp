@@ -86,15 +86,15 @@ const Header = () => {
   return (
     <>
       <header className={`to-header ${scrolled ? "to-header--scrolled" : ""}`}>
-        <motion.div
-          className="to-scroll-progress"
-          aria-hidden="true"
-          style={{
-            scaleX: shouldReduceMotion ? scrollYProgress : scaleX,
-            transformOrigin: "0% 50%",
-          }}
-        />
         <div className="to-container to-header__inner">
+          <motion.div
+            className="to-scroll-progress"
+            aria-hidden="true"
+            style={{
+              scaleX: shouldReduceMotion ? scrollYProgress : scaleX,
+              transformOrigin: "0% 50%",
+            }}
+          />
           <Link to="/" aria-label="TechOrcas Home">
             <Logo />
           </Link>

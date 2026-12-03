@@ -1,7 +1,7 @@
 import axios from "axios";
 import React, { useEffect, useMemo, useRef, useState, useContext } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import {
   FiArrowLeft,
   FiArrowRight,
@@ -33,6 +33,8 @@ import LoadingState from "../UI/LoadingState";
 import SEOHead from "../UI/SEOHead";
 import CommentSidebar from "../CommentScreens/CommentSidebar";
 import OptimizedImage from "../common/OptimizedImage";
+import AnimatedCounter from "../common/AnimatedCounter";
+import ParallaxArticleHero from "../common/ParallaxArticleHero";
 import "../../Css/DetailStory.css";
 import "../../Css/Pages.css";
 
@@ -382,9 +384,9 @@ const DetailStory = () => {
                     <FiClock size={12} aria-hidden="true" />
                     {getReadingTimeLabel(story)}
                   </span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--accent-primary)" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--accent-primary-hover)" }}>
                     <FiEye size={12} aria-hidden="true" />
-                    {story.views || 0} views
+                    <AnimatedCounter value={story.views || 0} /> views
                   </span>
                 </div>
               </div>
@@ -398,7 +400,7 @@ const DetailStory = () => {
                 aria-label="Like article"
               >
                 <FiHeart size={15} />
-                <span className="likecount">{likeCount}</span>
+                <span className="likecount"><AnimatedCounter value={likeCount} /></span>
               </button>
 
               <button
@@ -408,7 +410,7 @@ const DetailStory = () => {
                 aria-label="Open responses"
               >
                 <FiMessageSquare size={15} />
-                <span className="commentCount">{story.commentCount || 0}</span>
+                <span className="commentCount"><AnimatedCounter value={story.commentCount || 0} /></span>
               </button>
 
               <button
@@ -454,7 +456,7 @@ const DetailStory = () => {
                     gap: 8,
                   }}
                 >
-                  <FiList size={16} color="#00C9C8" /> Table of Contents
+                  <FiList size={16} color="var(--accent-primary)" /> Table of Contents
                 </summary>
                 <ul className="to-toc-list">
                   {headings.map((h) => (
@@ -472,30 +474,27 @@ const DetailStory = () => {
             )}
 
             {story.image && (
-              <motion.div
-                initial={shouldReduceMotion ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 18, scale: 0.985 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <OptimizedImage
-                  className="to-article-hero-img"
-                  src={getImageUrl(story.image)}
-                  alt={story.title}
-                  variant="full"
-                  fetchpriority="high"
-                  loading="eager"
-                />
-              </motion.div>
+              <ParallaxArticleHero src={getImageUrl(story.image)} alt={story.title} />
             )}
 
-            <article
+            <motion.article
               ref={proseRef}
               className="to-article-prose"
+              initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               dangerouslySetInnerHTML={{ __html: processedHtml }}
             />
 
             {/* Share Bar */}
-            <div className="to-share-row">
+            <motion.div
+              className="to-share-row"
+              initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            >
               <div>
                 <strong style={{ display: "block", fontSize: "0.95rem" }}>
                   Share this engineering perspective
@@ -506,7 +505,7 @@ const DetailStory = () => {
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                 <button type="button" className="to-action-pill" onClick={handleCopyUrl}>
-                  {copiedUrl ? <FiCheck size={14} color="#00C9C8" /> : <FiShare2 size={14} />}
+                  {copiedUrl ? <FiCheck size={14} color="var(--accent-primary)" /> : <FiShare2 size={14} />}
                   <span>{copiedUrl ? "Link Copied" : "Copy Link"}</span>
                 </button>
                 <a
@@ -526,11 +525,17 @@ const DetailStory = () => {
                   X / Twitter
                 </a>
               </div>
-            </div>
+            </motion.div>
 
             {/* Previous / Next Navigation */}
             {(prevArticle || nextArticle) && (
-              <div className="to-prev-next">
+              <motion.div
+                className="to-prev-next"
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              >
                 <div>
                   {prevArticle && (
                     <Link
@@ -575,7 +580,7 @@ const DetailStory = () => {
                     </Link>
                   )}
                 </div>
-              </div>
+              </motion.div>
             )}
           </div>
 
@@ -637,8 +642,8 @@ const DetailStory = () => {
           <section style={{ marginTop: 72, paddingTop: 48, borderTop: "1px solid var(--border-subtle)" }}>
             <h2 style={{ fontSize: "1.6rem", marginBottom: 24 }}>Related Engineering Articles</h2>
             <div className="to-grid-3">
-              {relatedArticles.map((rel) => (
-                <BlogCard key={rel._id} story={rel} />
+              {relatedArticles.map((rel, idx) => (
+                <BlogCard key={rel._id} story={rel} index={idx} />
               ))}
             </div>
           </section>

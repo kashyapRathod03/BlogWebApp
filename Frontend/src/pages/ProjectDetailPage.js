@@ -71,7 +71,7 @@ const ProjectDetailPage = () => {
               <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 11 }}>
                 {project.functionalities.map((fn) => (
                   <li key={fn} style={{ display: "flex", gap: 10, color: "var(--text-secondary)" }}>
-                    <FiCheckCircle size={17} color="#00C9C8" style={{ flexShrink: 0, marginTop: 3 }} />
+                    <FiCheckCircle size={17} color="var(--accent-primary)" style={{ flexShrink: 0, marginTop: 3 }} />
                     <span>{fn}</span>
                   </li>
                 ))}

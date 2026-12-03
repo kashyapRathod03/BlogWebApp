@@ -1,7 +1,13 @@
 import React, { useEffect } from "react";
 import axios from "axios";
-import { BrowserRouter as Router, Routes, Route, Outlet } from "react-router-dom";
-import { MotionConfig } from "framer-motion";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  useLocation,
+  useOutlet,
+} from "react-router-dom";
+import { MotionConfig, AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import PrivateRoute from "./components/Routing/PrivateRoute";
 import Header from "./components/GeneralScreens/Header";
 import Footer from "./components/GeneralScreens/Footer";
@@ -43,13 +49,31 @@ import ChangePassword from "./components/ProfileScreens/ChangePassword";
 import ReadListPage from "./components/ProfileScreens/ReadListPage";
 import NotFound from "./components/GeneralScreens/NotFound";
 
-const LayoutsWithHeader = () => (
-  <>
-    <Header />
-    <Outlet />
-    <Footer />
-  </>
-);
+const PAGE_EASE = [0.22, 1, 0.36, 1];
+
+const LayoutsWithHeader = () => {
+  const location = useLocation();
+  const outlet = useOutlet();
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <>
+      <Header />
+      <AnimatePresence exitBeforeEnter initial={false}>
+        <motion.div
+          key={location.pathname}
+          initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: -8 }}
+          transition={{ duration: 0.28, ease: PAGE_EASE }}
+        >
+          {outlet}
+        </motion.div>
+      </AnimatePresence>
+      <Footer />
+    </>
+  );
+};
 
 const App = () => {
   // Conditional wake-up & keep-alive ping (only active if external backup VITE_API_URL is configured)

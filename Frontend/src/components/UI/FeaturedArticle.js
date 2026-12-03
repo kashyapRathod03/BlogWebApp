@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { FiArrowRight, FiCalendar, FiClock, FiUser } from "react-icons/fi";
 import {
   formatArticleDate,
@@ -8,16 +9,24 @@ import {
   getImageUrl,
 } from "../../utils/articleUtils";
 import OptimizedImage from "../common/OptimizedImage";
+import MagneticButton from "../common/MagneticButton";
 import Button from "./Button";
 import "./ui.css";
 
 const FeaturedArticle = ({ story }) => {
+  const shouldReduceMotion = useReducedMotion();
   if (!story) return null;
   const category = story.category || "Engineering Insights";
   const imageSrc = getImageUrl(story.image);
 
   return (
-    <article className="to-card to-featured-article">
+    <motion.article
+      className="to-card to-featured-article"
+      initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+    >
       <Link to={`/blog/${story.slug}`} className="to-featured-article__media">
         <OptimizedImage src={imageSrc} alt={story.title} variant="preview" />
       </Link>
@@ -54,13 +63,15 @@ const FeaturedArticle = ({ story }) => {
         </div>
 
         <div>
-          <Button to={`/blog/${story.slug}`} variant="primary">
-            <span>Read Article</span>
-            <FiArrowRight size={15} aria-hidden="true" />
-          </Button>
+          <MagneticButton>
+            <Button to={`/blog/${story.slug}`} variant="primary">
+              <span>Read Article</span>
+              <FiArrowRight size={15} aria-hidden="true" />
+            </Button>
+          </MagneticButton>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 };
 

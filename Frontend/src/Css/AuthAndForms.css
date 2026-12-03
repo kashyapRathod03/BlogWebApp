@@ -8,10 +8,7 @@
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
-  background:
-    radial-gradient(600px circle at 15% 15%, rgba(0, 201, 200, 0.14), transparent 65%),
-    radial-gradient(600px circle at 85% 85%, rgba(168, 116, 255, 0.14), transparent 65%),
-    var(--bg-primary);
+  background: var(--bg-primary);
 }
 
 .to-auth-shell {
@@ -37,10 +34,7 @@
 
 .to-auth-aside {
   padding: 42px 38px;
-  background:
-    radial-gradient(380px circle at 20% 20%, rgba(0, 201, 200, 0.16), transparent 65%),
-    radial-gradient(380px circle at 80% 80%, rgba(183, 79, 255, 0.18), transparent 65%),
-    #0E132E;
+  background: linear-gradient(160deg, #1E2025 0%, #141518 100%);
   border-left: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
@@ -93,14 +87,14 @@
   border-radius: var(--radius-md);
   padding: 28px 20px;
   text-align: center;
-  background: rgba(10, 15, 41, 0.6);
+  background: #141518;
   cursor: pointer;
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .to-upload-zone:hover {
   border-color: var(--accent-primary);
-  background: rgba(0, 201, 200, 0.05);
+  background: rgba(217, 107, 39, 0.06);
 }
 
 .to-upload-zone input[type="file"] {
@@ -112,7 +106,7 @@
 
 /* Dark Theme Overrides for CKEditor 5 */
 .to-ckeditor-wrap .ck.ck-toolbar {
-  background: #0E132E !important;
+  background: #18191D !important;
   border-color: var(--border-subtle) !important;
   border-radius: 12px 12px 0 0 !important;
 }
@@ -124,12 +118,12 @@
 
 .to-ckeditor-wrap .ck.ck-toolbar .ck-button:hover,
 .to-ckeditor-wrap .ck.ck-toolbar .ck-button.ck-on {
-  background: rgba(0, 201, 200, 0.14) !important;
-  color: var(--accent-primary) !important;
+  background: rgba(217, 107, 39, 0.15) !important;
+  color: var(--accent-primary-hover) !important;
 }
 
 .to-ckeditor-wrap .ck.ck-editor__main > .ck-editor__editable {
-  background: rgba(10, 15, 41, 0.85) !important;
+  background: #141518 !important;
   color: var(--text-primary) !important;
   border-color: var(--border-subtle) !important;
   border-radius: 0 0 12px 12px !important;
@@ -139,7 +133,7 @@
 
 .to-ckeditor-wrap .ck.ck-editor__main > .ck-editor__editable.ck-focused {
   border-color: var(--accent-primary) !important;
-  box-shadow: 0 0 0 3px rgba(0, 201, 200, 0.14) !important;
+  box-shadow: 0 0 0 3px rgba(217, 107, 39, 0.16) !important;
 }
 
 /* Profile & Readlist */

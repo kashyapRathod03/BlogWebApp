@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { FiArrowRight, FiCheckCircle } from "react-icons/fi";
 import {
   TRUST_LABELS,
@@ -23,6 +23,8 @@ import EmptyState from "../components/UI/EmptyState";
 import LoadingState from "../components/UI/LoadingState";
 import SEOHead from "../components/UI/SEOHead";
 import TechorcasRobot from "../components/common/TechorcasRobot";
+import MagneticButton from "../components/common/MagneticButton";
+import AnimatedCounter from "../components/common/AnimatedCounter";
 import "../Css/Pages.css";
 
 const HERO_HEADLINE_LINES = [
@@ -38,6 +40,11 @@ const HomePage = () => {
   const [storiesLoading, setStoriesLoading] = useState(true);
   const heroRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroTextY = useTransform(scrollYProgress, [0, 1], [0, 26]);
 
   useEffect(() => {
     let active = true;
@@ -67,10 +74,16 @@ const HomePage = () => {
         canonicalPath="/"
       />
 
-      {/* Section 1: Hero with Kinetic Masked Headline & Interactive Techorcas AI Robot */}
+      {/* Section 1: Hero with Kinetic Masked Headline, Multi-Layer Depth Parallax & Silver Metallic Robot */}
       <section ref={heroRef} className="to-hero">
         <div className="to-container to-hero__grid">
-          <div>
+          <motion.div
+            style={
+              shouldReduceMotion
+                ? undefined
+                : { y: heroTextY, willChange: "transform" }
+            }
+          >
             <motion.span
               className="to-eyebrow"
               initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
@@ -122,15 +135,19 @@ const HomePage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.3, ease: APPLE_EASE }}
             >
-              <Button to="/services" variant="primary" size="lg">
-                <span>Explore Our Services</span>
-                <FiArrowRight size={17} aria-hidden="true" />
-              </Button>
-              <Button to="/contact" variant="secondary" size="lg">
-                Let&apos;s Discuss Your Project
-              </Button>
+              <MagneticButton>
+                <Button to="/services" variant="primary" size="lg">
+                  <span>Explore Our Services</span>
+                  <FiArrowRight size={17} aria-hidden="true" />
+                </Button>
+              </MagneticButton>
+              <MagneticButton strength={4}>
+                <Button to="/contact" variant="secondary" size="lg">
+                  Let&apos;s Discuss Your Project
+                </Button>
+              </MagneticButton>
             </motion.div>
-          </div>
+          </motion.div>
 
           <div className="to-hero__mascot-col" aria-label="TechOrcas AI Mascot & Architecture">
             <TechorcasRobot heroRef={heroRef} />
@@ -348,7 +365,7 @@ const HomePage = () => {
               >
                 <span className="to-process-step__num">
                   <FiCheckCircle size={15} aria-hidden="true" />
-                  STEP {stage.step}
+                  STEP <AnimatedCounter value={Number(stage.step) || idx + 1} duration={0.5} />
                 </span>
                 <h3 style={{ fontSize: "1.2rem", marginBottom: 8 }}>{stage.title}</h3>
                 <p style={{ fontSize: "0.92rem", marginBottom: 0 }}>{stage.description}</p>
