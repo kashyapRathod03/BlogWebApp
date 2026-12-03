@@ -3,28 +3,30 @@
    ========================================================================== */
 
 :root {
-  /* Anodized Silver & Deep Carbon Graphite Palette */
-  --bg-primary: #111214;
-  --bg-secondary: #16171A;
-  --bg-card: #1D1E22;
-  --bg-card-hover: #24262B;
-  --bg-elevated: #141518;
+  /* Apple Pro Titanium & Precision Cobalt Palette */
+  --bg-primary: #0D0E12;
+  --bg-secondary: #121319;
+  --bg-card: #16181F;
+  --bg-card-hover: #1D202A;
+  --bg-elevated: #14161D;
 
-  --accent-primary: #D96B27;
-  --accent-primary-hover: #EB7E3A;
+  --accent-primary: #60A5FA;
+  --accent-primary-hover: #93C5FD;
+  --accent-cta: #2563EB;
+  --accent-cta-hover: #3B82F6;
   --accent-secondary: #D8DCE2;
   --metallic-light: #F4F6F8;
   --metallic-mid: #D8DCE2;
-  --metallic-dark: #9AA1AC;
-  --editorial-slate: #525866;
+  --metallic-dark: #8E939E;
+  --editorial-slate: #5B606B;
 
-  --text-primary: #F4F5F6;
-  --text-secondary: #A6ACB8;
-  --text-muted: #767C89;
+  --text-primary: #F5F5F7;
+  --text-secondary: #8E939E;
+  --text-muted: #6C717D;
 
-  --border-subtle: rgba(255, 255, 255, 0.10);
-  --border-hover: rgba(255, 255, 255, 0.22);
-  --border-accent: rgba(217, 107, 39, 0.45);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-hover: rgba(255, 255, 255, 0.20);
+  --border-accent: rgba(96, 165, 250, 0.38);
 
   /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -124,16 +126,16 @@ code, pre {
   border-bottom: 1px solid var(--border-subtle);
 }
 
-/* Text Helpers — Brushed Aluminum Metallic Specular Finish */
+/* Text Helpers — Brushed Titanium Specular Finish */
 .to-gradient-text {
-  background: linear-gradient(135deg, #F4F6F8 0%, #D8DCE2 50%, #9AA1AC 100%);
+  background: linear-gradient(135deg, #F5F5F7 0%, #D1D5DB 55%, #8E939E 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .to-purple-gradient-text {
-  background: linear-gradient(135deg, #D8DCE2 0%, #9AA1AC 100%);
+  background: linear-gradient(135deg, #D1D5DB 0%, #8E939E 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -148,18 +150,18 @@ code, pre {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-primary-hover);
+  color: var(--accent-primary);
   padding: 6px 12px;
   border-radius: 10px;
-  background: rgba(217, 107, 39, 0.10);
-  border: 1px solid rgba(217, 107, 39, 0.28);
+  background: rgba(37, 99, 235, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.28);
   margin-bottom: 16px;
 }
 
 .to-eyebrow--purple {
   color: var(--metallic-mid);
-  background: rgba(216, 220, 226, 0.06);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 /* Surfaces & Cards */
@@ -213,17 +215,17 @@ code, pre {
 }
 
 .to-btn--primary {
-  background-color: var(--accent-primary);
-  color: #111214;
-  border-color: var(--accent-primary);
+  background-color: var(--accent-cta);
+  color: #FFFFFF;
+  border-color: var(--accent-cta);
 }
 
 .to-btn--primary:hover:not(:disabled) {
-  background-color: var(--accent-primary-hover);
-  border-color: var(--accent-primary-hover);
-  color: #111214;
+  background-color: var(--accent-cta-hover);
+  border-color: var(--accent-cta-hover);
+  color: #FFFFFF;
   transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(217, 107, 39, 0.28);
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34);
 }
 
 .to-btn--secondary {
@@ -240,15 +242,15 @@ code, pre {
 }
 
 .to-btn--purple {
-  background: linear-gradient(135deg, #F4F6F8 0%, #D8DCE2 100%);
-  color: #111214;
+  background: linear-gradient(135deg, #F5F5F7 0%, #D8DCE2 100%);
+  color: #0D0E12;
   border-color: rgba(255, 255, 255, 0.24);
 }
 
 .to-btn--purple:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 8px 22px rgba(216, 220, 226, 0.18);
-  color: #111214;
+  color: #0D0E12;
 }
 
 .to-btn--ghost {
@@ -278,15 +280,15 @@ code, pre {
 }
 
 .to-badge--teal {
-  color: var(--accent-primary-hover);
-  background: rgba(217, 107, 39, 0.11);
-  border-color: rgba(217, 107, 39, 0.30);
+  color: var(--accent-primary);
+  background: rgba(37, 99, 235, 0.14);
+  border-color: rgba(96, 165, 250, 0.28);
 }
 
 .to-badge--purple {
   color: var(--metallic-mid);
-  background: rgba(216, 220, 226, 0.07);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 /* Form Elements */
@@ -306,7 +308,7 @@ code, pre {
 .to-select,
 .to-textarea {
   width: 100%;
-  background: #141518;
+  background: #111319;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 12px 15px;
@@ -326,7 +328,7 @@ code, pre {
 .to-textarea:focus {
   outline: none;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(217, 107, 39, 0.16);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
 .to-select option {
@@ -354,9 +356,9 @@ code, pre {
 }
 
 .to-alert--success {
-  background: rgba(217, 107, 39, 0.12);
-  border: 1px solid rgba(217, 107, 39, 0.35);
-  color: #FDBA74;
+  background: rgba(37, 99, 235, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  color: #93C5FD;
 }
 
 /* Scroll Reveal & Motion */
