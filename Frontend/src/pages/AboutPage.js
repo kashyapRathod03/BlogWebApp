@@ -40,15 +40,15 @@ const CORE_VALUES = [
 const AboutPage = () => (
   <main>
     <SEOHead
-      title="About TechOrcas | Custom Software & AI Studio"
-      description="TechOrcas is a software engineering studio on SG Highway, Ahmedabad building Spring AI RAG systems, React web apps, and Node.js architectures."
+      title="About TechOrcas | B2B SaaS & AI Studio in Surat, India"
+      description="Meet TechOrcas in Surat, Gujarat 395010, IN: a full-stack B2B software engineering studio specializing in Java Spring Boot, Spring AI, React, and Node.js."
       canonicalPath="/about"
     />
 
     <PageHero
       eyebrow="About TechOrcas"
-      title="We Turn Technology Into Business Possibilities."
-      description="TechOrcas is a technology-focused software development company helping businesses create digital products, modernize operations and embrace intelligent automation."
+      title="Turning Ideas Into Impactful Digital Experiences."
+      description="Founded on innovation, reliability, and engineering clarity in Surat, Gujarat, TechOrcas builds websites, mobile apps, enterprise systems, and intelligent Spring AI workflows."
       breadcrumbs={[{ label: "Home", to: "/" }, { label: "About Us" }]}
     />
 
@@ -174,7 +174,7 @@ const AboutPage = () => (
             </p>
             <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.92rem", color: "var(--text-primary)", marginBottom: 14 }}>
               <FiMapPin size={16} color="var(--accent-primary)" />
-              <span>SG Highway, Ahmedabad, Gujarat 380054, IN</span>
+              <span>Surat, Gujarat 395010, IN</span>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
               <a

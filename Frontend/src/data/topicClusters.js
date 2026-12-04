@@ -71,9 +71,9 @@ export const TOPIC_CLUSTERS = [
         description: "Responsive React & TypeScript portals engineered for Core Web Vitals.",
       },
       {
-        title: "UI/UX Engineering",
-        to: "/services/ui-ux-design-and-engineering",
-        description: "Design systems, accessible interfaces, and conversion-focused journeys.",
+        title: "Website & Brand Performance Engineering",
+        to: "/services/website-development",
+        description: "SEO-friendly corporate platforms, landing pages, and brand-aligned UX.",
       },
     ],
     portfolio: {

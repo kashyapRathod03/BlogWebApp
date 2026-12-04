@@ -8,7 +8,9 @@ node_modules/
 # testing
 /coverage
 
-# production
+# temporary legacy clone
+.tmp_legacy_techorcas/
+.gravitas/
 /build
 build/
 Frontend/build/

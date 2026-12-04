@@ -82,7 +82,7 @@ const Footer = () => (
           <ul className="to-footer__list">
             <li><a href="mailto:partners@techorcas.com">partners@techorcas.com</a></li>
             <li style={{ color: "var(--text-secondary)", fontSize: "0.88rem" }}>
-              SG Highway, Ahmedabad, Gujarat 380054, IN
+              Surat, Gujarat 395010, IN
             </li>
             <li><Link to="/contact">Contact Page</Link></li>
             <li>

@@ -293,21 +293,21 @@ const STATIC_PAGE_META = {
     ],
   },
   "/about": {
-    title: "About TechOrcas | B2B SaaS & AI Engineering Partner",
+    title: "About TechOrcas | B2B SaaS & AI Studio in Surat, India",
     description:
-      "Meet TechOrcas in Ahmedabad, India: a full-stack B2B software engineering studio specializing in Java Spring Boot, Spring AI, React, and Node.js.",
+      "Meet TechOrcas in Surat, Gujarat 395010, IN: a full-stack B2B software engineering studio specializing in Java Spring Boot, Spring AI, React, and Node.js.",
     heading: "About TechOrcas Engineering Studio",
     summary:
-      "TechOrcas is a B2B software engineering studio and technical publication based at SG Highway, Ahmedabad, Gujarat 380054, IN, helping teams build React/TypeScript, Java/Spring Boot, Spring AI RAG, and Node.js systems.",
+      "TechOrcas turns ideas into impactful digital experiences from Surat, Gujarat 395010, IN—engineering React/TypeScript, Java/Spring Boot, Spring AI RAG, and Node.js systems.",
     schemaType: "AboutPage",
   },
   "/contact": {
-    title: "Contact TechOrcas | Start a Custom AI or Web Project",
+    title: "Contact TechOrcas | Request a Software or AI Proposal",
     description:
-      "Contact TechOrcas at partners@techorcas.com or SG Highway, Ahmedabad to scope custom Spring AI, React TypeScript, or Node.js SaaS development.",
+      "Contact TechOrcas at partners@techorcas.com or Surat, Gujarat 395010, IN to scope custom Spring AI, React TypeScript, or Node.js SaaS development.",
     heading: "Contact TechOrcas",
     summary:
-      "Connect with the TechOrcas engineering team at partners@techorcas.com or SG Highway, Ahmedabad, Gujarat 380054, IN to discuss custom software, Spring AI RAG, or full-stack web engineering.",
+      "Connect with the TechOrcas engineering team at partners@techorcas.com or Surat, Gujarat 395010, IN to request a proposal for custom software, Spring AI RAG, or web engineering.",
     schemaType: "ContactPage",
   },
   "/privacy": {
@@ -379,9 +379,9 @@ const buildArticleListHtml = (stories = [], baseUrl) => {
 
 const buildHomepageSeoData = async (baseUrl) => {
   const stories = await fetchLatestStoriesForCrawler(10);
-  const title = "TechOrcas | Spring AI, React & Node.js Engineering Studio";
+  const title = "Spring AI, React & Node.js Engineering Studio | TechOrcas";
   const description =
-    "Custom AI software development company in India building React TypeScript apps, Spring AI RAG systems, and scalable Node.js platforms for B2B teams.";
+    "Custom AI software development company in Surat, Gujarat building Spring AI RAG systems, React TypeScript web apps, and Node.js platforms globally.";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -452,10 +452,14 @@ const buildHomepageSeoData = async (baseUrl) => {
     .map((s) => `<li><a href="/services/${escapeHtml(s.slug)}">${escapeHtml(s.title)}</a> — ${escapeHtml(s.shortDesc)}</li>`)
     .join("\n      ");
 
+  const faqHtml = CORE_FAQS.map(
+    (faq) => `<article><h3>${escapeHtml(faq.q)}</h3><p>${escapeHtml(faq.a)}</p></article>`
+  ).join("\n      ");
+
   const semanticHtml = `
 <main>
   <header>
-    <h1>TechOrcas — Building Intelligent Digital Solutions for a Smarter Future</h1>
+    <h1>TechOrcas — Turning Ideas into Impactful Digital Experiences</h1>
     <p>${escapeHtml(description)}</p>
     <p>Studio Location: ${escapeHtml(STUDIO_INFO.addressLabel)} · Email: ${escapeHtml(STUDIO_INFO.email)}</p>
     <nav aria-label="Primary Navigation">
@@ -481,6 +485,10 @@ const buildHomepageSeoData = async (baseUrl) => {
   <section aria-label="Latest Published Articles">
     <h2>Latest Engineering Insights</h2>
     ${buildArticleListHtml(stories, baseUrl)}
+  </section>
+  <section aria-label="Frequently Asked Questions">
+    <h2>Frequently Asked Questions</h2>
+    ${faqHtml}
   </section>
   <footer>
     <a href="/about">About Us</a> |

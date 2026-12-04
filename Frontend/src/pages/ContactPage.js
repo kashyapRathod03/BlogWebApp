@@ -8,8 +8,8 @@ import "../Css/Pages.css";
 const ContactPage = () => (
   <main>
     <SEOHead
-      title="Contact TechOrcas | Book a Technical Architecture Call"
-      description="Contact TechOrcas engineering studio at partners@techorcas.com or SG Highway, Ahmedabad to discuss React, Node.js, Spring Boot, or Spring AI automation."
+      title="Contact TechOrcas | Request a Software or AI Proposal"
+      description="Contact TechOrcas at partners@techorcas.com or Surat, Gujarat 395010, IN to scope custom Spring AI, React TypeScript, or Node.js SaaS development."
       canonicalPath="/contact"
     />
 
@@ -53,7 +53,7 @@ const ContactPage = () => (
                   <span style={{ display: "block", fontSize: "0.78rem", color: "var(--text-muted)" }}>
                     Engineering Studio
                   </span>
-                  <strong>SG Highway, Ahmedabad, Gujarat 380054, IN</strong>
+                  <strong>Surat, Gujarat 395010, IN</strong>
                 </div>
               </div>
 

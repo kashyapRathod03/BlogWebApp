@@ -13,7 +13,7 @@ Keep every public profile and schema field strictly identical:
 - **Brand Name:** `TechOrcas` (Legal/Studio Name: `TechOrcas Engineering Studio`)
 - **Canonical URL:** `https://techorcas.com` (never `www.techorcas.com`)
 - **Email:** `partners@techorcas.com`
-- **Location:** `SG Highway, Ahmedabad, Gujarat 380054, IN`
+- **Location:** `Surat, Gujarat 395010, IN`
 - **Verified `sameAs` Profiles:**
   - `https://github.com/kashyapRathod03/BlogWebApp`
   - `https://www.linkedin.com/company/techorcas`
@@ -37,7 +37,7 @@ Promote `https://techorcas.com/tools/ai-visibility-checker` natively where devel
 - **GitHub READMEs & Releases:** Link the live hosted tool and `/.well-known/mcp/server-card.json` from `kashyapRathod03/BlogWebApp` and publish an open-source npm/CLI companion wrapper that calls or mirrors the rubric.
 - **Dev.to & Hashnode Canonical Cross-Posting:** Publish original architectural breakdowns on `techorcas.com/blog` first, wait for Google Search Console indexing, then syndicate on Dev.to and Hashnode **with `canonical_url` pointing back to `https://techorcas.com/blog/<slug>`**.
 - **Product Directories:** Submit `AI Visibility, llms.txt & robots.txt Readiness Checker` to **Product Hunt**, **AlternativeTo**, **SaaSHub**, and awesome-lists (`awesome-llms-txt`, `awesome-webmcp`, `awesome-seo-tools`).
-- **Agency Directories (DA Backlinks + Entity Trust):** Register matching profiles on **Clutch**, **GoodFirms**, **Sortlist**, and **LinkedIn Company Page** with identical studio location (`SG Highway, Ahmedabad, Gujarat 380054, IN`) and email (`partners@techorcas.com`).
+- **Agency Directories (DA Backlinks + Entity Trust):** Register matching profiles on **Clutch**, **GoodFirms**, **Sortlist**, and **LinkedIn Company Page** with identical studio location (`Surat, Gujarat 395010, IN`) and email (`partners@techorcas.com`).
 
 ---
 

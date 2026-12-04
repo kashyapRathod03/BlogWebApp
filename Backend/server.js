@@ -57,6 +57,48 @@ app.use((req, res, next) => {
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   next();
 });
+
+// Recover DA/PA & backlink equity from legacy Techorcas_front HTML routes via 301 redirects
+const LEGACY_REDIRECT_MAP = {
+  "/home": "/",
+  "/home.html": "/",
+  "/index": "/",
+  "/index.html": "/",
+  "/web-services": "/services/web-application-development",
+  "/web-services.html": "/services/web-application-development",
+  "/app-services": "/services/mobile-application-development",
+  "/app-services.html": "/services/mobile-application-development",
+  "/blog-services": "/blog",
+  "/blog-services.html": "/blog",
+  "/seo-services": "/services/website-development",
+  "/seo-services.html": "/services/website-development",
+  "/graphics-services": "/services/website-development",
+  "/graphics-services.html": "/services/website-development",
+  "/logo-services": "/services/website-development",
+  "/logo-services.html": "/services/website-development",
+  "/technologies": "/about",
+  "/technologies.html": "/about",
+  "/contact-us": "/contact",
+  "/contact-us.html": "/contact",
+  "/navbar.html": "/",
+  "/footer.html": "/",
+};
+
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return next();
+  }
+  const normalizedPath =
+    req.path.length > 1 ? req.path.replace(/\/+$/, "").toLowerCase() : req.path.toLowerCase();
+  const redirectTarget = LEGACY_REDIRECT_MAP[normalizedPath];
+  if (redirectTarget) {
+    const queryIndex = (req.originalUrl || "").indexOf("?");
+    const qs = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : "";
+    return res.redirect(301, `${redirectTarget}${qs}`);
+  }
+  return next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

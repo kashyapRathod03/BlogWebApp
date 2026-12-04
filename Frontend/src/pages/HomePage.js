@@ -11,6 +11,7 @@ import {
   TECH_STACK_CATEGORIES,
   DEVELOPMENT_PROCESS,
   PORTFOLIO_PROJECTS,
+  HOME_FAQS,
 } from "../data/siteData";
 import Button from "../components/UI/Button";
 import SectionHeading from "../components/UI/SectionHeading";
@@ -72,8 +73,8 @@ const HomePage = () => {
   return (
     <main>
       <SEOHead
-        title="Spring AI, React & Node.js Engineering Studio"
-        description="Custom AI software development company in India building React TypeScript apps, Spring AI RAG systems, and scalable Node.js platforms for B2B teams."
+        title="Spring AI, React & Node.js Engineering Studio | TechOrcas"
+        description="Custom AI software development company in Surat, Gujarat building Spring AI RAG systems, React TypeScript web apps, and Node.js platforms globally."
         canonicalPath="/"
         jsonLd={{
           "@context": "https://schema.org",
@@ -87,10 +88,9 @@ const HomePage = () => {
               email: "partners@techorcas.com",
               address: {
                 "@type": "PostalAddress",
-                streetAddress: "SG Highway",
-                addressLocality: "Ahmedabad",
+                addressLocality: "Surat",
                 addressRegion: "Gujarat",
-                postalCode: "380054",
+                postalCode: "395010",
                 addressCountry: "IN",
               },
               sameAs: [
@@ -109,6 +109,18 @@ const HomePage = () => {
                 target: "https://techorcas.com/blog?search={search_term_string}",
                 "query-input": "required name=search_term_string",
               },
+            },
+            {
+              "@type": "FAQPage",
+              "@id": "https://techorcas.com/#faq",
+              mainEntity: HOME_FAQS.map((faq) => ({
+                "@type": "Question",
+                name: faq.q,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: faq.a,
+                },
+              })),
             },
           ],
         }}
@@ -164,8 +176,9 @@ const HomePage = () => {
                   ease: APPLE_EASE,
                 }}
               >
-                From custom software and web applications to AI-powered automation, we help
-                businesses transform ideas into scalable digital products.
+                From custom enterprise software and full-stack React, Java Spring Boot &amp; Node.js
+                web applications to grounded Spring AI / RAG workflow automation, we turn ideas into
+                impactful digital experiences from Surat, Gujarat for clients across India and globally.
               </motion.p>
             </div>
 
@@ -521,7 +534,30 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Section 10: Final CTA */}
+      {/* Section 10: Buyer-Intent Homepage FAQ (Synced with FAQPage Schema) */}
+      <section className="to-section to-section--elevated" id="faq">
+        <div className="to-container" style={{ maxWidth: 920 }}>
+          <SectionHeading
+            eyebrow="Frequently Asked Questions"
+            eyebrowTone="purple"
+            title="Engineering & AI Engagement Answers."
+            subtitle="Direct answers on our technology stack, MVP delivery timelines, custom CRM/ERP ownership, and Spring AI data privacy."
+          />
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {HOME_FAQS.map((faq) => (
+              <article key={faq.q} className="to-card">
+                <h3 style={{ fontSize: "1.12rem", marginBottom: 8 }}>{faq.q}</h3>
+                <p style={{ marginBottom: 0, fontSize: "0.95rem", color: "var(--text-secondary)" }}>
+                  {faq.a}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 11: Final CTA */}
       <CTASection />
     </main>
   );
