@@ -10,6 +10,7 @@ import {
 } from "../../utils/articleUtils";
 import OptimizedImage from "../common/OptimizedImage";
 import AnimatedCounter from "../common/AnimatedCounter";
+import useCanHover from "../../hooks/useCanHover";
 import "./ui.css";
 
 const BlogCard = ({ story, index = 0 }) => {
@@ -17,6 +18,8 @@ const BlogCard = ({ story, index = 0 }) => {
   const imageSrc = getImageUrl(story.image);
   const cardRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+  const canHover = useCanHover();
+  const isTiltEnabled = canHover && !shouldReduceMotion;
   const [isHovered, setIsHovered] = useState(false);
 
   const mouseX = useMotionValue(-180);
@@ -33,7 +36,7 @@ const BlogCard = ({ story, index = 0 }) => {
   const rotateX = useSpring(useTransform(normY, [-1, 1], [4, -4]), tiltSpringCfg);
 
   const handleMouseMove = (e) => {
-    if (shouldReduceMotion || !cardRef.current) return;
+    if (!isTiltEnabled || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const localX = e.clientX - rect.left;
@@ -63,7 +66,7 @@ const BlogCard = ({ story, index = 0 }) => {
         ease: [0.22, 1, 0.36, 1],
       }}
       style={
-        shouldReduceMotion
+        !isTiltEnabled
           ? undefined
           : {
               transformPerspective: 900,
@@ -71,13 +74,13 @@ const BlogCard = ({ story, index = 0 }) => {
               rotateY,
             }
       }
-      whileHover={shouldReduceMotion ? undefined : { y: -6, scale: 1.01 }}
+      whileHover={isTiltEnabled ? { y: -6, scale: 1.01 } : undefined}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={handleMouseLeave}
-      onMouseMove={handleMouseMove}
+      onMouseEnter={isTiltEnabled ? () => setIsHovered(true) : undefined}
+      onMouseLeave={isTiltEnabled ? handleMouseLeave : undefined}
+      onMouseMove={isTiltEnabled ? handleMouseMove : undefined}
     >
-      {!shouldReduceMotion && (
+      {isTiltEnabled && (
         <>
           <motion.div
             className="to-spotlight-glow"

@@ -94,8 +94,8 @@ const BlogPage = () => {
   return (
     <main>
       <SEOHead
-        title="Blog & Engineering Insights"
-        description="Explore technology trends, software engineering practices, AI innovations, and ideas shaping the digital world."
+        title="TechOrcas Engineering Blog | Spring AI, React & Node.js Guides"
+        description="Technical guides and architecture deep-dives on React, TypeScript, Node.js, Java Spring Boot, Spring AI RAG, and AI search readiness by TechOrcas."
         canonicalPath="/blog"
       />
 

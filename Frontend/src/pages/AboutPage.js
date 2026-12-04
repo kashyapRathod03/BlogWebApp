@@ -1,4 +1,6 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { FiGithub, FiLinkedin, FiMapPin, FiTwitter } from "react-icons/fi";
 import {
   WHY_TECHORCAS,
   TECH_STACK_CATEGORIES,
@@ -38,8 +40,8 @@ const CORE_VALUES = [
 const AboutPage = () => (
   <main>
     <SEOHead
-      title="About Us"
-      description="TechOrcas is a technology-focused software development company helping businesses create digital products, modernize operations, and embrace intelligent automation."
+      title="About TechOrcas | Custom Software & AI Studio"
+      description="TechOrcas is a software engineering studio on SG Highway, Ahmedabad building Spring AI RAG systems, React web apps, and Node.js architectures."
       canonicalPath="/about"
     />
 
@@ -151,6 +153,71 @@ const AboutPage = () => (
               <p style={{ fontSize: "0.92rem", marginBottom: 0 }}>{stage.description}</p>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+
+    <section className="to-section">
+      <div className="to-container">
+        <SectionHeading
+          eyebrow="Engineering Leadership & Entity Identity"
+          eyebrowTone="purple"
+          title="Verified Studio Presence & Open Architecture."
+          subtitle="Direct access to our principal engineering team, verifiable public repositories, and studio location."
+        />
+        <div className="to-grid-2">
+          <article className="to-card">
+            <h3 style={{ fontSize: "1.2rem", marginBottom: 10 }}>TechOrcas Engineering Studio</h3>
+            <p style={{ fontSize: "0.95rem", color: "var(--text-secondary)", marginBottom: 14 }}>
+              Led by full-stack and backend systems engineers specializing in Java Spring Boot,
+              Spring AI RAG pipelines, React 18/TypeScript interfaces, and high-availability Node.js architectures.
+            </p>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.92rem", color: "var(--text-primary)", marginBottom: 14 }}>
+              <FiMapPin size={16} color="var(--accent-primary)" />
+              <span>SG Highway, Ahmedabad, Gujarat 380054, IN</span>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              <a
+                href="https://github.com/kashyapRathod03/BlogWebApp"
+                target="_blank"
+                rel="noreferrer"
+                className="to-btn to-btn--ghost"
+              >
+                <FiGithub size={15} /> GitHub
+              </a>
+              <a
+                href="https://www.linkedin.com/company/techorcas"
+                target="_blank"
+                rel="noreferrer"
+                className="to-btn to-btn--ghost"
+              >
+                <FiLinkedin size={15} /> LinkedIn
+              </a>
+              <a
+                href="https://x.com/techorcas"
+                target="_blank"
+                rel="noreferrer"
+                className="to-btn to-btn--ghost"
+              >
+                <FiTwitter size={15} /> X (Twitter)
+              </a>
+            </div>
+          </article>
+
+          <article className="to-card">
+            <h3 style={{ fontSize: "1.2rem", marginBottom: 10 }}>Published Engineering Resources</h3>
+            <p style={{ fontSize: "0.95rem", color: "var(--text-secondary)", marginBottom: 16 }}>
+              Explore our production blueprints, live technical articles, and free AI Visibility &amp; GEO Readiness diagnostic suite.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              <Link to="/blog" className="to-btn to-btn--primary">
+                Engineering Blog
+              </Link>
+              <Link to="/tools/ai-visibility-checker" className="to-btn to-btn--ghost">
+                AI Visibility Checker
+              </Link>
+            </div>
+          </article>
         </div>
       </div>
     </section>

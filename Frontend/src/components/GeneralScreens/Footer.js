@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
+import { FiGithub, FiLinkedin, FiMail, FiTwitter } from "react-icons/fi";
 import Logo from "../UI/Logo";
 import "../../Css/Footer.css";
 
@@ -18,7 +18,7 @@ const Footer = () => (
           </p>
           <div className="to-footer__socials">
             <a
-              href="https://www.linkedin.com"
+              href="https://www.linkedin.com/company/techorcas"
               target="_blank"
               rel="noreferrer"
               className="to-footer__social-btn"
@@ -27,13 +27,22 @@ const Footer = () => (
               <FiLinkedin size={17} />
             </a>
             <a
-              href="https://github.com"
+              href="https://github.com/kashyapRathod03/BlogWebApp"
               target="_blank"
               rel="noreferrer"
               className="to-footer__social-btn"
               aria-label="TechOrcas on GitHub"
             >
               <FiGithub size={17} />
+            </a>
+            <a
+              href="https://x.com/techorcas"
+              target="_blank"
+              rel="noreferrer"
+              className="to-footer__social-btn"
+              aria-label="TechOrcas on X"
+            >
+              <FiTwitter size={17} />
             </a>
             <a
               href="mailto:partners@techorcas.com"
@@ -52,6 +61,7 @@ const Footer = () => (
             <li><Link to="/#process">Our Process</Link></li>
             <li><Link to="/portfolio">Portfolio</Link></li>
             <li><Link to="/blog">Blog</Link></li>
+            <li><Link to="/tools/ai-visibility-checker">AI Visibility Tool</Link></li>
           </ul>
         </div>
 
@@ -71,9 +81,12 @@ const Footer = () => (
           <h4 className="to-footer__heading">Contact</h4>
           <ul className="to-footer__list">
             <li><a href="mailto:partners@techorcas.com">partners@techorcas.com</a></li>
+            <li style={{ color: "var(--text-secondary)", fontSize: "0.88rem" }}>
+              SG Highway, Ahmedabad, Gujarat 380054, IN
+            </li>
             <li><Link to="/contact">Contact Page</Link></li>
             <li>
-              <a href="https://www.linkedin.com" target="_blank" rel="noreferrer">
+              <a href="https://www.linkedin.com/company/techorcas" target="_blank" rel="noreferrer">
                 LinkedIn
               </a>
             </li>

@@ -22,8 +22,8 @@ const ServicesPage = () => {
   return (
     <main>
       <SEOHead
-        title="Technology Services"
-        description="From custom software engineering to AI-powered business automation, explore all 12 TechOrcas engineering services."
+        title="Custom Software, Spring AI & React Engineering Services"
+        description="Explore 12 TechOrcas services including Spring AI RAG architecture, React TypeScript web apps, Node.js microservices, SaaS platforms, and API delivery."
         canonicalPath="/services"
       />
 

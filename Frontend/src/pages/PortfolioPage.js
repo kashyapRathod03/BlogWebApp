@@ -17,8 +17,8 @@ const PortfolioPage = () => {
   return (
     <main>
       <SEOHead
-        title="Portfolio & Engineering Architectures"
-        description="Explore TechOrcas live digital platforms and engineering reference architectures across web, enterprise, AI, SaaS, and mobile."
+        title="Software Engineering Portfolio & Reference Blueprints"
+        description="Explore live TechOrcas platforms and reference architectures covering Spring AI RAG orchestrators, multi-tenant SaaS, React, Node.js, and MongoDB."
         canonicalPath="/portfolio"
       />
 

@@ -60,6 +60,8 @@ import MyStoriesPage from "./pages/MyStoriesPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 import LegalPage from "./pages/LegalPage";
+import ToolsIndexPage from "./pages/ToolsIndexPage";
+import AiVisibilityToolPage from "./pages/AiVisibilityToolPage";
 
 import LoginScreen from "./components/AuthScreens/LoginScreen";
 import RegisterScreen from "./components/AuthScreens/RegisterScreen";
@@ -139,6 +141,8 @@ const App = () => {
           <Route path="portfolio/:slug" element={<ProjectDetailPage />} />
           <Route path="blog" element={<BlogPage />} />
           <Route path="blog/:slug" element={<DetailStory />} />
+          <Route path="tools" element={<ToolsIndexPage />} />
+          <Route path="tools/ai-visibility-checker" element={<AiVisibilityToolPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="privacy" element={<LegalPage type="privacy" />} />

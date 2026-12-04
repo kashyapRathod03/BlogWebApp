@@ -66,6 +66,10 @@ const StorySchema = new mongoose.Schema({
         type: String,
         default: ""
     },
+    tldr: {
+        type: [String],
+        default: []
+    },
     customSlug: {
         type: String,
         default: ""

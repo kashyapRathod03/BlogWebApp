@@ -10,8 +10,8 @@ import "../Css/Pages.css";
 const SolutionsPage = () => (
   <main>
     <SEOHead
-      title="Business Solutions"
-      description="Outcome-focused software and AI automation solutions engineered by TechOrcas for modern operations."
+      title="Enterprise AI Solutions, SaaS & Workflow Automation"
+      description="Purpose-built enterprise management hubs, Spring AI RAG assistants, CRM portals, and automated business workflows engineered for operational growth."
       canonicalPath="/solutions"
     />
 

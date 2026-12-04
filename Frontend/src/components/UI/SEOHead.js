@@ -46,7 +46,8 @@ const SEOHead = ({
     upsertMeta("name", "twitter:card", "summary_large_image");
     upsertMeta("name", "twitter:title", fullTitle);
 
-    const origin = window.location.origin;
+    const rawOrigin = window.location.origin || "https://techorcas.com";
+    const origin = rawOrigin.replace(/^https?:\/\/www\./i, "https://");
     const canonicalUrl = canonicalPath ? `${origin}${canonicalPath}` : window.location.href;
     const resolvedImage = ogImage
       ? ogImage.startsWith("http")

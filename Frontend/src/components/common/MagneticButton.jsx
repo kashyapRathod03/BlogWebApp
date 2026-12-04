@@ -1,9 +1,12 @@
 import React, { useRef } from "react";
 import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
+import useCanHover from "../../hooks/useCanHover";
 
 const MagneticButton = ({ children, strength = 6, className = "", style }) => {
   const ref = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+  const canHover = useCanHover();
+  const isMagneticActive = canHover && !shouldReduceMotion;
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -11,7 +14,7 @@ const MagneticButton = ({ children, strength = 6, className = "", style }) => {
   const y = useSpring(rawY, { stiffness: 260, damping: 18, mass: 0.5 });
 
   const handleMouseMove = (e) => {
-    if (shouldReduceMotion || !ref.current) return;
+    if (!isMagneticActive || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -31,13 +34,13 @@ const MagneticButton = ({ children, strength = 6, className = "", style }) => {
       className={className}
       style={{
         display: "inline-flex",
-        x: shouldReduceMotion ? 0 : x,
-        y: shouldReduceMotion ? 0 : y,
-        willChange: "transform",
+        x: isMagneticActive ? x : 0,
+        y: isMagneticActive ? y : 0,
+        willChange: isMagneticActive ? "transform" : undefined,
         ...style,
       }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onMouseMove={isMagneticActive ? handleMouseMove : undefined}
+      onMouseLeave={isMagneticActive ? handleMouseLeave : undefined}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
     >
       {children}

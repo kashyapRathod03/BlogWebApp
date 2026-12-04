@@ -35,6 +35,13 @@ import CommentSidebar from "../CommentScreens/CommentSidebar";
 import OptimizedImage from "../common/OptimizedImage";
 import AnimatedCounter from "../common/AnimatedCounter";
 import ParallaxArticleHero from "../common/ParallaxArticleHero";
+import RelatedClusterLinks from "../UI/RelatedClusterLinks";
+import {
+  KeyTakeawaysBox,
+  AuthorBioBox,
+  buildArticleTakeaways,
+  extractFaqPairsFromHtml,
+} from "../UI/GeoArticleBlocks";
 import "../../Css/DetailStory.css";
 import "../../Css/Pages.css";
 
@@ -270,10 +277,9 @@ const DetailStory = () => {
       : null;
   const relatedArticles = allStories.filter((s) => s.slug !== story.slug).slice(0, 3);
   const isAuthor = Boolean(activeUser?._id && story.author?._id === activeUser._id);
-  const updatedDiffers =
-    story.updatedAt &&
-    story.createdAt &&
-    new Date(story.updatedAt).toDateString() !== new Date(story.createdAt).toDateString();
+  const takeaways = buildArticleTakeaways(story);
+  const extractedFaqs = extractFaqPairsFromHtml(story.content || "");
+  const updatedLabel = formatArticleDate(story.updatedAt || story.publishedAt || story.createdAt);
 
   const shareUrl = encodeURIComponent(window.location.href);
   const shareTitle = encodeURIComponent(story.title);
@@ -284,23 +290,55 @@ const DetailStory = () => {
       {
         "@type": "Article",
         headline: story.title,
-        description: excerpt,
-        image: story.image ? (story.image.startsWith("http") ? story.image : `${window.location.origin}${getImageUrl(story.image)}`) : undefined,
-        datePublished: story.createdAt,
-        dateModified: story.updatedAt || story.createdAt,
-        author: story.author?.username
-          ? { "@type": "Person", name: story.author.username }
+        description: story.searchDescription || story.excerpt || excerpt,
+        image: story.image
+          ? story.image.startsWith("http")
+            ? story.image
+            : `${window.location.origin}${getImageUrl(story.image)}`
           : undefined,
-        publisher: { "@type": "Organization", name: "TechOrcas" },
+        datePublished: story.publishedAt || story.createdAt,
+        dateModified: story.updatedAt || story.publishedAt || story.createdAt,
+        author: story.author?.username
+          ? {
+              "@type": "Person",
+              name: story.author.username,
+              jobTitle: "Engineering Author",
+              url: "https://techorcas.com/about",
+              worksFor: { "@type": "Organization", name: "TechOrcas", url: "https://techorcas.com" },
+              sameAs: [
+                "https://github.com/kashyapRathod03/BlogWebApp",
+                "https://www.linkedin.com/company/techorcas",
+              ],
+            }
+          : { "@type": "Organization", name: "TechOrcas", url: "https://techorcas.com" },
+        publisher: {
+          "@type": "Organization",
+          name: "TechOrcas",
+          url: "https://techorcas.com",
+          logo: { "@type": "ImageObject", url: "https://techorcas.com/logo512.png" },
+        },
+        mainEntityOfPage: `https://techorcas.com/blog/${story.slug}`,
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${window.location.origin}/` },
-          { "@type": "ListItem", position: 2, name: "Blog", item: `${window.location.origin}/blog` },
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://techorcas.com/" },
+          { "@type": "ListItem", position: 2, name: "Blog", item: "https://techorcas.com/blog" },
           { "@type": "ListItem", position: 3, name: story.title },
         ],
       },
+      ...(extractedFaqs.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: extractedFaqs.map((faq) => ({
+                "@type": "Question",
+                name: faq.q,
+                acceptedAnswer: { "@type": "Answer", text: faq.a },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 
@@ -375,11 +413,9 @@ const DetailStory = () => {
                 >
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
                     <FiCalendar size={12} aria-hidden="true" />
-                    {formatArticleDate(story.publishedAt || story.createdAt)}
+                    Published {formatArticleDate(story.publishedAt || story.createdAt)}
                   </span>
-                  {updatedDiffers && (
-                    <span>Updated {formatArticleDate(story.updatedAt)}</span>
-                  )}
+                  <span>Last Updated {updatedLabel}</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
                     <FiClock size={12} aria-hidden="true" />
                     {getReadingTimeLabel(story)}
@@ -477,6 +513,8 @@ const DetailStory = () => {
               <ParallaxArticleHero src={getImageUrl(story.image)} alt={story.title} />
             )}
 
+            <KeyTakeawaysBox takeaways={takeaways} />
+
             <motion.article
               ref={proseRef}
               className="to-article-prose"
@@ -485,6 +523,15 @@ const DetailStory = () => {
               viewport={{ once: true, amount: 0.08 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               dangerouslySetInnerHTML={{ __html: processedHtml }}
+            />
+
+            <AuthorBioBox author={story.author} />
+
+            <RelatedClusterLinks
+              title={story.title}
+              category={category}
+              labels={story.labels}
+              heading="Continue Reading & Architecture Blueprints"
             />
 
             {/* Share Bar */}

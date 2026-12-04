@@ -10,8 +10,10 @@ const {
 
 const DEFAULT_BASE_URL = "https://techorcas.com";
 
-const getBaseUrl = () =>
-  (process.env.FRONTEND_URL || DEFAULT_BASE_URL).replace(/\/$/, "");
+const getBaseUrl = () => {
+  const raw = (process.env.FRONTEND_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+  return raw.replace(/^https?:\/\/www\./i, "https://");
+};
 
 const escapeHtml = (str = "") =>
   String(str)
@@ -214,8 +216,7 @@ const injectSeoIntoHtml = (html, seoData = {}) => {
   if (seoData.semanticHtml) {
     output = output.replace(
       /<div\s+id=["']root["']\s*>\s*<\/div>/i,
-      () =>
-        `<div id="root"></div>\n    <div id="seo-ssr-content" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">${seoData.semanticHtml}</div>`
+      () => `<div id="root">${seoData.semanticHtml}</div>`
     );
   }
 
@@ -224,54 +225,103 @@ const injectSeoIntoHtml = (html, seoData = {}) => {
 
 const STATIC_PAGE_META = {
   "/services": {
-    title: "Software Engineering & AI Services | TechOrcas",
+    title: "Custom Software, Spring AI & React Engineering Services",
     description:
-      "Explore TechOrcas custom software development, AI automation, web & mobile apps, SaaS architecture, and API integration services.",
-    heading: "Software Engineering & AI Services",
+      "Explore 12 TechOrcas services including Spring AI RAG architecture, React TypeScript web apps, Node.js microservices, SaaS platforms, and API delivery.",
+    heading: "Custom Software, Spring AI & React Engineering Services",
     summary:
-      "TechOrcas delivers 12 focused engineering services spanning custom software development, AI-powered business automation, web and mobile engineering, SaaS product architecture, and resilient API integrations.",
+      "TechOrcas delivers 12 focused engineering services spanning custom software development, Spring AI RAG automation, React TypeScript web apps, Node.js platforms, SaaS architecture, and API integrations.",
+    faqs: [
+      {
+        q: "How does TechOrcas scope custom software and Spring AI projects?",
+        a: "We start with domain modeling, API contract definition, and data schema design before writing code, shipping verifiable production milestones across Java, Spring Boot, Spring AI, Node.js, and React.",
+      },
+      {
+        q: "Can TechOrcas integrate AI workflows into existing enterprise backends?",
+        a: "Yes. We build grounded RAG pipelines and guarded AI automation services in Spring AI or Node.js that connect safely to PostgreSQL, MySQL, MongoDB, and internal REST APIs.",
+      },
+    ],
   },
   "/solutions": {
-    title: "Enterprise Solutions & AI Workflows | TechOrcas",
+    title: "Enterprise AI Solutions, SaaS & Workflow Automation",
     description:
-      "Discover TechOrcas enterprise solutions including AI-powered automation, custom CRM/ERP workspaces, SaaS platforms, and data reporting hubs.",
-    heading: "Enterprise Software & AI Solutions",
+      "Purpose-built enterprise management hubs, Spring AI RAG assistants, CRM portals, and automated business workflows engineered for operational growth.",
+    heading: "Enterprise AI Solutions, SaaS & Workflow Automation",
     summary:
       "From grounded RAG knowledge systems and workflow automation to enterprise management hubs and multi-tenant SaaS platforms, TechOrcas builds scalable domain-specific software.",
   },
   "/portfolio": {
-    title: "Engineering Portfolio & Case Studies | TechOrcas",
+    title: "Software Engineering Portfolio & Reference Blueprints",
     description:
-      "Live platforms and engineering reference architectures engineered by TechOrcas across web, AI automation, SaaS platforms, and enterprise operations.",
-    heading: "TechOrcas Engineering Portfolio",
+      "Explore live TechOrcas platforms and reference architectures covering Spring AI RAG orchestrators, multi-tenant SaaS, React, Node.js, and MongoDB.",
+    heading: "Software Engineering Portfolio & Reference Blueprints",
     summary:
-      "Production systems, AI automation blueprints, and full-stack web platforms designed and shipped by the TechOrcas engineering studio.",
+      "Production systems, Spring AI RAG blueprints, and unified Node.js and React platforms designed and shipped by the TechOrcas engineering studio.",
+  },
+  "/tools": {
+    title: "Free Developer & AI Visibility Engineering Tools Suite",
+    description:
+      "Use free developer utilities by TechOrcas to audit llms.txt, robots.txt, JSON-LD schema, WebMCP readiness, and technical SEO signals across domains.",
+    heading: "Free Developer & AI Visibility Engineering Tools",
+    summary:
+      "Interactive technical SEO, GEO, AEO, and agentic-web diagnostic utilities engineered by TechOrcas for modern web teams.",
+    isTool: true,
+    faqs: [
+      {
+        q: "What developer tools does TechOrcas provide?",
+        a: "TechOrcas offers the free AI Visibility & llms.txt Readiness Checker to test robots.txt AI crawler policies, llms.txt directories, MCP server cards, canonical tags, and JSON-LD schema.",
+      },
+    ],
+  },
+  "/tools/ai-visibility-checker": {
+    title: "Free AI Visibility, llms.txt & robots.txt Readiness Tool",
+    description:
+      "Audit any domain for llms.txt, robots.txt AI crawler policies, JSON-LD schema, canonicals, and WebMCP readiness with an instant shareable report.",
+    heading: "AI Visibility, llms.txt & robots.txt Readiness Checker",
+    summary:
+      "Run a live or client-side audit of any website for llms.txt, llms-full.txt, robots.txt AI crawler rules, /.well-known/mcp/server-card.json, canonical URLs, and structured JSON-LD schema.",
+    isTool: true,
+    faqs: [
+      {
+        q: "How does the AI Visibility Readiness Checker work?",
+        a: "Enter any public domain to fetch and inspect its robots.txt, llms.txt, sitemap.xml, MCP server card, HTML metadata, and JSON-LD structured data, or paste snippets offline for instant scoring.",
+      },
+      {
+        q: "Why do llms.txt and robots.txt AI crawler rules matter for GEO?",
+        a: "Search and retrieval bots like OAI-SearchBot and PerplexityBot use robots.txt permissions, llms.txt Markdown indexes, and Schema.org JSON-LD to cite pages accurately in AI answers.",
+      },
+    ],
   },
   "/about": {
-    title: "About TechOrcas — Technology Engineering Studio",
+    title: "About TechOrcas | B2B SaaS & AI Engineering Partner",
     description:
-      "TechOrcas is a technology engineering studio and editorial publication focused on custom software, AI automation, and scalable digital platforms.",
-    heading: "About TechOrcas",
-    summary: STUDIO_INFO.description,
+      "Meet TechOrcas in Ahmedabad, India: a full-stack B2B software engineering studio specializing in Java Spring Boot, Spring AI, React, and Node.js.",
+    heading: "About TechOrcas Engineering Studio",
+    summary:
+      "TechOrcas is a B2B software engineering studio and technical publication based at SG Highway, Ahmedabad, Gujarat 380054, IN, helping teams build React/TypeScript, Java/Spring Boot, Spring AI RAG, and Node.js systems.",
+    schemaType: "AboutPage",
   },
   "/contact": {
-    title: "Contact TechOrcas | Start Your Software or AI Project",
+    title: "Contact TechOrcas | Start a Custom AI or Web Project",
     description:
-      "Get in touch with TechOrcas at partners@techorcas.com to discuss custom software engineering, AI automation, or technical consulting.",
+      "Contact TechOrcas at partners@techorcas.com or SG Highway, Ahmedabad to scope custom Spring AI, React TypeScript, or Node.js SaaS development.",
     heading: "Contact TechOrcas",
     summary:
-      "Connect with the TechOrcas engineering team at partners@techorcas.com to discuss custom software, AI automation workflows, or technical consulting.",
+      "Connect with the TechOrcas engineering team at partners@techorcas.com or SG Highway, Ahmedabad, Gujarat 380054, IN to discuss custom software, Spring AI RAG, or full-stack web engineering.",
+    schemaType: "ContactPage",
   },
   "/privacy": {
-    title: "Privacy Policy | TechOrcas",
-    description: "Read the TechOrcas privacy policy regarding data handling, analytics, and platform security.",
+    title: "TechOrcas Privacy Policy | Data & Platform Governance",
+    description:
+      "Read how TechOrcas collects, secures, and governs account data, project inquiries, and newsletter subscriptions across our engineering blog platform.",
     heading: "Privacy Policy",
     summary: "Privacy practices and data protection commitments for TechOrcas.",
   },
   "/terms": {
-    title: "Terms of Service | TechOrcas",
-    description: "Review the TechOrcas terms of service governing website and software platform usage.",
-    heading: "Terms of Service",
+    title: "TechOrcas Terms & Conditions | Platform Usage Policy",
+    description:
+      "Review TechOrcas Terms and Conditions governing website access, editorial contributions, intellectual property, and custom software consultations.",
+    heading: "Terms & Conditions",
     summary: "Terms and conditions for using TechOrcas services and editorial content.",
   },
 };
@@ -329,8 +379,9 @@ const buildArticleListHtml = (stories = [], baseUrl) => {
 
 const buildHomepageSeoData = async (baseUrl) => {
   const stories = await fetchLatestStoriesForCrawler(10);
-  const title = "TechOrcas — Custom Software Engineering, AI Automation & Tech Insights";
-  const description = STUDIO_INFO.description;
+  const title = "TechOrcas | Spring AI, React & Node.js Engineering Studio";
+  const description =
+    "Custom AI software development company in India building React TypeScript apps, Spring AI RAG systems, and scalable Node.js platforms for B2B teams.";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -341,7 +392,6 @@ const buildHomepageSeoData = async (baseUrl) => {
         name: "TechOrcas",
         url: baseUrl,
         email: STUDIO_INFO.email,
-        telephone: STUDIO_INFO.telephone,
         address: STUDIO_INFO.address,
         logo: `${baseUrl}/logo192.png`,
         image: `${baseUrl}/logo512.png`,
@@ -349,7 +399,6 @@ const buildHomepageSeoData = async (baseUrl) => {
         contactPoint: {
           "@type": "ContactPoint",
           email: STUDIO_INFO.email,
-          telephone: STUDIO_INFO.telephone,
           contactType: "customer service",
           availableLanguage: ["English"],
         },
@@ -361,7 +410,6 @@ const buildHomepageSeoData = async (baseUrl) => {
         name: "TechOrcas Software Engineering & AI Studio",
         url: baseUrl,
         email: STUDIO_INFO.email,
-        telephone: STUDIO_INFO.telephone,
         address: STUDIO_INFO.address,
         image: `${baseUrl}/logo512.png`,
         description,
@@ -409,10 +457,12 @@ const buildHomepageSeoData = async (baseUrl) => {
   <header>
     <h1>TechOrcas — Building Intelligent Digital Solutions for a Smarter Future</h1>
     <p>${escapeHtml(description)}</p>
+    <p>Studio Location: ${escapeHtml(STUDIO_INFO.addressLabel)} · Email: ${escapeHtml(STUDIO_INFO.email)}</p>
     <nav aria-label="Primary Navigation">
       <a href="/services">Services</a> |
       <a href="/solutions">Solutions</a> |
       <a href="/portfolio">Portfolio</a> |
+      <a href="/tools/ai-visibility-checker">AI Visibility Checker</a> |
       <a href="/blog">Blog</a> |
       <a href="/about">About</a> |
       <a href="/contact">Contact</a> |
@@ -422,18 +472,20 @@ const buildHomepageSeoData = async (baseUrl) => {
     </nav>
   </header>
   <section aria-label="Core Engineering Services">
-    <h2>Core Engineering Services</h2>
+    <h2>What Software &amp; AI Engineering Services Does TechOrcas Provide?</h2>
+    <p>TechOrcas helps B2B startups and enterprise teams build React and TypeScript web applications, Java Spring Boot microservices, grounded Spring AI RAG systems, and single-server Node.js platforms.</p>
     <ul>
       ${servicesLinks}
     </ul>
   </section>
   <section aria-label="Latest Published Articles">
-    <h2>Latest Published Articles</h2>
+    <h2>Latest Engineering Insights</h2>
     ${buildArticleListHtml(stories, baseUrl)}
   </section>
   <footer>
     <a href="/about">About Us</a> |
     <a href="/contact">Contact</a> |
+    <a href="/tools">Developer Tools</a> |
     <a href="/privacy">Privacy Policy</a> |
     <a href="/terms">Terms &amp; Conditions</a>
   </footer>
@@ -581,6 +633,40 @@ const buildPortfolioDetailSeoData = (slug, baseUrl) => {
   };
 };
 
+const extractQuestionFaqsFromHtml = (html = "") => {
+  const faqs = [];
+  const pattern = /<h[23][^>]*>([\s\S]*?)<\/h[23]>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+  let match;
+  while ((match = pattern.exec(String(html))) !== null && faqs.length < 5) {
+    const q = stripHtml(match[1]);
+    const a = stripHtml(match[2]);
+    if (q.endsWith("?") && q.length >= 10 && a.length >= 20) {
+      faqs.push({ q, a });
+    }
+  }
+  return faqs;
+};
+
+const extractTldrPoints = (story, plainBody) => {
+  if (Array.isArray(story.tldr) && story.tldr.length > 0) {
+    return story.tldr.map((item) => stripHtml(item)).filter(Boolean).slice(0, 4);
+  }
+  const headingMatches = [];
+  const hRegex = /<h2[^>]*>([\s\S]*?)<\/h2>/gi;
+  let m;
+  while ((m = hRegex.exec(String(story.content || ""))) !== null && headingMatches.length < 3) {
+    const clean = stripHtml(m[1]);
+    if (clean) headingMatches.push(clean);
+  }
+  if (headingMatches.length >= 2) return headingMatches;
+
+  const sentences = plainBody
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 25);
+  return sentences.slice(0, 3);
+};
+
 const buildArticleSeoData = async (slugParam, baseUrl) => {
   const story = await findStoryBySlugOrId(slugParam);
   if (!story) {
@@ -593,7 +679,7 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
   const ogImage = resolveStoryImageUrl(story.image, baseUrl);
   const datePublished = formatIsoDate(story.publishedAt || story.createdAt);
   const dateModified = formatIsoDate(story.updatedAt || story.publishedAt || story.createdAt);
-  const authorName = story.author?.username || "TechOrcas Editorial";
+  const authorName = story.author?.username || "TechOrcas Engineering Team";
   const category = story.category || "Engineering Insights";
 
   const plainBody = stripHtml(story.content || "", { preserveParagraphs: true });
@@ -604,46 +690,82 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
     .map((p) => `<p>${escapeHtml(p)}</p>`)
     .join("\n      ");
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BlogPosting",
-        headline: story.title,
-        description,
-        image: ogImage,
-        url: canonicalUrl,
-        mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": canonicalUrl,
-        },
-        datePublished,
-        dateModified,
-        articleSection: category,
-        author: {
-          "@type": "Person",
-          name: authorName,
-        },
-        publisher: {
+  const tldrPoints = extractTldrPoints(story, plainBody);
+  const extractedFaqs = extractQuestionFaqsFromHtml(story.content || "");
+  const articleFaqs =
+    extractedFaqs.length > 0
+      ? extractedFaqs
+      : [
+          {
+            q: `What does this guide on ${story.title} cover?`,
+            a: description,
+          },
+        ];
+
+  const graph = [
+    {
+      "@type": "BlogPosting",
+      headline: story.title,
+      description,
+      image: ogImage,
+      url: canonicalUrl,
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": canonicalUrl,
+      },
+      datePublished,
+      dateModified,
+      articleSection: category,
+      author: {
+        "@type": "Person",
+        name: authorName,
+        jobTitle: "Full-Stack & AI Software Engineer",
+        url: `${baseUrl}/about`,
+        sameAs: STUDIO_INFO.sameAs,
+        worksFor: {
           "@type": "Organization",
+          "@id": `${baseUrl}/#organization`,
           name: "TechOrcas",
           url: baseUrl,
-          logo: {
-            "@type": "ImageObject",
-            url: `${baseUrl}/logo512.png`,
-          },
         },
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
-          { "@type": "ListItem", position: 2, name: "Blog", item: `${baseUrl}/blog` },
-          { "@type": "ListItem", position: 3, name: story.title, item: canonicalUrl },
-        ],
+      publisher: {
+        "@type": "Organization",
+        "@id": `${baseUrl}/#organization`,
+        name: "TechOrcas",
+        url: baseUrl,
+        logo: {
+          "@type": "ImageObject",
+          url: `${baseUrl}/logo192.png`,
+        },
       },
-    ],
-  };
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Blog", item: `${baseUrl}/blog` },
+        { "@type": "ListItem", position: 3, name: story.title, item: canonicalUrl },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: articleFaqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.a,
+        },
+      })),
+    },
+  ];
+
+  const tldrHtml = tldrPoints.length
+    ? `<aside aria-label="Key Takeaways"><h2>Key Takeaways</h2><ul>${tldrPoints
+        .map((pt) => `<li>${escapeHtml(pt)}</li>`)
+        .join("")}</ul></aside>`
+    : "";
 
   const semanticHtml = `
 <main>
@@ -651,13 +773,14 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
     <header>
       <p>${escapeHtml(category)}</p>
       <h1>${escapeHtml(story.title)}</h1>
-      <p>By ${escapeHtml(authorName)} · Published <time datetime="${escapeHtml(datePublished)}">${escapeHtml(datePublished.split("T")[0])}</time></p>
+      <p>By ${escapeHtml(authorName)} · Published <time datetime="${escapeHtml(datePublished)}">${escapeHtml(datePublished.split("T")[0])}</time> · Last Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(dateModified.split("T")[0])}</time></p>
     </header>
+    ${tldrHtml}
     <section>
       ${bodyParagraphs || `<p>${escapeHtml(description)}</p>`}
     </section>
     <footer>
-      <a href="/blog">Browse All TechOrcas Articles</a>
+      <a href="/blog">Browse All TechOrcas Articles</a> | <a href="/services">Explore Engineering Services</a> | <a href="/contact">Contact TechOrcas</a>
     </footer>
   </article>
 </main>`.trim();
@@ -669,7 +792,7 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
     canonicalUrl,
     ogType: "article",
     ogImage,
-    jsonLd,
+    jsonLd: { "@context": "https://schema.org", "@graph": graph },
     semanticHtml,
     markdown: [
       `# ${story.title}`,
@@ -677,8 +800,10 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
       `- Category: ${category}`,
       `- Author: ${authorName}`,
       `- Published: ${datePublished.split("T")[0]}`,
+      `- Last Updated: ${dateModified.split("T")[0]}`,
       `- Canonical URL: ${canonicalUrl}`,
       "",
+      ...(tldrPoints.length ? ["## Key Takeaways", ...tldrPoints.map((p) => `- ${p}`), ""] : []),
       plainBody || description,
       "",
     ].join("\n"),
@@ -690,6 +815,8 @@ const VALID_SPA_EXACT_ROUTES = new Set([
   "/services",
   "/solutions",
   "/portfolio",
+  "/tools",
+  "/tools/ai-visibility-checker",
   "/blog",
   "/about",
   "/contact",
@@ -762,27 +889,40 @@ const buildSeoDataForRequest = async (reqPath) => {
 
   if (lowerKey === "/blog") {
     const stories = await fetchLatestStoriesForCrawler(10);
+    const title = "TechOrcas Blog | Spring AI, React, Node.js & GEO Guides";
     const description =
-      "Engineering articles, technical guides, AI automation patterns, and full-stack software insights published by TechOrcas.";
+      "Engineering tutorials and deep dives on Spring AI RAG architecture, React TypeScript web apps, Hostinger Node.js deployment, and AI visibility SEO.";
     return {
       baseUrl,
       statusCode: 200,
-      title: "Engineering Blog & AI Insights | TechOrcas",
+      title,
       description,
       canonicalUrl: `${baseUrl}/blog`,
       ogType: "website",
       ogImage: `${baseUrl}/logo512.png`,
       jsonLd: {
         "@context": "https://schema.org",
-        "@type": "Blog",
-        name: "TechOrcas Blog",
-        url: `${baseUrl}/blog`,
-        description,
-        publisher: {
-          "@type": "Organization",
-          name: "TechOrcas",
-          url: baseUrl,
-        },
+        "@graph": [
+          {
+            "@type": "Blog",
+            name: "TechOrcas Engineering Blog",
+            url: `${baseUrl}/blog`,
+            description,
+            publisher: {
+              "@type": "Organization",
+              "@id": `${baseUrl}/#organization`,
+              name: "TechOrcas",
+              url: baseUrl,
+            },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+              { "@type": "ListItem", position: 2, name: "Blog", item: `${baseUrl}/blog` },
+            ],
+          },
+        ],
       },
       semanticHtml: `<main><h1>TechOrcas Engineering Blog</h1><p>${escapeHtml(description)}</p>${buildArticleListHtml(stories, baseUrl)}</main>`,
       markdown: [
@@ -798,6 +938,56 @@ const buildSeoDataForRequest = async (reqPath) => {
   const staticMeta = STATIC_PAGE_META[lowerKey];
   if (staticMeta) {
     const canonicalUrl = `${baseUrl}${lowerKey}`;
+    const staticGraph = [
+      {
+        "@type": staticMeta.isTool ? "WebApplication" : staticMeta.schemaType || "WebPage",
+        name: staticMeta.title,
+        description: staticMeta.description,
+        url: canonicalUrl,
+        ...(staticMeta.isTool
+          ? {
+              applicationCategory: "DeveloperApplication",
+              operatingSystem: "Any",
+              offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+              publisher: { "@type": "Organization", "@id": `${baseUrl}/#organization`, name: "TechOrcas", url: baseUrl },
+            }
+          : {
+              isPartOf: { "@type": "WebSite", "@id": `${baseUrl}/#website`, name: "TechOrcas", url: baseUrl },
+            }),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+          { "@type": "ListItem", position: 2, name: staticMeta.heading, item: canonicalUrl },
+        ],
+      },
+    ];
+
+    if (lowerKey === "/about" || lowerKey === "/contact") {
+      staticGraph.push({
+        "@type": ["Organization", "LocalBusiness"],
+        "@id": `${baseUrl}/#organization`,
+        name: "TechOrcas",
+        url: baseUrl,
+        email: STUDIO_INFO.email,
+        address: STUDIO_INFO.address,
+        logo: `${baseUrl}/logo192.png`,
+        sameAs: STUDIO_INFO.sameAs,
+      });
+    }
+
+    if (Array.isArray(staticMeta.faqs) && staticMeta.faqs.length > 0) {
+      staticGraph.push({
+        "@type": "FAQPage",
+        mainEntity: staticMeta.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: { "@type": "Answer", text: faq.a },
+        })),
+      });
+    }
+
     return {
       baseUrl,
       statusCode: 200,
@@ -807,19 +997,8 @@ const buildSeoDataForRequest = async (reqPath) => {
       ogType: "website",
       ogImage: `${baseUrl}/logo512.png`,
       noindex,
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: staticMeta.title,
-        description: staticMeta.description,
-        url: canonicalUrl,
-        isPartOf: {
-          "@type": "WebSite",
-          name: "TechOrcas",
-          url: baseUrl,
-        },
-      },
-      semanticHtml: `<main><h1>${escapeHtml(staticMeta.heading)}</h1><p>${escapeHtml(staticMeta.summary)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/portfolio">Portfolio</a> | <a href="/blog">Blog</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms &amp; Conditions</a></nav></main>`,
+      jsonLd: { "@context": "https://schema.org", "@graph": staticGraph },
+      semanticHtml: `<main><h1>${escapeHtml(staticMeta.heading)}</h1><p>${escapeHtml(staticMeta.summary)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/portfolio">Portfolio</a> | <a href="/tools/ai-visibility-checker">AI Visibility Checker</a> | <a href="/blog">Blog</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms &amp; Conditions</a></nav></main>`,
       markdown: [
         `# ${staticMeta.heading}`,
         "",
@@ -849,7 +1028,6 @@ const buildSeoDataForRequest = async (reqPath) => {
         name: "TechOrcas",
         url: baseUrl,
         email: STUDIO_INFO.email,
-        telephone: STUDIO_INFO.telephone,
         address: STUDIO_INFO.address,
         logo: `${baseUrl}/logo192.png`,
         description: STUDIO_INFO.description,

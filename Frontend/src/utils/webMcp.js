@@ -43,7 +43,6 @@ const buildBusinessInfo = () => {
       "TechOrcas is a software engineering studio and technical publication delivering custom software development, AI-powered business automation, web and mobile engineering, SaaS platforms, API integrations, and AEO/GEO insights.",
     website: origin,
     email: "partners@techorcas.com",
-    telephone: "+91-79-4000-0000",
     address: "SG Highway, Ahmedabad, Gujarat 380054, IN",
     contactUrl: `${origin}/contact`,
     termsUrl: `${origin}/terms`,

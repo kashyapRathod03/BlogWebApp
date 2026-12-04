@@ -1,5 +1,5 @@
 import React from "react";
-import { FiMail, FiLinkedin, FiClock, FiShield } from "react-icons/fi";
+import { FiMail, FiLinkedin, FiGithub, FiMapPin, FiClock, FiShield } from "react-icons/fi";
 import PageHero from "../components/UI/PageHero";
 import ContactForm from "../components/UI/ContactForm";
 import SEOHead from "../components/UI/SEOHead";
@@ -8,8 +8,8 @@ import "../Css/Pages.css";
 const ContactPage = () => (
   <main>
     <SEOHead
-      title="Contact Us"
-      description="Tell TechOrcas about your business challenge or project idea. Explore how custom software and AI automation can help."
+      title="Contact TechOrcas | Book a Technical Architecture Call"
+      description="Contact TechOrcas engineering studio at partners@techorcas.com or SG Highway, Ahmedabad to discuss React, Node.js, Spring Boot, or Spring AI automation."
       canonicalPath="/contact"
     />
 
@@ -45,8 +45,20 @@ const ContactPage = () => (
                 </div>
               </a>
 
+              <div style={{ display: "flex", alignItems: "center", gap: 12, color: "var(--text-primary)" }}>
+                <span className="to-icon-box" style={{ marginBottom: 0, width: 40, height: 40 }}>
+                  <FiMapPin size={17} />
+                </span>
+                <div>
+                  <span style={{ display: "block", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                    Engineering Studio
+                  </span>
+                  <strong>SG Highway, Ahmedabad, Gujarat 380054, IN</strong>
+                </div>
+              </div>
+
               <a
-                href="https://www.linkedin.com"
+                href="https://www.linkedin.com/company/techorcas"
                 target="_blank"
                 rel="noreferrer"
                 style={{ display: "flex", alignItems: "center", gap: 12, color: "var(--text-primary)" }}
@@ -61,7 +73,24 @@ const ContactPage = () => (
                   <span style={{ display: "block", fontSize: "0.78rem", color: "var(--text-muted)" }}>
                     LinkedIn
                   </span>
-                  <strong>TechOrcas Company Profile</strong>
+                  <strong>TechOrcas Engineering Studio</strong>
+                </div>
+              </a>
+
+              <a
+                href="https://github.com/kashyapRathod03/BlogWebApp"
+                target="_blank"
+                rel="noreferrer"
+                style={{ display: "flex", alignItems: "center", gap: 12, color: "var(--text-primary)" }}
+              >
+                <span className="to-icon-box" style={{ marginBottom: 0, width: 40, height: 40 }}>
+                  <FiGithub size={17} />
+                </span>
+                <div>
+                  <span style={{ display: "block", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                    GitHub
+                  </span>
+                  <strong>kashyapRathod03/BlogWebApp</strong>
                 </div>
               </a>
             </div>

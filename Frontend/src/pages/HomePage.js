@@ -72,8 +72,8 @@ const HomePage = () => {
   return (
     <main>
       <SEOHead
-        title="Software Development, IT Consulting & AI Solutions"
-        description="From custom software and web applications to AI-powered automation, TechOrcas helps businesses transform ideas into scalable digital products."
+        title="Spring AI, React & Node.js Engineering Studio"
+        description="Custom AI software development company in India building React TypeScript apps, Spring AI RAG systems, and scalable Node.js platforms for B2B teams."
         canonicalPath="/"
         jsonLd={{
           "@context": "https://schema.org",
@@ -85,7 +85,6 @@ const HomePage = () => {
               url: "https://techorcas.com",
               logo: "https://techorcas.com/logo192.png",
               email: "partners@techorcas.com",
-              telephone: "+91-79-4000-0000",
               address: {
                 "@type": "PostalAddress",
                 streetAddress: "SG Highway",

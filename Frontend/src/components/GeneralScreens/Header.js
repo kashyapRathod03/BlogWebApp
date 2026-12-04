@@ -41,6 +41,22 @@ const NAV_LINKS = [
   },
   { label: "Portfolio", to: "/portfolio" },
   { label: "Blog", to: "/blog" },
+  {
+    label: "Tools",
+    to: "/tools",
+    dropdown: [
+      {
+        title: "AI Visibility Checker",
+        sub: "Audit llms.txt, robots.txt & Schema",
+        to: "/tools/ai-visibility-checker",
+      },
+      {
+        title: "All Engineering Tools",
+        sub: "GEO, AEO & WebMCP utilities",
+        to: "/tools",
+      },
+    ],
+  },
   { label: "About Us", to: "/about" },
   { label: "Contact", to: "/contact" },
 ];

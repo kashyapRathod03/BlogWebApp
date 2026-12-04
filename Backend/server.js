@@ -34,10 +34,24 @@ const {
 connectDatabase();
 
 const app = express();
+app.set("trust proxy", true);
 
-// Security & Parsing
+// Security & Canonical Host Redirect (www -> apex https://techorcas.com 301)
 app.disable("x-powered-by");
 app.use((req, res, next) => {
+  const rawHost = (req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  const hostName = rawHost.split(":")[0].toLowerCase();
+  if (
+    hostName &&
+    hostName !== "localhost" &&
+    hostName !== "127.0.0.1" &&
+    hostName.startsWith("www.")
+  ) {
+    const apexDomain = hostName.replace(/^www\./, "");
+    const targetDomain = apexDomain.includes("techorcas") ? "techorcas.com" : apexDomain;
+    return res.redirect(301, `https://${targetDomain}${req.originalUrl || "/"}`);
+  }
+
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");

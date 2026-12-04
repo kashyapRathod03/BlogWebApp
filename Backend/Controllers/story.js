@@ -5,7 +5,7 @@ const {searchHelper, paginateHelper} =require("../Helpers/query/queryHelpers")
 
 const addStory = asyncErrorWrapper(async  (req,res,next)=> {
 
-    const {title,content,category,excerpt,status,labels,searchDescription,customSlug,publishedAt} = req.body 
+    const {title,content,category,excerpt,status,labels,searchDescription,customSlug,publishedAt,tldr} = req.body 
 
     var wordCount = content ? content.trim().split(/\s+/).length : 0 ; 
    
@@ -19,6 +19,14 @@ const addStory = asyncErrorWrapper(async  (req,res,next)=> {
         parsedLabels = labels.split(",").map(l => l.trim()).filter(Boolean);
     }
 
+    // Parse optional TL;DR bullet array
+    let parsedTldr = [];
+    if (Array.isArray(tldr)) {
+        parsedTldr = tldr.map((item) => String(item).trim()).filter(Boolean).slice(0, 6);
+    } else if (typeof tldr === "string" && tldr.trim() !== "") {
+        parsedTldr = tldr.split(/\r?\n/).map((item) => item.trim()).filter(Boolean).slice(0, 6);
+    }
+
     const storyStatus = status === "draft" ? "draft" : "published";
 
     try {
@@ -30,6 +38,7 @@ const addStory = asyncErrorWrapper(async  (req,res,next)=> {
             status: storyStatus,
             labels: parsedLabels,
             searchDescription: searchDescription || "",
+            tldr: parsedTldr,
             customSlug: customSlug || "",
             publishedAt: publishedAt || (storyStatus === "published" ? Date.now() : null),
             author :req.user._id ,
@@ -211,7 +220,7 @@ const editStoryPage  =asyncErrorWrapper(async(req,res,next)=>{
 
 const editStory = asyncErrorWrapper(async(req,res,next)=>{
     const {slug } = req.params ; 
-    const {title ,content ,image ,previousImage, category, excerpt, status, labels, searchDescription, customSlug, publishedAt } = req.body;
+    const {title ,content ,image ,previousImage, category, excerpt, status, labels, searchDescription, customSlug, publishedAt, tldr } = req.body;
 
     const story = await Story.findOne({slug : slug });
 
@@ -236,6 +245,13 @@ const editStory = asyncErrorWrapper(async(req,res,next)=>{
     if (typeof excerpt === "string") story.excerpt = excerpt ;
     if (typeof searchDescription === "string") story.searchDescription = searchDescription ;
     if (typeof customSlug === "string") story.customSlug = customSlug ;
+    if (tldr !== undefined) {
+        if (Array.isArray(tldr)) {
+            story.tldr = tldr.map((item) => String(item).trim()).filter(Boolean).slice(0, 6);
+        } else if (typeof tldr === "string") {
+            story.tldr = tldr.split(/\r?\n/).map((item) => item.trim()).filter(Boolean).slice(0, 6);
+        }
+    }
     if (status && ["published", "draft"].includes(status)) {
         story.status = status;
         if (status === "published" && !story.publishedAt) {

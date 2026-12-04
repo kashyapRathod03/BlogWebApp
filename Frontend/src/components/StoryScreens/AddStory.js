@@ -26,6 +26,11 @@ const AddStory = () => {
     formdata.append("customSlug", payload.customSlug || "");
     formdata.append("publishedAt", payload.publishedAt);
     formdata.append("labels", (payload.labels || []).join(","));
+    if (Array.isArray(payload.tldr)) {
+      formdata.append("tldr", payload.tldr.join("\n"));
+    } else if (typeof payload.tldr === "string") {
+      formdata.append("tldr", payload.tldr);
+    }
 
     if (payload.imageFile) {
       formdata.append("image", payload.imageFile);

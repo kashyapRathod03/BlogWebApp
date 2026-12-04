@@ -781,22 +781,23 @@ export const PORTFOLIO_PROJECTS = [
     category: "Web Development",
     badge: "Live Platform",
     shortDesc:
-      "Full-stack MERN publishing and editorial platform powering TechOrcas Insights, complete with JWT auth, rich-text authoring, reading lists, and interactive comments.",
+      "Unified single-server Node.js + React publishing platform powering TechOrcas Insights, featuring Cloudinary adaptive image delivery, JWT auth, llms.txt discovery, and WebMCP tooling.",
     overview:
-      "Built directly on React, Express.js, Node.js, and MongoDB Atlas, this platform enables engineering teams to author long-form technical articles with rich formatting, image uploads, reading-time estimation, and reader engagement.",
+      "Built on React, Express.js, Node.js, MongoDB Atlas, and Cloudinary CDN, this production platform enables engineering teams to publish GEO-structured technical articles with instant blurred previews, dynamic JSON-LD, and strict 404 route integrity.",
     challenge:
-      "Technical publications need clean distraction-free reading ergonomics, code-friendly typography, instant search and category filtering, and reliable authentication for authors and readers.",
+      "Technical publications must balance distraction-free dark-navy reading ergonomics and rich media speed with full HTML SSR crawls, AI citation discovery, and strict HTTP status accuracy.",
     solution:
-      "Engineered a modular REST API with Mongoose schemas, Multer asset handling, JWT authorization, and a dark-navy editorial React frontend with table-of-contents tracking and reading lists.",
+      "Engineered a single-server Express.js architecture serving pre-rendered SEO metadata, Cloudinary progressive responsive images (f_auto, q_auto:eco), JWT editorial security, llms.txt/MCP discovery, and an accessible React reading interface.",
     functionalities: [
-      "JWT-authenticated authoring, editing, and profile management",
-      "Rich-text CKEditor publishing with featured image upload",
-      "Live search, category filtering, and server-backed pagination",
-      "Reader bookmarks (Reading List), article likes, and threaded comments with star ratings",
-      "Auto-generated Table of Contents and copy-ready code blocks",
+      "JWT-authenticated authoring, editing, TL;DR takeaways, and profile management",
+      "Cloudinary adaptive media pipeline with blur-up preview and async decoding",
+      "Unified Express SSR head/semantic HTML injection and strict HTTP 404 handling",
+      "Machine-readable llms.txt, llms-full.txt, sitemap.xml, and WebMCP tool discovery",
+      "Auto-generated Table of Contents, reading list bookmarks, and code snippets",
     ],
-    technologies: ["React", "JavaScript", "CSS", "Node.js", "Express.js", "MongoDB", "REST APIs"],
+    technologies: ["React", "Node.js", "Express.js", "MongoDB", "Cloudinary", "WebMCP", "REST APIs"],
     liveUrl: "/blog",
+    repoUrl: "https://github.com/kashyapRathod03/BlogWebApp",
   },
   {
     slug: "spring-ai-rag-workflow-accelerator",

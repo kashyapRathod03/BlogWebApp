@@ -9,6 +9,7 @@ import ProjectCard from "../components/UI/ProjectCard";
 import CTASection from "../components/UI/CTASection";
 import SEOHead from "../components/UI/SEOHead";
 import NotFound from "../components/GeneralScreens/NotFound";
+import RelatedClusterLinks from "../components/UI/RelatedClusterLinks";
 import "../Css/Pages.css";
 
 const ServiceDetailPage = () => {
@@ -45,6 +46,14 @@ const ServiceDetailPage = () => {
                 email: "partners@techorcas.com",
               },
             },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: "https://techorcas.com/" },
+                { "@type": "ListItem", position: 2, name: "Services", item: "https://techorcas.com/services" },
+                { "@type": "ListItem", position: 3, name: service.title },
+              ],
+            },
             ...(service.faqs?.length
               ? [
                   {
@@ -79,6 +88,43 @@ const ServiceDetailPage = () => {
           All Services
         </Button>
       </PageHero>
+
+      <section className="to-section" style={{ paddingBottom: 0 }}>
+        <div className="to-container">
+          <div className="to-card" style={{ borderColor: "rgba(56, 189, 248, 0.25)", background: "rgba(37, 99, 235, 0.06)" }}>
+            <span className="to-eyebrow">Answer-First Engineering Brief</span>
+            <h2 style={{ fontSize: "1.45rem", marginBottom: 10 }}>
+              How does TechOrcas deliver {service.title}?
+            </h2>
+            <p style={{ marginBottom: 16, fontSize: "0.98rem", color: "var(--text-primary)", lineHeight: 1.6 }}>
+              {service.approach} Each {service.title.toLowerCase()} engagement pairs clean modular code
+              with verifiable production milestones using {(service.technologies || []).slice(0, 4).join(", ")},
+              eliminating technical debt and maintaining strict operational visibility.
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+              {(service.deliverables || []).slice(0, 3).map((item) => (
+                <div
+                  key={item}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    fontSize: "0.9rem",
+                    color: "var(--text-secondary)",
+                    background: "rgba(15, 23, 42, 0.55)",
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    border: "1px solid var(--border-subtle)",
+                  }}
+                >
+                  <FiCheckCircle size={15} color="var(--accent-primary)" style={{ flexShrink: 0 }} />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="to-section">
         <div className="to-container to-grid-2">
@@ -138,6 +184,46 @@ const ServiceDetailPage = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="to-container" style={{ marginTop: 32 }}>
+          <div className="to-card">
+            <span className="to-eyebrow to-eyebrow--purple">Architecture Comparison</span>
+            <h2 style={{ fontSize: "1.35rem", marginBottom: 14 }}>
+              Ad-Hoc Build vs. TechOrcas {service.title}
+            </h2>
+            <table className="to-geo-table" style={{ margin: 0 }}>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Unstructured Outsourcing</th>
+                  <th>TechOrcas Engineering Delivery</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Architecture &amp; Contracts</td>
+                  <td>Undocumented endpoints and tightly coupled logic</td>
+                  <td>Explicit REST/API schemas and typed boundaries</td>
+                </tr>
+                <tr>
+                  <td>Core Stack</td>
+                  <td>Fragile script patches</td>
+                  <td>{(service.technologies || []).slice(0, 4).join(" · ")}</td>
+                </tr>
+                <tr>
+                  <td>Maintainability</td>
+                  <td>High regression risk on updates</td>
+                  <td>Modular deliverables ready for internal handoff</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <RelatedClusterLinks
+            serviceSlug={service.slug}
+            heading={`Explore Related ${service.category} Resources`}
+          />
         </div>
       </section>
 

@@ -3,9 +3,8 @@ const STUDIO_INFO = {
   legalName: "TechOrcas Engineering Studio",
   tagline: "Building Intelligent Digital Solutions for a Smarter Future",
   description:
-    "TechOrcas is a software engineering studio and technical publication delivering custom software development, AI-powered business automation, web and mobile applications, SaaS platforms, API integrations, and AEO/GEO engineering insights.",
+    "TechOrcas is a custom software engineering studio and technical publication delivering React and TypeScript web apps, Java Spring Boot microservices, Spring AI RAG systems, Node.js single-server platforms, and AI search optimization.",
   email: "partners@techorcas.com",
-  telephone: "+91-79-4000-0000",
   address: {
     "@type": "PostalAddress",
     streetAddress: "SG Highway",
@@ -14,6 +13,7 @@ const STUDIO_INFO = {
     postalCode: "380054",
     addressCountry: "IN",
   },
+  addressLabel: "SG Highway, Ahmedabad, Gujarat 380054, IN",
   url: "https://techorcas.com",
   sameAs: [
     "https://github.com/kashyapRathod03/BlogWebApp",
@@ -348,8 +348,8 @@ const PORTFOLIO_CATALOG = [
     category: "Web Development",
     badge: "Live Platform",
     shortDesc:
-      "Full-stack MERN publishing and editorial platform powering TechOrcas Insights, complete with JWT auth, rich-text authoring, reading lists, and interactive comments.",
-    technologies: ["React", "JavaScript", "CSS", "Node.js", "Express.js", "MongoDB", "REST APIs"],
+      "Unified single-server Node.js and React publishing platform with Cloudinary adaptive image delivery, AI-ready SEO, llms.txt, WebMCP tools, and strict HTTP 404 handling.",
+    technologies: ["React", "Node.js", "Express.js", "MongoDB", "Cloudinary", "llms.txt", "WebMCP"],
   },
   {
     slug: "spring-ai-rag-workflow-accelerator",

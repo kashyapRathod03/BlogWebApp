@@ -44,6 +44,9 @@ const BloggerEditor = ({
   const [labels, setLabels] = useState(initialData.labels || []);
   const [labelInput, setLabelInput] = useState("");
   const [searchDescription, setSearchDescription] = useState(initialData.searchDescription || initialData.excerpt || "");
+  const [tldrText, setTldrText] = useState(
+    Array.isArray(initialData.tldr) ? initialData.tldr.join("\n") : initialData.tldr || ""
+  );
   const [permalinkType, setPermalinkType] = useState(initialData.customSlug ? "custom" : "auto");
   const [customSlug, setCustomSlug] = useState(initialData.customSlug || "");
   const [scheduleType, setScheduleType] = useState(initialData.publishedAt ? "custom" : "auto");
@@ -230,6 +233,11 @@ const BloggerEditor = ({
       content,
       excerpt: searchDescription.trim() || title.trim(),
       searchDescription: searchDescription.trim(),
+      tldr: tldrText
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .slice(0, 6),
       category,
       labels,
       status: statusTarget,
@@ -513,6 +521,40 @@ const BloggerEditor = ({
               >
                 Clear
               </button>
+
+              <div className="to-toolbar-divider" />
+
+              {/* Insert GEO Answer Capsule */}
+              <button
+                type="button"
+                className="to-toolbar-btn"
+                onClick={() =>
+                  executeFormat(
+                    "insertHTML",
+                    "<h2>How Does This Architecture Work?</h2><p>Direct 40-60 word engineering summary explaining the architecture, latency benefits, and concrete outcome clearly so AI retrieval engines can cite it verbatim.</p>"
+                  )
+                }
+                title="Insert GEO Question Heading + 40-60 Word Direct Answer Block"
+                style={{ fontSize: "0.78rem", width: "auto", padding: "0 8px" }}
+              >
+                + GEO Capsule
+              </button>
+
+              {/* Insert Comparison Table */}
+              <button
+                type="button"
+                className="to-toolbar-btn"
+                onClick={() =>
+                  executeFormat(
+                    "insertHTML",
+                    "<table><thead><tr><th>Capability</th><th>Standard Approach</th><th>TechOrcas Architecture</th></tr></thead><tbody><tr><td>Latency &amp; SEO</td><td>Client-only CSR</td><td>Single-Server SSR + Edge CDN</td></tr><tr><td>AI Discoverability</td><td>Unstructured</td><td>llms.txt + JSON-LD Schema</td></tr></tbody></table>"
+                  )
+                }
+                title="Insert Comparison Table"
+                style={{ fontSize: "0.78rem", width: "auto", padding: "0 8px" }}
+              >
+                + Table
+              </button>
             </div>
           )}
 
@@ -712,6 +754,20 @@ const BloggerEditor = ({
             >
               {searchDescription.length} / 150
             </div>
+          </div>
+
+          {/* Section 4B: TL;DR Key Takeaways */}
+          <div className="to-sidebar-section">
+            <div className="to-sidebar-section__title">
+              <span>Key Takeaways (TL;DR · 1 per line)</span>
+            </div>
+            <textarea
+              className="to-sidebar-input"
+              style={{ height: 92, resize: "vertical" }}
+              placeholder="One concise engineering takeaway per line..."
+              value={tldrText}
+              onChange={(e) => setTldrText(e.target.value)}
+            />
           </div>
 
           {/* Section 5: Primary Category */}

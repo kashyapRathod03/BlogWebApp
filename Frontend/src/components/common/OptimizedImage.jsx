@@ -97,6 +97,7 @@ const OptimizedImage = ({
         alt={alt}
         loading={defaultLoading}
         fetchpriority={defaultFetchPriority}
+        decoding="async"
         onLoad={() => setIsLoaded(true)}
         onError={handleError}
         style={{

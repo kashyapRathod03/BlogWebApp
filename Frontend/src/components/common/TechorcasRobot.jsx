@@ -8,6 +8,7 @@ import {
   useScroll,
   useReducedMotion,
 } from "framer-motion";
+import useCanHover from "../../hooks/useCanHover";
 
 const SPEECH_BADGES = [
   "Explore latest engineering notes",
@@ -24,6 +25,8 @@ const TELEMETRY_BARS = [
 
 const TechorcasRobot = ({ heroRef }) => {
   const shouldReduceMotion = useReducedMotion();
+  const canHover = useCanHover();
+  const isPointerTrackingEnabled = canHover && !shouldReduceMotion;
   const [clickCount, setClickCount] = useState(0);
   const [badgeIndex, setBadgeIndex] = useState(-1);
   const [showBadge, setShowBadge] = useState(false);
@@ -57,7 +60,11 @@ const TechorcasRobot = ({ heroRef }) => {
   const scrollRotate = useTransform(scrollYProgress, [0, 0.5, 1], [0, -5, 4]);
 
   useEffect(() => {
-    if (shouldReduceMotion) return undefined;
+    if (!isPointerTrackingEnabled) {
+      rawX.set(0);
+      rawY.set(0);
+      return undefined;
+    }
     const targetEl = heroRef && heroRef.current ? heroRef.current : window;
 
     const handlePointerMove = (e) => {
@@ -89,7 +96,7 @@ const TechorcasRobot = ({ heroRef }) => {
         targetEl.removeEventListener("mouseleave", handlePointerLeave);
       }
     };
-  }, [heroRef, rawX, rawY, shouldReduceMotion]);
+  }, [heroRef, rawX, rawY, isPointerTrackingEnabled]);
 
   useEffect(() => {
     if (!showBadge) return undefined;

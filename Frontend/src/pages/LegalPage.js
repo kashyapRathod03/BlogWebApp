@@ -9,8 +9,16 @@ const LegalPage = ({ type = "privacy" }) => {
   return (
     <main>
       <SEOHead
-        title={title}
-        description={`TechOrcas ${title} governing platform usage, inquiries, and editorial contributions.`}
+        title={
+          isPrivacy
+            ? "TechOrcas Privacy Policy | Data & Platform Governance"
+            : "TechOrcas Terms & Conditions | Platform Usage Policy"
+        }
+        description={
+          isPrivacy
+            ? "Read how TechOrcas collects, secures, and governs account data, project inquiries, and newsletter subscriptions across our engineering blog platform."
+            : "Review TechOrcas Terms and Conditions governing website access, editorial contributions, intellectual property, and custom software consultations."
+        }
         canonicalPath={isPrivacy ? "/privacy" : "/terms"}
       />
 

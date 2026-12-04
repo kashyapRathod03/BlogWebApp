@@ -6,7 +6,7 @@
  */
 export const CLOUDINARY_PRESETS = {
   blur: "w_60,e_blur:800,q_auto:low,f_auto",
-  preview: "w_600,c_fill,g_auto,q_auto:low,f_auto",
+  preview: "w_600,c_fill,g_auto,q_auto:eco,f_auto",
   full: "w_1400,c_limit,q_auto:best,f_auto",
 };
 
