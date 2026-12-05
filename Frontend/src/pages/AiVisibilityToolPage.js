@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { useLocation, useNavigate } from "react-router-dom";
 import {
   FiActivity,
   FiAlertCircle,
+  FiArrowRight,
   FiCheckCircle,
   FiCopy,
   FiDownload,
+  FiInfo,
   FiPlay,
   FiSearch,
   FiShare2,
@@ -16,14 +18,43 @@ import SEOHead from "../components/UI/SEOHead";
 import RelatedClusterLinks from "../components/UI/RelatedClusterLinks";
 import "../Css/Pages.css";
 
-const TOOL_FAQS = [
+const SCORING_RUBRIC = [
   {
-    q: "How does the AI Visibility Readiness Checker work?",
-    a: "Enter any public domain to fetch and inspect its robots.txt, llms.txt, sitemap.xml, MCP server card, HTML metadata, and JSON-LD structured data, or paste snippets offline for instant scoring.",
+    category: "Crawlability",
+    points: 30,
+    summary: "Non-HTML robots.txt (10), AI search bots like OAI-SearchBot/PerplexityBot permitted (10), valid XML sitemap or robots Sitemap line (10).",
   },
   {
-    q: "Why do llms.txt and robots.txt AI crawler rules matter for GEO?",
-    a: "Search and retrieval bots like OAI-SearchBot and PerplexityBot use robots.txt permissions, llms.txt Markdown indexes, and Schema.org JSON-LD to cite pages accurately in AI answers.",
+    category: "On-Page SEO",
+    points: 30,
+    summary: "<title> 15–70 chars (8), meta description 70–170 chars (7), canonical URL (5), single <h1> + <h2>s (5), SSR HTML text without JS-only boilerplate (5).",
+  },
+  {
+    category: "Structured Data",
+    points: 20,
+    summary: "Valid Schema.org JSON-LD @graph entity definitions (12), plus Open Graph (og:title, og:description) & favicon brand signals (8).",
+  },
+  {
+    category: "AI & Agent Readiness",
+    points: 20,
+    summary: "Real Markdown /llms.txt (10), expanded /llms-full.txt (5), and /.well-known/mcp/server-card.json, WebMCP, or Link discovery headers (5).",
+  },
+];
+
+const QUICK_SAMPLE_DOMAINS = [
+  { label: "techorcas.com", value: "techorcas.com" },
+  { label: "stripe.com", value: "https://stripe.com/" },
+  { label: "hostinger.com", value: "https://www.hostinger.com/" },
+];
+
+const TOOL_FAQS = [
+  {
+    q: "How does the AI Visibility Readiness Checker score a website?",
+    a: "It fetches the live target URL along with /robots.txt, /sitemap.xml, /llms.txt, /llms-full.txt, and /.well-known/mcp/server-card.json, rejecting SPA HTML soft-404s and scoring 100 points across Crawlability (30), On-Page SEO (30), Structured Data (20), and AI & Agent Readiness (20).",
+  },
+  {
+    q: "Why do llms.txt, WAF checks, and soft-404 detection matter for GEO?",
+    a: "AI retrieval crawlers rely on plain-text Markdown manifests, clean SSR HTML, and Schema.org JSON-LD. If a server blocks crawlers with a 403 WAF challenge or returns an HTML error page with status 200 on /llms.txt, AI search bots cannot verify or cite your pages accurately.",
   },
 ];
 
@@ -43,36 +74,36 @@ function evaluateOfflineInputs({ domainLabel, robotsText, llmsText, htmlText }) 
 
   const robotsOk = /user-agent\s*:/i.test(robotsText);
   const searchAllowed =
-    robotsOk &&
-    !/user-agent:\s*\*\s*[\r\n]+disallow:\s*\/\s*$/im.test(robotsText) &&
-    /(OAI-SearchBot|PerplexityBot|Googlebot|Allow:\s*\/)/i.test(robotsText);
+    robotsOk && !/user-agent:\s*\*\s*[\r\n]+disallow:\s*\/\s*$/im.test(robotsText);
   const hasSitemapInRobots = /sitemap\s*:\s*https?:\/\//i.test(robotsText);
 
-  add("robots-txt", "Crawlability", "robots.txt defines crawler User-agent directives", robotsOk, 15, robotsOk ? "Valid directives found" : "Paste valid User-agent rules");
-  add("ai-search-bots", "Crawlability", "Permits search/retrieval AI crawlers", searchAllowed, 15, searchAllowed ? "Retrieval crawlers permitted" : "Ensure Allow: / and retrieval bots are permitted");
-  add("robots-sitemap", "Crawlability", "Declares Sitemap URL inside robots.txt", hasSitemapInRobots, 10, hasSitemapInRobots ? "Sitemap declaration found" : "Add Sitemap: https://...");
+  add("robots-txt", "Crawlability", "Valid robots.txt directives", robotsOk, 10, robotsOk ? "User-agent rules found" : "Paste valid User-agent rules");
+  add("ai-search-bots", "Crawlability", "AI search crawlers not blocked", searchAllowed, 10, searchAllowed ? "Search crawlers permitted" : "Avoid global Disallow: /");
+  add("robots-sitemap", "Crawlability", "Sitemap declared in robots.txt", hasSitemapInRobots, 10, hasSitemapInRobots ? "Sitemap directive found" : "Add Sitemap: https://...");
+
+  const hasTitle = /<title[^>]*>[\s\S]{15,70}<\/title>/i.test(htmlText);
+  const hasCanonical = /<link[^>]+rel=["']canonical["'][^>]+href=["']https?:\/\//i.test(htmlText);
+  const noCraShell = htmlText.trim().length > 0 && !/You need to enable JavaScript to run this application/i.test(htmlText);
+  add("html-title", "On-Page SEO", "HTML <title> present (15–70 chars)", hasTitle, 10, hasTitle ? "Title tag verified" : "Missing or outside 15–70 chars");
+  add("canonical-tag", "On-Page SEO", "Absolute <link rel=\"canonical\"> present", hasCanonical, 10, hasCanonical ? "Canonical link found" : "Missing absolute canonical URL");
+  add("no-cra-noscript", "On-Page SEO", "Clean HTML without JS-only boilerplate", noCraShell, 10, noCraShell ? "Clean HTML" : "Remove CRA enable-JS boilerplate");
+
+  const hasJsonLd = /<script[^>]+type=["']application\/ld\+json["'][^>]*>/i.test(htmlText);
+  add("json-ld-schema", "Structured Data", "Schema.org JSON-LD graph present", hasJsonLd, 20, hasJsonLd ? "application/ld+json found" : "Embed Organization/Article JSON-LD");
 
   const llmsOk = /^#\s+.+/m.test(llmsText) && llmsText.trim().length > 40;
-  add("llms-txt", "GEO / AEO", "Valid Markdown /llms.txt structure", llmsOk, 25, llmsOk ? `Structured Markdown (${llmsText.length} chars)` : "Start with # Site Title and Markdown links");
-
-  const hasTitle = /<title[^>]*>[\s\S]{15,}<\/title>/i.test(htmlText);
-  const hasCanonical = /<link[^>]+rel=["']canonical["'][^>]+href=["']https?:\/\//i.test(htmlText);
-  const noCraShell = !/You need to enable JavaScript to run this application/i.test(htmlText);
-  const hasJsonLd = /<script[^>]+type=["']application\/ld\+json["'][^>]*>/i.test(htmlText);
-
-  add("html-title", "On-Page SEO", "HTML <title> tag present", hasTitle, 10, hasTitle ? "Title tag verified" : "Missing or too short <title>");
-  add("canonical-tag", "On-Page SEO", "Absolute <link rel=\"canonical\"> present", hasCanonical, 10, hasCanonical ? "Canonical link found" : "Missing canonical URL");
-  add("no-cra-noscript", "On-Page SEO", "Clean <noscript> without CRA boilerplate", htmlText.trim().length > 0 && noCraShell, 5, noCraShell ? "Clean HTML" : "Remove CRA enable-JS boilerplate");
-  add("json-ld-schema", "Schema & E-E-A-T", "Schema.org JSON-LD graph present", hasJsonLd, 10, hasJsonLd ? "application/ld+json found" : "Embed Organization/Article JSON-LD");
+  add("llms-txt", "AI & Agent Readiness", "Valid Markdown /llms.txt structure", llmsOk, 20, llmsOk ? `Structured Markdown (${llmsText.length} chars)` : "Start with # Site Title and Markdown links");
 
   const score = checks.reduce((sum, item) => sum + item.points, 0);
   const maxScore = checks.reduce((sum, item) => sum + item.maxPoints, 0);
 
   return {
     origin: domainLabel || "offline-snippet",
+    auditedUrl: domainLabel || "offline-snippet",
     score,
     maxScore,
-    grade: score >= 90 ? "A" : score >= 75 ? "B" : score >= 55 ? "C" : "D",
+    grade: score >= 85 ? "A" : score >= 70 ? "B" : score >= 50 ? "C" : "D",
+    warnings: [],
     checks,
   };
 }
@@ -128,6 +159,25 @@ Sitemap: ${baseUrl}/sitemap.xml`;
 - [Contact](${baseUrl}/contact): Verified business inquiry details`;
 
   return { robotsTxt, llmsTxt };
+}
+
+function getGradeColor(grade) {
+  if (grade === "A") return "#34D399";
+  if (grade === "B") return "var(--accent-primary)";
+  if (grade === "C") return "#FBBF24";
+  return "#F87171";
+}
+
+function computeCategoryTotals(checks = []) {
+  const map = new Map();
+  for (const c of checks) {
+    const prev = map.get(c.category) || { points: 0, maxPoints: 0 };
+    map.set(c.category, {
+      points: prev.points + (c.points || 0),
+      maxPoints: prev.maxPoints + (c.maxPoints || 0),
+    });
+  }
+  return Array.from(map.entries()).map(([category, vals]) => ({ category, ...vals }));
 }
 
 const AiVisibilityToolPage = () => {
@@ -229,6 +279,7 @@ const AiVisibilityToolPage = () => {
 
   const starter = generateStarterFiles(domainInput);
   const markdownReport = buildMarkdownReport(report);
+  const categoryTotals = report ? computeCategoryTotals(report.checks) : [];
 
   return (
     <main>
@@ -271,7 +322,7 @@ const AiVisibilityToolPage = () => {
       <PageHero
         eyebrow="Free GEO / AEO Diagnostic"
         title="AI Visibility, llms.txt & robots.txt Readiness Checker."
-        description="Check if ChatGPT Search, Perplexity, Claude, and Google can crawl, index, and cite your domain cleanly. Inspect live public domains or paste raw config snippets offline."
+        description="Check whether ChatGPT Search, Perplexity, Claude, Google, and MCP agents can crawl, verify, and cite your pages cleanly from raw HTTP endpoints and initial HTML."
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Tools", to: "/tools" },
@@ -280,7 +331,8 @@ const AiVisibilityToolPage = () => {
       />
 
       <section className="to-section">
-        <div className="to-container" style={{ maxWidth: 980 }}>
+        <div className="to-container" style={{ maxWidth: 1000 }}>
+          {/* Mode Tabs */}
           <div className="to-filter-bar" style={{ marginBottom: 22 }} role="tablist" aria-label="Audit Mode">
             <button
               type="button"
@@ -289,7 +341,7 @@ const AiVisibilityToolPage = () => {
               className={`to-filter-pill ${mode === "live" ? "to-filter-pill--active" : ""}`}
               onClick={() => setMode("live")}
             >
-              Live Domain Audit
+              <span className="to-filter-pill__label">Live URL Audit</span>
             </button>
             <button
               type="button"
@@ -298,22 +350,22 @@ const AiVisibilityToolPage = () => {
               className={`to-filter-pill ${mode === "offline" ? "to-filter-pill--active" : ""}`}
               onClick={() => setMode("offline")}
             >
-              Offline Snippet Validator
+              <span className="to-filter-pill__label">Offline Snippet Validator</span>
             </button>
           </div>
 
           {mode === "live" ? (
-            <form onSubmit={handleLiveSubmit} className="to-card" style={{ marginBottom: 28 }}>
+            <form onSubmit={handleLiveSubmit} className="to-card" style={{ marginBottom: 24 }}>
               <label htmlFor="audit-domain-input" style={{ display: "block", fontWeight: 600, marginBottom: 10 }}>
-                Public Domain to Audit
+                Public Domain or Full Page URL to Audit
               </label>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                 <div className="to-search-bar" style={{ flex: 1, minWidth: 240 }}>
-                  <FiSearch size={17} color="#7C859E" aria-hidden="true" />
+                  <FiSearch size={17} color="var(--text-muted)" aria-hidden="true" />
                   <input
                     id="audit-domain-input"
                     type="text"
-                    placeholder="e.g. techorcas.com or https://stripe.com/docs"
+                    placeholder="e.g. techorcas.com or https://stripe.com/"
                     value={domainInput}
                     onChange={(e) => {
                       setDomainInput(e.target.value);
@@ -326,12 +378,28 @@ const AiVisibilityToolPage = () => {
                   <span>{loading ? "Auditing Endpoints..." : "Run AI Visibility Audit"}</span>
                 </button>
               </div>
-              <p style={{ marginTop: 10, marginBottom: 0, fontSize: "0.84rem", color: "var(--text-muted)" }}>
-                Checks `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, `/.well-known/mcp/server-card.json`, HTML head metadata, and JSON-LD Schema.org.
-              </p>
+
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 14 }}>
+                <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>Quick test:</span>
+                {QUICK_SAMPLE_DOMAINS.map((sample) => (
+                  <button
+                    key={sample.value}
+                    type="button"
+                    className="to-badge"
+                    style={{ cursor: "pointer" }}
+                    disabled={loading}
+                    onClick={() => {
+                      setDomainInput(sample.value);
+                      runLiveAudit(sample.value);
+                    }}
+                  >
+                    {sample.label}
+                  </button>
+                ))}
+              </div>
             </form>
           ) : (
-            <form onSubmit={handleOfflineAudit} className="to-card" style={{ marginBottom: 28, display: "flex", flexDirection: "column", gap: 16 }}>
+            <form onSubmit={handleOfflineAudit} className="to-card" style={{ marginBottom: 24, display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
                 <label htmlFor="offline-robots" style={{ display: "block", fontWeight: 600, marginBottom: 6 }}>
                   robots.txt Content
@@ -339,7 +407,8 @@ const AiVisibilityToolPage = () => {
                 <textarea
                   id="offline-robots"
                   rows={4}
-                  className="to-sidebar-input"
+                  className="to-input"
+                  style={{ fontFamily: "var(--font-mono)", fontSize: "0.85rem" }}
                   value={offlineRobots}
                   onChange={(e) => setOfflineRobots(e.target.value)}
                 />
@@ -351,7 +420,8 @@ const AiVisibilityToolPage = () => {
                 <textarea
                   id="offline-llms"
                   rows={4}
-                  className="to-sidebar-input"
+                  className="to-input"
+                  style={{ fontFamily: "var(--font-mono)", fontSize: "0.85rem" }}
                   value={offlineLlms}
                   onChange={(e) => setOfflineLlms(e.target.value)}
                 />
@@ -363,7 +433,8 @@ const AiVisibilityToolPage = () => {
                 <textarea
                   id="offline-html"
                   rows={4}
-                  className="to-sidebar-input"
+                  className="to-input"
+                  style={{ fontFamily: "var(--font-mono)", fontSize: "0.85rem" }}
                   value={offlineHtml}
                   onChange={(e) => setOfflineHtml(e.target.value)}
                 />
@@ -373,6 +444,15 @@ const AiVisibilityToolPage = () => {
                 <span>Score Offline Snippets</span>
               </button>
             </form>
+          )}
+
+          {loading && (
+            <div className="to-card" role="status" style={{ marginBottom: 24, display: "flex", alignItems: "center", gap: 12 }}>
+              <FiActivity size={18} color="var(--accent-primary)" />
+              <span style={{ color: "var(--text-secondary)" }}>
+                Fetching target URL, robots.txt, XML sitemap, /llms.txt, and MCP server card...
+              </span>
+            </div>
           )}
 
           {error && (
@@ -395,12 +475,24 @@ const AiVisibilityToolPage = () => {
           )}
 
           {report && (
-            <div className="to-card" style={{ marginBottom: 32 }}>
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16, marginBottom: 16 }}>
+            <div className="to-card" style={{ marginBottom: 28 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16, marginBottom: 18 }}>
                 <div>
                   <span className="to-eyebrow">Audit Result · {report.auditedUrl || report.origin}</span>
-                  <h2 style={{ fontSize: "1.65rem", margin: 0 }}>
-                    Score: {report.score} / {report.maxScore} (Grade {report.grade})
+                  <h2 style={{ fontSize: "1.65rem", margin: 0, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <span>
+                      Score: {report.score} / {report.maxScore}
+                    </span>
+                    <span
+                      className="to-badge"
+                      style={{
+                        borderColor: getGradeColor(report.grade),
+                        color: getGradeColor(report.grade),
+                        fontSize: "0.9rem",
+                      }}
+                    >
+                      Grade {report.grade}
+                    </span>
                   </h2>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
@@ -421,6 +513,28 @@ const AiVisibilityToolPage = () => {
                     <span>{copiedKey === "share" ? "Copied Link!" : "Share Result URL"}</span>
                   </button>
                 </div>
+              </div>
+
+              {/* Per-Pillar Category Bars */}
+              <div className="to-grid-4" style={{ gap: 12, marginBottom: 18 }}>
+                {categoryTotals.map((cat) => (
+                  <div
+                    key={cat.category}
+                    style={{
+                      padding: "10px 12px",
+                      borderRadius: 10,
+                      background: "var(--bg-secondary)",
+                      border: "1px solid var(--border-subtle)",
+                    }}
+                  >
+                    <span style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                      {cat.category}
+                    </span>
+                    <strong style={{ fontSize: "1.02rem", color: "var(--text-primary)", fontFamily: "var(--font-mono)" }}>
+                      {cat.points} / {cat.maxPoints}
+                    </strong>
+                  </div>
+                ))}
               </div>
 
               {Array.isArray(report.warnings) && report.warnings.length > 0 && (
@@ -456,7 +570,7 @@ const AiVisibilityToolPage = () => {
                 </div>
               )}
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {report.checks.map((item) => (
                   <div
                     key={item.id}
@@ -467,7 +581,7 @@ const AiVisibilityToolPage = () => {
                       gap: 12,
                       padding: "12px 14px",
                       borderRadius: 10,
-                      background: "rgba(15, 23, 42, 0.58)",
+                      background: "var(--bg-secondary)",
                       border: `1px solid ${item.passed ? "rgba(52, 211, 153, 0.25)" : "rgba(248, 113, 113, 0.25)"}`,
                     }}
                   >
@@ -478,7 +592,7 @@ const AiVisibilityToolPage = () => {
                         <FiAlertCircle size={17} color="#F87171" style={{ marginTop: 2, flexShrink: 0 }} />
                       )}
                       <div>
-                        <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--text-primary)" }}>
+                        <strong style={{ display: "block", fontSize: "0.94rem", color: "var(--text-primary)" }}>
                           {item.label}
                         </strong>
                         <span style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
@@ -499,11 +613,90 @@ const AiVisibilityToolPage = () => {
                   </div>
                 ))}
               </div>
+
+              {report.score < 85 && (
+                <div
+                  style={{
+                    marginTop: 20,
+                    padding: "14px 16px",
+                    borderRadius: 12,
+                    background: "rgba(56, 189, 248, 0.08)",
+                    border: "1px solid var(--border-accent)",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 12,
+                  }}
+                >
+                  <span style={{ fontSize: "0.9rem", color: "var(--text-primary)" }}>
+                    Want TechOrcas engineers to fix soft-404s, SSR metadata, JSON-LD, and AI discovery on your site?
+                  </span>
+                  <Link to="/contact?intent=audit" className="to-btn to-btn--primary to-btn--sm">
+                    <span>Book Free 20-Min SEO &amp; GEO Audit</span>
+                    <FiArrowRight size={14} />
+                  </Link>
+                </div>
+              )}
             </div>
           )}
 
+          {/* Concise 100-Point Scoring Methodology Guide */}
+          <div className="to-card" style={{ marginBottom: 28 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
+              <div>
+                <span className="to-eyebrow">What This Tool Measures (100 Points)</span>
+                <h2 style={{ fontSize: "1.32rem", margin: 0 }}>
+                  How Technical AI Visibility Is Scored
+                </h2>
+              </div>
+              <span className="to-badge to-badge--teal">GEO · AEO · SEO · MCP</span>
+            </div>
+
+            <div className="to-grid-2" style={{ gap: 14, marginBottom: 14 }}>
+              {SCORING_RUBRIC.map((pillar) => (
+                <div
+                  key={pillar.category}
+                  style={{
+                    padding: "14px 16px",
+                    borderRadius: 12,
+                    background: "var(--bg-secondary)",
+                    border: "1px solid var(--border-subtle)",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                    <strong style={{ fontSize: "0.96rem", color: "var(--text-primary)" }}>{pillar.category}</strong>
+                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.82rem", color: "var(--accent-primary)" }}>
+                      {pillar.points} pts
+                    </span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                    {pillar.summary}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 8,
+                fontSize: "0.83rem",
+                color: "var(--text-muted)",
+                paddingTop: 10,
+                borderTop: "1px solid var(--border-subtle)",
+              }}
+            >
+              <FiInfo size={15} style={{ flexShrink: 0, marginTop: 2, color: "var(--accent-primary)" }} />
+              <span>
+                <strong>Scope Note:</strong> Evaluates live HTTP crawlability, soft-404 safety, initial HTML, Schema.org JSON-LD, and AI manifests. Does not measure prompt share-of-voice inside ChatGPT/Perplexity or bypass 403 WAF challenges.
+              </span>
+            </div>
+          </div>
+
           {/* Starter Manifest Export */}
-          <div className="to-grid-2" style={{ marginBottom: 36 }}>
+          <div className="to-grid-2" style={{ marginBottom: 32 }}>
             <div className="to-card">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                 <h3 style={{ fontSize: "1.1rem", margin: 0 }}>Recommended robots.txt</h3>
