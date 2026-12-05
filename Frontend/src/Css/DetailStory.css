@@ -80,12 +80,13 @@
   font-size: 0.86rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .to-action-pill:hover {
   border-color: var(--border-hover);
   color: var(--text-primary);
+  transform: translateY(-2px);
 }
 
 .to-action-pill--active {
@@ -126,6 +127,12 @@
   background: rgba(5, 8, 22, 0.65);
   backdrop-filter: blur(4px);
   z-index: 190;
+  animation: toBackdropFade 0.24s ease-out;
+}
+
+@keyframes toBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .Inclusive-comment-sidebar {

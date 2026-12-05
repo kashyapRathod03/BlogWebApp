@@ -415,35 +415,38 @@ const DetailStory = () => {
             </div>
 
             <div className="to-article-actions-bar">
-              <button
+              <motion.button
                 type="button"
                 className={`to-action-pill ${likeStatus ? "to-action-pill--active" : ""}`}
                 onClick={handleLike}
                 aria-label="Like article"
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.91 }}
               >
                 <FiHeart size={15} />
                 <span className="likecount"><AnimatedCounter value={likeCount} /></span>
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
                 className="to-action-pill"
                 onClick={() => setSidebarShowStatus(true)}
                 aria-label="Open responses"
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.91 }}
               >
                 <FiMessageSquare size={15} />
                 <span className="commentCount"><AnimatedCounter value={story.commentCount || 0} /></span>
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
                 className={`to-action-pill ${storyReadListStatus ? "to-action-pill--active" : ""}`}
                 onClick={handleBookmark}
                 aria-label="Save to reading list"
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.91 }}
               >
                 {storyReadListStatus ? <BsBookmarkFill size={14} /> : <FiBookmark size={15} />}
                 <span>{storyReadListStatus ? "Saved" : "Save"}</span>
-              </button>
+              </motion.button>
 
               {isAuthor && (
                 <>
@@ -499,7 +502,14 @@ const DetailStory = () => {
               <ParallaxArticleHero src={getImageUrl(story.image)} alt={story.title} />
             )}
 
-            <KeyTakeawaysBox takeaways={takeaways} />
+            <motion.div
+              initial={shouldReduceMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: -12 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <KeyTakeawaysBox takeaways={takeaways} />
+            </motion.div>
 
             <motion.article
               ref={proseRef}
@@ -511,7 +521,14 @@ const DetailStory = () => {
               dangerouslySetInnerHTML={{ __html: processedHtml }}
             />
 
-            <AuthorBioBox author={story.author} />
+            <motion.div
+              initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <AuthorBioBox author={story.author} />
+            </motion.div>
 
             <RelatedClusterLinks
               title={story.title}
@@ -618,7 +635,13 @@ const DetailStory = () => {
           </div>
 
           {/* Desktop Table of Contents & Quick Engagement */}
-          <aside className="to-toc-desktop" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <motion.aside
+            className="to-toc-desktop"
+            style={{ display: "flex", flexDirection: "column", gap: 18 }}
+            initial={shouldReduceMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.48, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          >
             {headings.length > 0 && (
               <div className="to-toc-box">
                 <span
@@ -667,7 +690,7 @@ const DetailStory = () => {
                 Let&apos;s Talk
               </Link>
             </div>
-          </aside>
+          </motion.aside>
         </div>
 
         {/* Related Articles */}

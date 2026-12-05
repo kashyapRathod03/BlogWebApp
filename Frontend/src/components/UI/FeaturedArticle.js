@@ -31,7 +31,13 @@ const FeaturedArticle = ({ story }) => {
         <OptimizedImage src={imageSrc} alt={story.title} variant="preview" />
       </Link>
 
-      <div className="to-featured-article__body">
+      <motion.div
+        className="to-featured-article__body"
+        initial={shouldReduceMotion ? { opacity: 1, x: 0 } : { opacity: 0, x: 14 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.44, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="to-blog-card__meta" style={{ marginBottom: 0 }}>
           <span className="to-badge to-badge--teal">Featured Article</span>
           <span className="to-badge to-badge--purple">{category}</span>
@@ -68,7 +74,7 @@ const FeaturedArticle = ({ story }) => {
             </Button>
           </MagneticButton>
         </div>
-      </div>
+      </motion.div>
     </motion.article>
   );
 };

@@ -105,6 +105,7 @@ const BlogPage = () => {
         title="Ideas, Insights & Engineering Perspectives."
         description="Explore technology trends, software engineering practices, AI innovations and ideas shaping the digital world."
         breadcrumbs={[{ label: "Home", to: "/" }, { label: "Blog" }]}
+        ambientMode="blog"
       >
         <form
           className="to-search-bar"
@@ -243,32 +244,35 @@ const BlogPage = () => {
               {/* Pagination */}
               {pages > 1 && (
                 <div className="to-pagination" aria-label="Blog Pagination">
-                  <button
+                  <motion.button
                     type="button"
                     disabled={pageParam <= 1}
-                    onClick={() => updateQuery(searchKey, categoryParam, pageParam - 1)}
+                    onClick={() => updateQuery(searchKey, categoryParam, labelParam, pageParam - 1)}
                     aria-label="Previous page"
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
                   >
                     <FiChevronLeft size={16} />
-                  </button>
+                  </motion.button>
                   {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-                    <button
+                    <motion.button
                       key={p}
                       type="button"
                       className={p === pageParam ? "to-page--active" : ""}
-                      onClick={() => updateQuery(searchKey, categoryParam, p)}
+                      onClick={() => updateQuery(searchKey, categoryParam, labelParam, p)}
+                      whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
                     >
                       {p}
-                    </button>
+                    </motion.button>
                   ))}
-                  <button
+                  <motion.button
                     type="button"
                     disabled={pageParam >= pages}
-                    onClick={() => updateQuery(searchKey, categoryParam, pageParam + 1)}
+                    onClick={() => updateQuery(searchKey, categoryParam, labelParam, pageParam + 1)}
                     aria-label="Next page"
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
                   >
                     <FiChevronRight size={16} />
-                  </button>
+                  </motion.button>
                 </div>
               )}
 
@@ -277,40 +281,48 @@ const BlogPage = () => {
                 <div style={{ paddingTop: 12 }}>
                   <h2 style={{ fontSize: "1.45rem", marginBottom: 20 }}>Most Discussed Articles</h2>
                   <div className="to-grid-3">
-                    {popularStories.map((story) => (
-                      <Link
+                    {popularStories.map((story, idx) => (
+                      <motion.div
                         key={`pop-${story._id}`}
-                        to={`/blog/${story.slug}`}
-                        className="to-card to-card--interactive"
-                        style={{ display: "flex", flexDirection: "column", gap: 10 }}
+                        initial={shouldReduceMotion ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 14, scale: 0.985 }}
+                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{ duration: 0.38, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                        whileHover={shouldReduceMotion ? undefined : { y: -5 }}
                       >
-                        <span className="to-badge to-badge--teal" style={{ alignSelf: "flex-start" }}>
-                          {story.category || "Engineering Insights"}
-                        </span>
-                        <h3 style={{ fontSize: "1.08rem", marginBottom: 0 }}>{story.title}</h3>
-                        <div
-                          style={{
-                            marginTop: "auto",
-                            paddingTop: 8,
-                            display: "flex",
-                            justifyContent: "space-between",
-                            fontSize: "0.82rem",
-                            color: "var(--text-muted)",
-                          }}
+                        <Link
+                          to={`/blog/${story.slug}`}
+                          className="to-card to-card--interactive"
+                          style={{ display: "flex", flexDirection: "column", gap: 10, height: "100%" }}
                         >
-                          <span>
-                            {formatArticleDate(story.createdAt)} · {getReadingTimeLabel(story)}
+                          <span className="to-badge to-badge--teal" style={{ alignSelf: "flex-start" }}>
+                            {story.category || "Engineering Insights"}
                           </span>
-                          <span style={{ display: "inline-flex", gap: 10 }}>
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                              <FiHeart size={13} /> {story.likeCount || 0}
+                          <h3 style={{ fontSize: "1.08rem", marginBottom: 0 }}>{story.title}</h3>
+                          <div
+                            style={{
+                              marginTop: "auto",
+                              paddingTop: 8,
+                              display: "flex",
+                              justifyContent: "space-between",
+                              fontSize: "0.82rem",
+                              color: "var(--text-muted)",
+                            }}
+                          >
+                            <span>
+                              {formatArticleDate(story.createdAt)} · {getReadingTimeLabel(story)}
                             </span>
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                              <FiMessageSquare size={13} /> {story.commentCount || 0}
+                            <span style={{ display: "inline-flex", gap: 10 }}>
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                                <FiHeart size={13} /> {story.likeCount || 0}
+                              </span>
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                                <FiMessageSquare size={13} /> {story.commentCount || 0}
+                              </span>
                             </span>
-                          </span>
-                        </div>
-                      </Link>
+                          </div>
+                        </Link>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
@@ -319,9 +331,15 @@ const BlogPage = () => {
           )}
 
           {/* Newsletter Subscription */}
-          <div style={{ marginTop: 64 }}>
+          <motion.div
+            style={{ marginTop: 64 }}
+            initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          >
             <NewsletterForm />
-          </div>
+          </motion.div>
         </div>
       </section>
 
