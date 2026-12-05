@@ -690,6 +690,15 @@ const PORTFOLIO_CATALOG = [
     technologies: ["Node.js 22", "React", "Express.js", "MongoDB", "Cloudinary", "llms.txt", "WebMCP"],
   },
   {
+    slug: "full-stack-client-seo-visibility",
+    title: "Full-Stack Client SEO & Search Visibility Transformation",
+    category: "Web & AI Architecture",
+    badge: "Active Client Engagement",
+    shortDesc:
+      "End-to-end technical crawlability, site architecture, on-page keyword strategy, structured Schema.org graphs, and ongoing organic & AI citation growth for an active client platform.",
+    technologies: ["Technical SEO", "GEO / AEO", "Schema.org", "On-Page Strategy", "Search Console", "Core Web Vitals"],
+  },
+  {
     slug: "restrohub-restaurant-ordering-platform",
     title: "RestroHub — Full-Stack Restaurant Ordering Platform",
     category: "SaaS & Web Applications",

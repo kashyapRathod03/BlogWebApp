@@ -1194,8 +1194,10 @@ export const PORTFOLIO_PROJECTS = [
   {
     slug: "techorcas-engineering-blog-platform",
     title: "TechOrcas Platform Restructuring & AI-Ready Architecture",
+    shortTitle: "TechOrcas Platform & GEO",
     category: "Web & AI Architecture",
     badge: "Live Production",
+    accentTone: "cyan",
     shortDesc:
       "Unified Node.js 22 single-server and React platform powered by Cloudinary cloud storage (multer.memoryStorage()), <OptimizedImage/> adaptive delivery, @graph JSON-LD, /llms.txt, WebMCP tools, and strict HTTP 404s.",
     overview:
@@ -1215,10 +1217,36 @@ export const PORTFOLIO_PROJECTS = [
     liveUrl: "/blog",
   },
   {
+    slug: "full-stack-client-seo-visibility",
+    title: "Full-Stack Client SEO & Search Visibility Transformation",
+    shortTitle: "Client SEO & AI Visibility",
+    category: "Web & AI Architecture",
+    badge: "Active Client Engagement",
+    accentTone: "violet",
+    shortDesc:
+      "End-to-end technical crawlability, site architecture, on-page keyword strategy, structured Schema.org graphs, and ongoing organic & AI citation growth for an active client platform.",
+    overview:
+      "Ongoing full-stack search and AI visibility engagement aligning crawl architecture, canonical hygiene, semantic HTML headings, structured JSON-LD entities, and answer-engine discovery feeds.",
+    challenge:
+      "Fragmented URL hierarchies, thin semantic markup, and missing structured entities limit both Google organic rankings and citations inside AI search assistants.",
+    solution:
+      "Executing a structured technical SEO and GEO/AEO roadmap—eliminating crawl waste, enforcing clean canonicals and internal topic clusters, optimizing on-page search intent coverage, and deploying rich Schema.org markup.",
+    functionalities: [
+      "Technical crawlability remediation, canonical unification, and XML sitemap optimization",
+      "On-page keyword targeting, semantic heading hierarchy, and internal linking architecture",
+      "Rich Schema.org JSON-LD entity structuring for Google Search & AI Overviews",
+      "AI search readiness aligned for ChatGPT Search, Perplexity, and Google Gemini discovery",
+    ],
+    technologies: ["Technical SEO", "GEO / AEO", "Schema.org", "On-Page Strategy", "Search Console", "Core Web Vitals"],
+    liveUrl: "/services/seo-and-ai-visibility",
+  },
+  {
     slug: "restrohub-restaurant-ordering-platform",
     title: "RestroHub — Full-Stack Restaurant Ordering Platform",
+    shortTitle: "RestroHub Platform",
     category: "SaaS & Web Applications",
     badge: "Leadership Build",
+    accentTone: "emerald",
     shortDesc:
       "Full-stack restaurant ordering platform powered by a Spring Boot REST API backend with JWT RBAC, live storefront brand color & copy theming, QR-code table ordering, and a real-time receptionist dashboard.",
     overview:
@@ -1239,8 +1267,10 @@ export const PORTFOLIO_PROJECTS = [
   {
     slug: "enterprise-employee-evaluation-system",
     title: "Enterprise Employee Evaluation & Performance Suite",
+    shortTitle: "Enterprise Evaluation Suite",
     category: "Enterprise Applications",
     badge: "Leadership Engineering Capability",
+    accentTone: "amber",
     shortDesc:
       "Role-based enterprise web portal automating task tracking, structured performance evaluations, and grievance workflows across Admin, Employee, Manager, and COO dashboards with server-side pagination and LDAP auth.",
     overview:
@@ -1260,8 +1290,10 @@ export const PORTFOLIO_PROJECTS = [
   {
     slug: "stanfield-document-media-management",
     title: "Stanfield — Enterprise Document & Media Management Module",
+    shortTitle: "Stanfield Document Suite",
     category: "Enterprise Applications",
     badge: "Leadership Engineering Capability",
+    accentTone: "cyan",
     shortDesc:
       "Enterprise multi-version file upload module featuring automated snapshot & preview conversion across videos and DOCX/PPTX/XLSX documents, document revision diffing engine, and SAML SSO using CAS.",
     overview:
@@ -1281,8 +1313,10 @@ export const PORTFOLIO_PROJECTS = [
   {
     slug: "spring-ai-rag-workflow-accelerator",
     title: "Enterprise RAG & AI Evaluation Harness Blueprint",
+    shortTitle: "RAG & AI Eval Harness",
     category: "AI & Automation",
     badge: "Reference Architecture",
+    accentTone: "violet",
     shortDesc:
       "Reference architecture for grounded Retrieval-Augmented Generation (RAG), automated LLM evaluation harnesses, deterministic guardrails, and Spring AI / pgvector orchestration.",
     overview:
@@ -1302,8 +1336,10 @@ export const PORTFOLIO_PROJECTS = [
   {
     slug: "multi-tenant-saas-control-plane",
     title: "Multi-Tenant SaaS Control Plane Blueprint",
+    shortTitle: "Multi-Tenant SaaS Plane",
     category: "SaaS & Web Applications",
     badge: "Reference Architecture",
+    accentTone: "emerald",
     shortDesc:
       "Production-ready B2B SaaS foundation featuring tenant isolation, role-based access control, n8n webhook triggers, admin analytics, and clean REST API boundaries.",
     overview:
