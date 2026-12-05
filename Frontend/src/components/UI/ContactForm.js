@@ -1,17 +1,39 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { ALL_SERVICES } from "../../data/siteData";
+import { CONTACT_INTENTS, CONTACT_PILLAR_OPTIONS } from "../../data/agencyConfig";
 import Button from "./Button";
 import "./ui.css";
 
 const EMAIL_RE = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,})+$/;
 
 const ContactForm = ({ defaultService = "" }) => {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const intentKey = (params.get("intent") || "").toLowerCase();
+  const serviceParam = (params.get("service") || "").toLowerCase();
+  const matchedIntent = CONTACT_INTENTS[intentKey] || null;
+
+  const matchedServiceObj = serviceParam
+    ? ALL_SERVICES.find(
+        (s) => s.slug.toLowerCase() === serviceParam || s.title.toLowerCase() === serviceParam
+      )
+    : null;
+
+  const resolvedDefaultService =
+    matchedServiceObj?.title ||
+    matchedIntent?.defaultService ||
+    defaultService ||
+    ALL_SERVICES[0].title;
+
   const [form, setForm] = useState({
     fullName: "",
     email: "",
     company: "",
-    service: defaultService || ALL_SERVICES[0].title,
+    service: resolvedDefaultService,
+    pillars: matchedIntent?.defaultPillars || [],
+    intent: matchedIntent ? intentKey : "",
     budget: "",
     timeline: "",
     description: "",
@@ -21,9 +43,46 @@ const ContactForm = ({ defaultService = "" }) => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  useEffect(() => {
+    const nextParams = new URLSearchParams(location.search);
+    const nextIntentKey = (nextParams.get("intent") || "").toLowerCase();
+    const nextServiceParam = (nextParams.get("service") || "").toLowerCase();
+    const nextIntent = CONTACT_INTENTS[nextIntentKey] || null;
+    const nextServiceObj = nextServiceParam
+      ? ALL_SERVICES.find(
+          (s) =>
+            s.slug.toLowerCase() === nextServiceParam ||
+            s.title.toLowerCase() === nextServiceParam
+        )
+      : null;
+
+    if (nextIntent || nextServiceObj) {
+      setForm((prev) => ({
+        ...prev,
+        service: nextServiceObj?.title || nextIntent?.defaultService || prev.service,
+        pillars:
+          nextIntent?.defaultPillars ||
+          (nextServiceObj && CONTACT_PILLAR_OPTIONS.find((p) => nextServiceObj.title.includes(p))
+            ? [CONTACT_PILLAR_OPTIONS.find((p) => nextServiceObj.title.includes(p))]
+            : prev.pillars),
+        intent: nextIntent ? nextIntentKey : prev.intent,
+      }));
+    }
+  }, [location.search]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const togglePillar = (pillar) => {
+    setForm((prev) => {
+      const exists = prev.pillars.includes(pillar);
+      const nextPillars = exists
+        ? prev.pillars.filter((p) => p !== pillar)
+        : [...prev.pillars, pillar];
+      return { ...prev, pillars: nextPillars };
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -37,8 +96,8 @@ const ContactForm = ({ defaultService = "" }) => {
     if (!EMAIL_RE.test(form.email.trim())) {
       return setError("Please provide a valid business email address.");
     }
-    if (!form.service) {
-      return setError("Please select the service you are interested in.");
+    if (!form.service && form.pillars.length === 0) {
+      return setError("Please select at least one agency service or pillar.");
     }
     if (form.description.trim().length < 10) {
       return setError("Please provide a brief project description (at least 10 characters).");
@@ -46,7 +105,11 @@ const ContactForm = ({ defaultService = "" }) => {
 
     setLoading(true);
     try {
-      const { data } = await axios.post("/api/contact", form);
+      const payload = {
+        ...form,
+        service: form.service || form.pillars.join(", "),
+      };
+      const { data } = await axios.post("/api/contact", payload);
       setSuccess(
         data.message ||
           "Your inquiry has been received. Our engineering team will follow up shortly."
@@ -55,7 +118,9 @@ const ContactForm = ({ defaultService = "" }) => {
         fullName: "",
         email: "",
         company: "",
-        service: defaultService || ALL_SERVICES[0].title,
+        service: resolvedDefaultService,
+        pillars: matchedIntent?.defaultPillars || [],
+        intent: matchedIntent ? intentKey : "",
         budget: "",
         timeline: "",
         description: "",
@@ -75,14 +140,24 @@ const ContactForm = ({ defaultService = "" }) => {
     <form
       className="to-card"
       toolname="contact_techorcas"
-      tooldescription="Submit a software engineering or AI automation project inquiry to TechOrcas"
+      tooldescription="Submit a software engineering, AI harness, n8n automation, or SEO/growth project inquiry to TechOrcas"
       onSubmit={handleSubmit}
       noValidate
     >
-      <h3 style={{ fontSize: "1.35rem", marginBottom: 6 }}>Start a Project Discussion</h3>
-      <p style={{ fontSize: "0.92rem", marginBottom: 22 }}>
-        Share your requirements and our engineers will respond with next steps.
+      <h3 style={{ fontSize: "1.35rem", marginBottom: 6 }}>
+        {matchedIntent ? matchedIntent.label : "Start a Project or Audit Discussion"}
+      </h3>
+      <p style={{ fontSize: "0.92rem", marginBottom: 18 }}>
+        {matchedIntent
+          ? "Pre-configured from your selected engagement sprint. Adjust pillars or timeline details below."
+          : "Share your requirements and our engineering & growth leadership will respond with concrete next steps."}
       </p>
+
+      {matchedIntent && (
+        <div className="to-badge to-badge--teal" style={{ marginBottom: 18 }}>
+          Selected Sprint: {matchedIntent.label}
+        </div>
+      )}
 
       {error && <div className="to-alert to-alert--error">{error}</div>}
       {success && <div className="to-alert to-alert--success">{success}</div>}
@@ -231,6 +306,46 @@ const ContactForm = ({ defaultService = "" }) => {
         </div>
       </div>
 
+      <div className="to-field" style={{ marginBottom: 18 }}>
+        <span className="to-label">Agency Practices Needed (Optional multi-select)</span>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+            gap: 10,
+          }}
+        >
+          {CONTACT_PILLAR_OPTIONS.map((pillar) => {
+            const checked = form.pillars.includes(pillar);
+            return (
+              <label
+                key={pillar}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 9,
+                  padding: "10px 12px",
+                  borderRadius: "var(--radius-sm)",
+                  background: checked ? "rgba(56, 189, 248, 0.12)" : "rgba(255, 255, 255, 0.03)",
+                  border: `1px solid ${checked ? "var(--border-accent)" : "var(--border-subtle)"}`,
+                  color: checked ? "var(--text-primary)" : "var(--text-secondary)",
+                  fontSize: "0.86rem",
+                  cursor: "pointer",
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => togglePillar(pillar)}
+                  style={{ accentColor: "var(--accent-primary)" }}
+                />
+                <span>{pillar}</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="to-field" style={{ marginBottom: 22 }}>
         <label className="to-label" htmlFor="contact-description">
           Project Description *
@@ -241,7 +356,10 @@ const ContactForm = ({ defaultService = "" }) => {
           className="to-textarea"
           rows={5}
           required
-          placeholder="Tell us about the business challenge, core features, or integrations you need..."
+          placeholder={
+            matchedIntent?.placeholder ||
+            "Tell us about your AI system, n8n workflow, custom software, or SEO/growth goals..."
+          }
           value={form.description}
           onChange={handleChange}
         />

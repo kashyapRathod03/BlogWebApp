@@ -123,7 +123,7 @@ const ServicesPage = () => {
 
                 <div style={{ paddingTop: 6, borderTop: "1px solid var(--border-subtle)" }}>
                   <Link to={`/services/${srv.slug}`} className="to-service-card__link">
-                    <span>Explore Service Details</span>
+                    <span>Explore {srv.title}</span>
                     <FiArrowRight size={15} aria-hidden="true" />
                   </Link>
                 </div>

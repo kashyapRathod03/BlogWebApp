@@ -1,67 +1,15 @@
+import { AGENCY_PILLARS } from "./agencyConfig";
+
 export const TRUST_LABELS = [
-  "Custom Software Engineering",
-  "AI-Powered Solutions",
-  "Web & Mobile Development",
-  "Business Automation",
-  "API & System Integration",
+  "SEO & AI Visibility (GEO/AEO)",
+  "Digital & Growth Marketing",
+  "Full-Stack Software & Web",
+  "AI-Based Systems & RAG",
+  "AI Harness Engineering",
+  "n8n Workflow Automation",
 ];
 
-export const HOME_SERVICES_BENTO = [
-  {
-    slug: "custom-software-development",
-    title: "Custom Software Development",
-    description:
-      "Tailored enterprise applications, internal operations platforms, and legacy system modernization engineered around your exact business rules.",
-    size: "wide",
-    accent: "teal",
-    icon: "cpu",
-  },
-  {
-    slug: "ai-powered-business-automation",
-    title: "AI-Powered Business Automation",
-    description:
-      "Production-grade AI agents, RAG pipelines, LLM integrations, and intelligent document workflows that remove manual operational bottlenecks.",
-    size: "wide",
-    accent: "purple",
-    icon: "sparkles",
-  },
-  {
-    slug: "web-application-development",
-    title: "Web Application Development",
-    description:
-      "Fast, resilient React web applications, customer portals, and real-time operational dashboards built for clarity and scale.",
-    size: "standard",
-    accent: "teal",
-    icon: "globe",
-  },
-  {
-    slug: "mobile-application-development",
-    title: "Mobile Application Development",
-    description:
-      "Android, iOS, and cross-platform mobile apps tightly connected to secure backend APIs and enterprise data.",
-    size: "standard",
-    accent: "teal",
-    icon: "smartphone",
-  },
-  {
-    slug: "saas-product-development",
-    title: "SaaS Product Development",
-    description:
-      "Multi-tenant SaaS architectures with role-based access control, billing foundations, and automated cloud deployment.",
-    size: "standard",
-    accent: "purple",
-    icon: "layers",
-  },
-  {
-    slug: "api-development-and-integration",
-    title: "API Development & Integration",
-    description:
-      "Clean, versioned REST APIs and reliable system-to-system integrations connecting your core platforms without brittle glue code.",
-    size: "standard",
-    accent: "teal",
-    icon: "link",
-  },
-];
+export const HOME_SERVICES_BENTO = AGENCY_PILLARS;
 
 export const WHY_TECHORCAS = [
   {
@@ -171,24 +119,24 @@ export const TECH_STACK_CATEGORIES = [
 
 export const HOME_FAQS = [
   {
-    q: "What technology stack does TechOrcas specialize in?",
-    a: "TechOrcas engineers build with React, TypeScript, Angular, Vue.js, Java, Spring Boot, Spring AI RAG pipelines, Node.js, Express.js, PostgreSQL, MySQL, MongoDB, Docker, Kubernetes, and AWS/GCP infrastructure.",
+    q: "What 6 core agency practices does TechOrcas deliver under one roof?",
+    a: "TechOrcas delivers SEO & AI Visibility (GEO/AEO), Digital & Growth Marketing, Full-Stack Software & Web Development, AI-Based Systems (RAG & Agents), AI Harness Engineering (Evals, Guardrails & MCP), and n8n Workflow Automation.",
   },
   {
-    q: "What engagement models do you offer for startups and enterprises?",
-    a: "We offer fixed-scope milestone projects for validated MVPs and architectural builds, alongside dedicated monthly engineering retainers for continuous product delivery, AI automation rollouts, and technical maintenance.",
+    q: "How can clients start working with TechOrcas without long-term lock-in?",
+    a: "Start with a Free 20-Min Strategy & Technical Audit, a fixed-scope 1-Week n8n & AI Automation Pilot, or a 1-Week Product / SEO & Growth Blueprint with 100% Client IP Ownership.",
   },
   {
-    q: "How quickly can TechOrcas launch a production-ready MVP?",
-    a: "Focused B2B SaaS, internal operations portals, and Spring AI workflow MVPs typically launch in 4 to 8 weeks, starting with domain modeling and API contracts so early releases scale smoothly without rewrites.",
+    q: "What enterprise technologies and auth standards do your leadership teams build with?",
+    a: "Our team engineers systems on React, TypeScript, Node.js 22, Java Spring Boot, Spring AI, PostgreSQL/pgvector, MongoDB, n8n, Docker, JWT RBAC, enterprise LDAP, and SAML/CAS SSO.",
   },
   {
-    q: "Why build a custom CRM or ERP instead of paying per-seat SaaS fees?",
-    a: "Custom CRM and ERP platforms eliminate compounding per-user monthly licensing costs while automating your exact quoting, approval, inventory, and reporting workflows inside one owned, extensible system.",
+    q: "Why does TechOrcas include AI Harness Engineering alongside AI agents and RAG?",
+    a: "Production AI systems require automated LLM evaluation suites, schema guardrails, citation thresholds, fallback routing, and latency telemetry so model updates or edge-case prompts never break live workflows.",
   },
   {
-    q: "How does TechOrcas protect private business data in AI and RAG systems?",
-    a: "We enforce user-level permission filtering prior to vector retrieval, redact sensitive PII, use zero-retention enterprise LLM endpoints or self-hosted models, and log every prompt and cited source.",
+    q: "Why build a custom CRM, ERP, or self-hosted n8n pipeline over per-seat SaaS?",
+    a: "Custom portals and self-hosted n8n workflows eliminate escalating per-seat or per-task fees while automating exact enterprise approvals, QR/self-service ordering, document versioning, and billing attribution in owned infrastructure.",
   },
 ];
 
@@ -220,6 +168,312 @@ export const DEVELOPMENT_PROCESS = [
 ];
 
 export const ALL_SERVICES = [
+  {
+    slug: "ai-based-systems",
+    title: "AI-Based Systems",
+    category: "AI & Automation",
+    shortDesc:
+      "Enterprise AI systems development, custom RAG knowledge bases, grounded LLM integrations, document intelligence, and multi-agent systems engineered on Java Spring AI, Node.js, Python, and pgvector with source citations and RBAC.",
+    deliverables: [
+      "Custom enterprise RAG knowledge bases",
+      "Java Spring AI & Node.js LLM integrations",
+      "Multi-agent workflow systems & tool orchestration",
+      "Intelligent document parsing & extraction",
+      "Tenant-isolated pgvector & vector DB indexing",
+    ],
+    problems: [
+      "Company manuals, SOPs, and support knowledge trapped in scattered PDFs and shared drives.",
+      "Uncontrolled generic AI wrappers fabricating answers without verified document citations.",
+      "AI experiments leaking confidential data across departments due to missing permission filters.",
+    ],
+    features: [
+      "Metadata-scoped PostgreSQL pgvector retrieval enforcing tenant & role access",
+      "Mandatory source citations and confidence thresholds before answering",
+      "Structured JSON extraction connected directly into ERP/CRM services",
+      "Human-in-the-loop approval queues for critical operational writes",
+    ],
+    useCases: [
+      "Internal Engineering & Support SOP Knowledge Assistant",
+      "Automated Vendor Invoice, PO & Contract Extraction Engine",
+      "Multi-Agent Triage & Customer Support Escalation System",
+    ],
+    technologies: ["Spring AI", "Java", "Node.js", "Python", "PostgreSQL pgvector", "RAG", "LLM APIs"],
+    approach:
+      "We treat enterprise AI as grounded software engineering—pairing clean chunk pipelines, RBAC vector pre-filtering, and cited responses cleanly inside your Spring Boot or Node.js backend.",
+    faqs: [
+      {
+        q: "How does your custom RAG development agency prevent AI hallucinations?",
+        a: "We combine semantic section chunking, tenant and role metadata pre-filtering before similarity search, explicit cosine-distance floor thresholds, and strict system prompts enforcing source citations so unsupported answers short-circuit cleanly.",
+      },
+      {
+        q: "Which backend stacks do you build enterprise AI systems on?",
+        a: "Depending on your core infrastructure, we engineer production RAG and AI agent pipelines inside Java Spring Boot with Spring AI, TypeScript/Node.js services, or Python FastAPI workers integrated with pgvector.",
+      },
+      {
+        q: "How do you keep confidential company files safe inside LLM systems?",
+        a: "User permissions filter allowed vector records at query time inside the database before any chunk reaches the model, PII is redacted upstream, and zero-data-retention enterprise endpoints or self-hosted models guard sensitive payloads.",
+      },
+      {
+        q: "What business workflows get immediate value from AI agent integration?",
+        a: "Internal SOP technical search, vendor invoice reconciliation, multi-page PDF contract extraction, automated support ticket drafting, and catalog classification deliver fast ROI when paired with human approval queues.",
+      },
+    ],
+  },
+  {
+    slug: "ai-harness-engineering",
+    title: "AI Harness Engineering",
+    category: "AI Reliability & Evals",
+    shortDesc:
+      "Production AI reliability infrastructure—automated LLM evaluation harnesses, prompt and model regression pipelines, deterministic guardrails, hallucination checks, tool-calling & MCP server orchestration, and token/latency observability.",
+    deliverables: [
+      "Automated LLM evaluation harnesses & golden datasets",
+      "Prompt, model & retrieval regression testing CI",
+      "Deterministic schema & hallucination guardrails",
+      "MCP server integration & tool-calling orchestration",
+      "Token cost, latency telemetry & fallback model routing",
+    ],
+    problems: [
+      "Silent AI accuracy drops whenever prompts, embeddings, or upstream LLM versions change.",
+      "Unvalidated tool-calling outputs crashing downstream APIs or mutating wrong records.",
+      "Zero visibility into per-tenant token spend, tail latency spikes, or provider outages.",
+    ],
+    features: [
+      "CI/CD golden dataset evals measuring faithfulness, recall, and tool-call precision",
+      "Strict JSON Schema / typed DTO validation around every LLM response",
+      "Hardened Model Context Protocol (MCP) & WebMCP read/write tool boundaries",
+      "Circuit breakers, provider fallback routing, and real-time cost observability",
+    ],
+    useCases: [
+      "Pre-Release LLM Regression Testing Pipeline for SaaS Copilots",
+      "Scoped MCP Server & Browser WebMCP Tool Gateway for Enterprise Data",
+      "Multi-Provider LLM Router with Latency Caps & Schema Guardrails",
+    ],
+    technologies: ["LLM Evals", "MCP Servers", "JSON Schema Guardrails", "OpenTelemetry", "Spring AI", "Node.js"],
+    approach:
+      "We surround every probabilistic LLM feature with deterministic verification harnesses, typed contracts, automated regression benchmarks, and resilient fallback routing.",
+    faqs: [
+      {
+        q: "What is AI harness engineering and why do production LLMs need it?",
+        a: "AI harness engineering wraps nondeterministic language models with repeatable test harnesses, golden Q&A evaluation suites, typed schema validation, deterministic fallback routes, and telemetry so prompt or model updates never silently break live business workflows.",
+      },
+      {
+        q: "How do you measure hallucination and tool-calling accuracy before deploy?",
+        a: "We curate labeled regression datasets from real production inputs and run automated faithfulness, retrieval recall, JSON validity, and latency assertions on every prompt or model revision before promoting changes.",
+      },
+      {
+        q: "Can your team integrate Model Context Protocol (MCP) tools cleanly?",
+        a: "Yes. We build hardened read and guarded write MCP servers and WebMCP browser tools with strict input schemas, scoped auth permissions, rate limits, and auditable execution logs across internal enterprise systems.",
+      },
+      {
+        q: "How do fallback routing and cost guardrails work under LLM rate limits?",
+        a: "Every production harness tracks per-request token budgets, caches normalized frequent queries, detects provider timeouts automatically, and fails over gracefully to secondary models or deterministic rule paths without blocking end users.",
+      },
+    ],
+  },
+  {
+    slug: "n8n-workflow-automation",
+    title: "n8n Workflow Automation",
+    category: "Workflow Automation",
+    shortDesc:
+      "End-to-end business process automation using self-hosted Docker n8n and cloud n8n—connecting CRMs, ERPs, WhatsApp, Slack, webhooks, SQL databases, and AI agents with custom code nodes, retries, and monitoring.",
+    deliverables: [
+      "Self-hosted n8n Docker + queue-mode infrastructure",
+      "Custom n8n CRM, ERP, Slack & WhatsApp workflows",
+      "Custom JavaScript & Python n8n transformation nodes",
+      "AI-driven lead enrichment & ticket routing agents",
+      "Idempotent error workflows, retries & health alerts",
+    ],
+    problems: [
+      "High Zapier/Make per-task bills limiting operational automation at scale.",
+      "Sales leads, WhatsApp inquiries, and invoice files waiting for manual copy-pasting.",
+      "Brittle no-code workflows silently dropping records when third-party webhooks timeout.",
+    ],
+    features: [
+      "Self-hosted n8n on PostgreSQL + Redis queue workers under full data sovereignty",
+      "Custom JavaScript/Python code nodes for complex ERP data mapping",
+      "Idempotency locks, Error Trigger workflows, and Slack/email exception alerts",
+      "Wait-for-approval gates combining AI triage with human oversight",
+    ],
+    useCases: [
+      "Lead Capture -> Enrichment -> CRM Assignment + Instant WhatsApp/Email Follow-Up",
+      "E-Commerce Order -> Invoice PDF Generation -> Accounting & Warehouse ERP Sync",
+      "Support Email/Slack Triage -> AI Draft Response -> Human Approval Loop",
+    ],
+    technologies: ["n8n", "Docker", "JavaScript", "Python", "Webhooks", "PostgreSQL", "REST APIs"],
+    approach:
+      "We engineer n8n workflows like production microservices—version-controlled, idempotent, secured on private infrastructure, and wired with clear retry and monitoring paths.",
+    faqs: [
+      {
+        q: "Why choose self-hosted n8n over SaaS automation tools like Zapier?",
+        a: "Self-hosted n8n eliminates compounding per-task pricing spikes on high-volume workflows, keeps sensitive customer payloads on your private servers, supports custom JavaScript/Python nodes, and integrates directly with internal databases and AI models.",
+      },
+      {
+        q: "Can TechOrcas set up scalable self-hosted n8n infrastructure cleanly?",
+        a: "Yes. We deploy hardened Dockerized n8n instances backed by PostgreSQL, Redis queue-mode workers, encrypted credential stores, TLS reverse proxies, and automated workflow Git/JSON backups for high reliability.",
+      },
+      {
+        q: "What happens if a CRM or ERP API fails mid-execution inside n8n?",
+        a: "Every workflow is built with idempotency keys, structured backoff retries, dedicated Error Trigger sub-workflows, dead-letter logging tables, and instant Slack or email alerts so operational records never duplicate or vanish.",
+      },
+      {
+        q: "Can n8n orchestrate AI agents alongside human approval steps?",
+        a: "Yes. We combine n8n AI Agent and webhook wait nodes so LLMs classify leads or draft proposals automatically while pausing cleanly for a team member's Slack or email approval before triggering external writes.",
+      },
+    ],
+  },
+  {
+    slug: "software-and-web-development",
+    title: "Full-Stack Software & Web Development",
+    category: "Core Engineering",
+    shortDesc:
+      "Full-stack software development agency building custom web applications, multi-tenant SaaS products, bespoke CRM/ERP platforms, REST/GraphQL APIs, enterprise auth (JWT, LDAP, SAML/CAS), and mobile apps on React, Node.js, and Spring Boot.",
+    deliverables: [
+      "Custom React & TypeScript SaaS web applications",
+      "Java Spring Boot & Node.js REST/GraphQL APIs",
+      "Bespoke CRM, ERP & operations portals",
+      "Enterprise SSO (JWT, LDAP & SAML/CAS)",
+      "Cross-platform mobile apps & cloud deployment",
+    ],
+    problems: [
+      "Off-the-shelf SaaS subscriptions charging steep per-seat fees without fitting workflows.",
+      "Fragmented internal tools lacking enterprise SSO (LDAP/SAML) or role-tiered dashboards.",
+      "Slow, tightly coupled codebases unable to scale new customer portals or mobile clients.",
+    ],
+    features: [
+      "Unified React/TypeScript UI paired with Java Spring Boot or Node.js REST APIs",
+      "Enterprise JWT RBAC, LDAP organizational hierarchies, and SAML/CAS SSO",
+      "QR self-service ordering, real-time operations tracking & document version diffing",
+      "Server-side pagination, normalized SQL schemas, and Dockerized CI/CD",
+    ],
+    useCases: [
+      "B2B Multi-Tenant SaaS & Live Storefront Customizer Platforms",
+      "Role-Tiered Enterprise Evaluation, HR & Operations Portals",
+      "High-Throughput Document Versioning & Media Conversion Portals",
+    ],
+    technologies: ["React", "TypeScript", "Node.js", "Java", "Spring Boot", "PostgreSQL", "MongoDB"],
+    approach:
+      "We start with clean domain schemas, explicit API contracts, and enterprise security boundaries so products ship rapidly in weekly staging sprints with 100% client code ownership.",
+    faqs: [
+      {
+        q: "What software platforms does your full-stack agency specialize in?",
+        a: "We engineer multi-tenant SaaS control planes, custom CRM and ERP portals eliminating per-seat fees, high-throughput REST/GraphQL API backends, and customer web/mobile platforms across React, TypeScript, Node.js, Java Spring Boot, PostgreSQL, and MongoDB.",
+      },
+      {
+        q: "Do you support enterprise authentication standards like LDAP and SAML?",
+        a: "Yes. Beyond signed JWT RBAC flows, our engineering leadership has shipped enterprise LDAP directory authentication for role hierarchies and SAML/CAS single sign-on integration alongside multi-tenant data isolation.",
+      },
+      {
+        q: "How fast can TechOrcas launch an initial production SaaS or portal MVP?",
+        a: "Focused production MVPs typically reach launch in 4 to 8 weeks. We define explicit database schemas and REST API contracts in week one so early iterations ship cleanly without incurring technical debt or later rewrites.",
+      },
+      {
+        q: "Do clients receive full source code and infrastructure ownership?",
+        a: "Yes. You retain 100% ownership of all source code repositories, schema migrations, Docker configs, and technical documentation with zero proprietary runtime lock-in.",
+      },
+    ],
+  },
+  {
+    slug: "seo-and-ai-visibility",
+    title: "SEO & AI Visibility (GEO/AEO)",
+    category: "SEO & GEO",
+    shortDesc:
+      "Technical SEO & AI visibility agency engineering Core Web Vitals optimization, @graph JSON-LD schema, llms.txt & MCP readiness (ChatGPT Search, Perplexity, AI Overviews), programmatic SEO architecture, and authority growth.",
+    deliverables: [
+      "Deep technical SEO & soft-404 remediation audits",
+      "Core Web Vitals (LCP, CLS, INP) engineering fixes",
+      "JSON-LD @graph Entity, FAQPage & Breadcrumb schema",
+      "/llms.txt, /robots.txt & AI citation readiness setup",
+      "Programmatic/content SEO & DA/PA recovery 301 maps",
+    ],
+    problems: [
+      "React/Vite SPAs serving blank CSR shells and soft 200 OK statuses on nonexistent pages.",
+      "Dropped organic rankings after site redesigns caused by missing legacy 301 redirect maps.",
+      "Zero brand citations inside ChatGPT Search, Perplexity, or Google AI Overviews.",
+    ],
+    features: [
+      "Server-rendered unique titles, canonicals, clean <noscript> & strict HTTP 404s",
+      "Aligned robots.txt allowing retrieval crawlers alongside /llms.txt & WebMCP hooks",
+      "Schema.org @graph Organization, Service, FAQPage & BlogPosting parity",
+      "Cloudinary adaptive imagery + pointer/reduced-motion CWV performance guards",
+    ],
+    useCases: [
+      "Legacy Redesign DA/PA Recovery & Technical Crawl Overhaul",
+      "React/Node.js SPA AI Search & Citation Readiness Transformation",
+      "B2B Programmatic Landing Architecture & Editorial Pillar Clustering",
+    ],
+    technologies: ["Technical SEO", "GEO / AEO", "JSON-LD @graph", "llms.txt", "WebMCP", "Core Web Vitals"],
+    approach:
+      "Rather than writing superficial meta tags, our engineers fix crawlability, Core Web Vitals, 301 equity redirects, schema parity, and answer-first content directly in application code.",
+    faqs: [
+      {
+        q: "How is AI Visibility (GEO/AEO) different from traditional SEO?",
+        a: "Traditional SEO targets ranked blue links, whereas Generative Engine Optimization (GEO/AEO) structures entities via @graph JSON-LD, answer-first content capsules, /llms.txt feeds, and clean SSR HTML so ChatGPT Search, Perplexity, and AI Overviews cite your brand directly.",
+      },
+      {
+        q: "Can you optimize Single-Page React apps without rebuilding in Next.js?",
+        a: "Yes. When paired with Express or reverse-proxy SSR injection, we serve unique route titles, canonicals, structured metadata, clean semantic fallback content, strict 404s, and /llms.txt directly on React SPAs while preserving client animations.",
+      },
+      {
+        q: "How do you recover lost rankings after a domain or website redesign?",
+        a: "We audit legacy indexed URLs and backlinks, deploy a complete permanent 301 redirect map before SPA fallback routing, unify www-to-apex canonicals, and re-submit updated XML sitemaps to preserve link equity cleanly.",
+      },
+      {
+        q: "How do you configure robots.txt for ChatGPT Search without allowing model training?",
+        a: "We separate search retrieval bots (OAI-SearchBot, ChatGPT-User, PerplexityBot, Googlebot) with explicit Allow rules from bulk training scrapers (GPTBot, Google-Extended, CCBot) aligned with Content-Signal directives.",
+      },
+    ],
+  },
+  {
+    slug: "digital-and-growth-marketing",
+    title: "Digital & Growth Marketing",
+    category: "Growth & Demand",
+    shortDesc:
+      "B2B & D2C performance marketing, search and social paid acquisition, conversion-engineered landing funnels, automated lead-nurturing pipelines wired into n8n + CRM, GA4/GTM attribution, and scalable content growth engines.",
+    deliverables: [
+      "Search & social paid acquisition campaigns",
+      "High-converting interactive landing page funnels",
+      "n8n + CRM automated lead capture & follow-up",
+      "GA4, Google Tag Manager & conversion attribution",
+      "Editorial SEO & organic demand growth programs",
+    ],
+    problems: [
+      "Paid ad clicks landing on slow, generic pages with low inquiry conversion rates.",
+      "High-intent inbound leads going cold due to missing CRM & n8n instant follow-up.",
+      "Broken GA4/GTM conversion tracking hiding which channels generate qualified pipeline.",
+    ],
+    features: [
+      "Intent-routed landing pages wired with multi-pillar inquiry capture & UTM tracking",
+      "Instant n8n lead enrichment, CRM creation, and multi-channel nurture triggers",
+      "Clean GTM / GA4 server & client conversion event instrumentation",
+      "Search-intent content clusters compounding organic + paid acquisition ROI",
+    ],
+    useCases: [
+      "B2B SaaS Demo Funnel + n8n Automated Lead Qualification Engine",
+      "Search Paid Acquisition + Custom Interactive ROI Calculator Landing Pages",
+      "D2C Retargeting & Conversion Rate Optimization Overhaul",
+    ],
+    technologies: ["GA4 / GTM", "Conversion CRO", "n8n Lead Routing", "CRM Pipelines", "Search Ads", "Landing Funnels"],
+    approach:
+      "We unite conversion engineering, analytics attribution, n8n CRM automation, and targeted acquisition so every visitor journey is measurable and friction-free.",
+    faqs: [
+      {
+        q: "How does combining engineering, n8n, and marketing improve lead conversion?",
+        a: "Most marketing agencies drop leads inside unmonitored spreadsheets. We wire every landing page form, GTM event, and paid ad source directly into n8n and your CRM so prospects are enriched, scored, and routed cleanly within seconds.",
+      },
+      {
+        q: "Do you build custom high-speed landing pages alongside paid campaigns?",
+        a: "Yes. Because our full-stack engineers work alongside growth strategists, we ship fast, mobile-first landing pages, dynamic calculators, and intent-specific contact flows engineered for speed and higher conversion rates.",
+      },
+      {
+        q: "How do you measure ROI across search, social, and organic channels?",
+        a: "We configure clean Google Tag Manager conversion triggers, GA4 funnel events, UTM persistence across forms, and CRM deal attribution so every marketing dollar ties directly to qualified pipeline inquiries.",
+      },
+      {
+        q: "Can we start with an audit of our current site funnel and ads before scaling spend?",
+        a: "Yes. Our Free 20-Min Strategy & Technical Audit or 1-Week Growth Blueprint identifies tracking leaks, slow landing bottlenecks, and wasted ad intent before increasing monthly acquisition budgets.",
+      },
+    ],
+  },
   {
     slug: "custom-software-development",
     title: "Custom Software Development",
@@ -939,121 +1193,141 @@ export const SOLUTION_INDUSTRIES = [
 export const PORTFOLIO_PROJECTS = [
   {
     slug: "techorcas-engineering-blog-platform",
-    title: "TechOrcas Engineering Blog & Publishing Platform",
-    category: "Web Development",
-    badge: "Live Platform",
+    title: "TechOrcas Platform Restructuring & AI-Ready Architecture",
+    category: "Web & AI Architecture",
+    badge: "Live Production",
     shortDesc:
-      "Unified Node.js 22 single-server and React publishing platform powered by Cloudinary cloud storage (multer.memoryStorage()), <OptimizedImage/> adaptive delivery, llms.txt, WebMCP tools, and strict HTTP 404s.",
+      "Unified Node.js 22 single-server and React platform powered by Cloudinary cloud storage (multer.memoryStorage()), <OptimizedImage/> adaptive delivery, @graph JSON-LD, /llms.txt, WebMCP tools, and strict HTTP 404s.",
     overview:
-      "Built on React, Express.js, Node.js 22, MongoDB Atlas, and Cloudinary CDN for Hostinger single-server deployment, this platform enables engineering teams to publish GEO-structured technical articles with blur-up adaptive imagery, dynamic JSON-LD, and strict route integrity.",
+      "Complete architectural overhaul of techorcas.com into a unified Node.js 22 + React single-server Hostinger deployment with MongoDB Atlas, Cloudinary adaptive image pipelines, server-side metadata & JSON-LD @graph injection, and strict 404 route integrity.",
     challenge:
-      "Technical publications must balance distraction-free dark-navy reading ergonomics and rich media speed with full HTML SSR crawls, AI citation discovery, and strict HTTP status accuracy.",
+      "Modern B2B platforms must balance interactive animations and rich editorial media speed with full HTML SSR crawls, AI citation readiness, and strict HTTP status accuracy.",
     solution:
-      "Engineered a single-server Express.js architecture serving pre-rendered SEO metadata, Cloudinary cloud storage via multer.memoryStorage() with progressive <OptimizedImage/> delivery, JWT editorial security, llms.txt/MCP discovery, and an accessible React reading interface.",
+      "Engineered a unified single-server Express.js gateway serving pre-rendered SEO metadata, Cloudinary cloud storage (multer.memoryStorage()) + <OptimizedImage/> adaptive delivery, JWT editorial controls, /llms.txt + WebMCP discovery, and pointer-gated Core Web Vitals optimization.",
     functionalities: [
-      "Node.js 22 single-server Hostinger architecture with strict 301 canonicals and 404s",
+      "Node.js 22 single-server Hostinger architecture with permanent 301 canonical & legacy URL maps",
       "Cloudinary cloud storage (multer.memoryStorage()) + <OptimizedImage/> adaptive delivery",
-      "AI-ready SEO with llms.txt, llms-full.txt, JSON-LD @graph, and WebMCP tooling",
-      "JWT-authenticated authoring, editing, TL;DR takeaways, and profile management",
-      "Auto-generated Table of Contents, reading list bookmarks, and code snippets",
+      "Server-side @graph JSON-LD, /llms.txt, /llms-full.txt, and WebMCP tooling",
+      "JWT-authenticated editorial studio with TL;DR takeaways, custom permalinks, and TOC generation",
+      "Strict HTTP 404 enforcement eliminating SPA soft-404 crawl leaks",
     ],
-    technologies: ["React", "Node.js", "Express.js", "MongoDB", "Cloudinary", "WebMCP", "REST APIs"],
+    technologies: ["Node.js 22", "React", "Express.js", "MongoDB", "Cloudinary", "WebMCP", "Technical SEO"],
     liveUrl: "/blog",
-    repoUrl: "https://github.com/kashyapRathod03/BlogWebApp",
+  },
+  {
+    slug: "restrohub-restaurant-ordering-platform",
+    title: "RestroHub — Full-Stack Restaurant Ordering Platform",
+    category: "SaaS & Web Applications",
+    badge: "Leadership Build",
+    shortDesc:
+      "Full-stack restaurant ordering platform powered by a Spring Boot REST API backend with JWT RBAC, live storefront brand color & copy theming, QR-code table ordering, and a real-time receptionist dashboard.",
+    overview:
+      "Engineered by TechOrcas leadership to modernize dine-in and digital hospitality ordering, RestroHub connects customer QR table menus, customizable white-label restaurant storefronts, and live front-desk order tracking inside one unified Spring Boot platform.",
+    challenge:
+      "Independent and multi-branch restaurants either pay steep third-party aggregator commissions or struggle with rigid QR menu apps that lack brand customization and live kitchen/receptionist order-payment synchronization.",
+    solution:
+      "Built a hardened Spring Boot REST API with JWT role-based authentication, a dynamic live theming engine rendering admin-chosen colors and copy instantly on storefronts, direct QR-code menu ordering, and a real-time receptionist dashboard tracking pending, in-progress, and completed orders alongside payment status.",
+    functionalities: [
+      "Spring Boot REST API backend with JWT-based authentication and role-based access control",
+      "Dynamic live theming engine enabling admins to customize brand colors and copy on customer storefronts",
+      "QR-code-based table ordering so diners browse live digital menus and submit orders from their table",
+      "Real-time receptionist operations dashboard tracking pending, in-progress, and completed orders plus payment status",
+      "End-to-end REST API validation suite covering order transitions, RBAC, and theming updates",
+    ],
+    technologies: ["Java", "Spring Boot", "REST APIs", "JWT Auth", "QR Ordering", "Live Theming"],
+  },
+  {
+    slug: "enterprise-employee-evaluation-system",
+    title: "Enterprise Employee Evaluation & Performance Suite",
+    category: "Enterprise Applications",
+    badge: "Leadership Engineering Capability",
+    shortDesc:
+      "Role-based enterprise web portal automating task tracking, structured performance evaluations, and grievance workflows across Admin, Employee, Manager, and COO dashboards with server-side pagination and LDAP auth.",
+    overview:
+      "An enterprise governance platform engineered by TechOrcas leadership to replace manual spreadsheet appraisals and email-based escalations with structured, role-tiered workflows mapped directly to corporate reporting hierarchies.",
+    challenge:
+      "Large organizations require strict separation between operational roles, responsive data tables under heavy employee rosters, and seamless integration with corporate directory permissions rather than isolated password silos.",
+    solution:
+      "Implemented a Spring Boot and Thymeleaf web application backed by enterprise LDAP authentication and RBAC authorization, dedicated Admin, Employee, Manager, and COO operational dashboards, automated evaluation & grievance workflows, and server-side pagination.",
+    functionalities: [
+      "Multi-tier role dashboards tailored specifically for Admin, Employee, Manager, and COO stakeholders",
+      "Automated task tracking, structured review cycles, and traceable grievance resolution workflows",
+      "Enterprise LDAP-based directory authentication and strict role-based authorization controls",
+      "Server-side SQL pagination and filtering keeping high-volume employee tables fast",
+    ],
+    technologies: ["Java", "Spring Boot", "Thymeleaf", "LDAP Auth", "RBAC", "Server Pagination"],
+  },
+  {
+    slug: "stanfield-document-media-management",
+    title: "Stanfield — Enterprise Document & Media Management Module",
+    category: "Enterprise Applications",
+    badge: "Leadership Engineering Capability",
+    shortDesc:
+      "Enterprise multi-version file upload module featuring automated snapshot & preview conversion across videos and DOCX/PPTX/XLSX documents, document revision diffing engine, and SAML SSO using CAS.",
+    overview:
+      "Engineered by TechOrcas leadership for compliance-sensitive document collaboration, Stanfield automates ingestion, cross-format conversion, preview rendering, revision comparison, and enterprise SSO access control for media and office files.",
+    challenge:
+      "Enterprise teams collaborating on contracts, slide decks, spreadsheets, and training videos struggle with fragmented versions, insecure browser downloads just to inspect revisions, and redundant login credentials.",
+    solution:
+      "Delivered a multi-version Spring Boot document and media module featuring automated server-side conversion, snapshot preview generation across video/DOCX/PPTX/XLSX assets, relational storage, a document diffing engine highlighting revision deltas, and SAML-based SSO via CAS.",
+    functionalities: [
+      "Multi-version file upload with automated snapshot & preview generation for videos, DOCX, PPTX, and XLSX",
+      "Server-side file conversion pipeline paired with relational persistence and inline UI preview rendering",
+      "Custom document version comparison engine detecting and highlighting changes across revisions",
+      "Enterprise SAML single sign-on (SSO) integration using CAS alongside extensible RBAC controls",
+    ],
+    technologies: ["Java", "Spring Boot", "SAML / CAS SSO", "Media Processing", "Document Diffing", "SQL"],
   },
   {
     slug: "spring-ai-rag-workflow-accelerator",
-    title: "Enterprise RAG & Workflow Orchestrator Blueprint",
+    title: "Enterprise RAG & AI Evaluation Harness Blueprint",
     category: "AI & Automation",
     badge: "Reference Architecture",
     shortDesc:
-      "Reference architecture for grounded Retrieval-Augmented Generation (RAG) and deterministic business workflow automation built on Java, Spring Boot, and Spring AI.",
+      "Reference architecture for grounded Retrieval-Augmented Generation (RAG), automated LLM evaluation harnesses, deterministic guardrails, and Spring AI / pgvector orchestration.",
     overview:
-      "A modular engineering blueprint demonstrating how enterprise teams can connect internal documentation and relational data to LLMs with strict citations and approval guardrails.",
+      "A modular engineering blueprint demonstrating how enterprise teams connect internal SOPs and SQL databases to LLMs with strict citations, automated eval regression tests, and human approval guardrails.",
     challenge:
-      "Organizations adopting LLMs often struggle with unverified outputs, missing audit trails, and disconnected manual triggers across legacy systems.",
+      "Organizations adopting LLMs struggle with silent accuracy regressions, hallucinated responses, and unsafe autonomous tool calls across operational systems.",
     solution:
-      "Structured a Spring AI orchestration service paired with PostgreSQL storage, document chunk indexing, and REST endpoints that keep human reviewers in control of critical workflow actions.",
+      "Structured a Spring AI orchestration service paired with PostgreSQL pgvector storage, golden-dataset evaluation harnesses, metadata pre-filtering, and approval gates around workflow mutations.",
     functionalities: [
-      "Source-grounded document ingestion and retrieval pipelines",
-      "Structured JSON extraction for downstream enterprise workflows",
-      "Audit logging of prompts, retrieved context, and tool executions",
+      "Source-grounded document chunk ingestion and tenant-scoped pgvector retrieval",
+      "Automated LLM evaluation harness checking faithfulness, recall, and JSON schema validity",
+      "Audit logging of prompts, retrieved context citations, token usage, and tool executions",
       "Containerized deployment blueprint using Docker and Nginx",
     ],
-    technologies: ["Java", "Spring Boot", "Spring AI", "RAG", "LLM Integration", "PostgreSQL", "Docker"],
+    technologies: ["Java", "Spring Boot", "Spring AI", "LLM Evals", "RAG", "PostgreSQL", "Docker"],
   },
   {
     slug: "multi-tenant-saas-control-plane",
     title: "Multi-Tenant SaaS Control Plane Blueprint",
-    category: "SaaS Products",
+    category: "SaaS & Web Applications",
     badge: "Reference Architecture",
     shortDesc:
-      "Production-ready SaaS foundation featuring tenant isolation, role-based access control, admin analytics, and clean REST API boundaries.",
+      "Production-ready B2B SaaS foundation featuring tenant isolation, role-based access control, n8n webhook triggers, admin analytics, and clean REST API boundaries.",
     overview:
-      "Designed to accelerate B2B SaaS launches by establishing clean separation between tenant data, authentication middleware, and modular React dashboards.",
+      "Designed to accelerate B2B SaaS launches by establishing clean separation between tenant data, authentication middleware, automated n8n integrations, and modular React dashboards.",
     challenge:
-      "SaaS teams frequently lose months rebuilding authentication, role permissions, pagination, and tenant-scoped queries from scratch.",
+      "SaaS teams frequently lose months rebuilding authentication, tenant isolation, pagination, and webhook integrations from scratch.",
     solution:
-      "Combined a TypeScript-ready React dashboard shell with a layered backend API supporting strict tenant context enforcement and containerized local/cloud parity.",
+      "Combined a TypeScript-ready React dashboard shell with a layered backend API supporting strict tenant enforcement, n8n webhook events, and containerized cloud parity.",
     functionalities: [
-      "Tenant-scoped authorization middleware and role management",
+      "Tenant-scoped authorization middleware and role-based access control",
       "Modular dashboard layout with Bento metric and operational cards",
-      "Centralized error handling and consistent API response contracts",
+      "Centralized error handling, n8n event hooks, and consistent API contracts",
       "Docker Compose and Nginx reverse-proxy configuration",
     ],
-    technologies: ["React", "TypeScript", "Java", "Spring Boot", "PostgreSQL", "Docker", "Nginx"],
-  },
-  {
-    slug: "unified-operations-erp-portal",
-    title: "Unified Operations & Inventory Portal Architecture",
-    category: "Enterprise Applications",
-    badge: "Reference Architecture",
-    shortDesc:
-      "Custom internal operations portal blueprint connecting order management, inventory ledgers, and cross-system REST API synchronization.",
-    overview:
-      "An internal web application architecture crafted for operations teams managing multi-stage approvals, stock movements, and automated status reporting.",
-    challenge:
-      "Manual reconciliation between inventory spreadsheets, customer portals, and accounting exports creates delays and stock discrepancies.",
-    solution:
-      "Built around normalized relational data modeling, atomic inventory mutations, and background sync adapters for third-party APIs.",
-    functionalities: [
-      "Atomic stock and order state transitions with audit history",
-      "Searchable operations table with role-based permissions",
-      "Automated exception reporting and scheduled synchronization",
-      "Responsive interface usable on desktop and warehouse tablets",
-    ],
-    technologies: ["React", "JavaScript", "Node.js", "MySQL", "REST APIs", "Workflow Automation"],
-  },
-  {
-    slug: "field-operations-mobile-api-suite",
-    title: "API-Connected Field Operations Mobile Suite",
-    category: "Mobile Applications",
-    badge: "Reference Architecture",
-    shortDesc:
-      "Cross-platform mobile client architecture backed by resilient REST APIs for field inspections, status updates, and real-time operational sync.",
-    overview:
-      "Demonstrates how mobile field applications share unified validation, authentication, and reporting pipelines with web-based management consoles.",
-    challenge:
-      "Field teams often rely on paper forms or disconnected messaging apps, leaving headquarters without timely operational data.",
-    solution:
-      "Paired a mobile-first client workflow with token-secured REST endpoints, image upload pipelines, and real-time admin status views.",
-    functionalities: [
-      "Unified JWT authentication across mobile and web portals",
-      "Structured field checklists and media attachment uploads",
-      "Consistent REST API contract with optimistic UI feedback",
-      "Centralized admin review and export workflow",
-    ],
-    technologies: ["React", "TypeScript", "Node.js", "Express.js", "MongoDB", "REST APIs"],
+    technologies: ["React", "TypeScript", "Java", "Spring Boot", "n8n", "PostgreSQL", "Docker"],
   },
 ];
 
 export const PORTFOLIO_CATEGORIES = [
   "All",
-  "Web Development",
+  "SaaS & Web Applications",
+  "Web & AI Architecture",
   "Enterprise Applications",
   "AI & Automation",
-  "SaaS Products",
-  "Mobile Applications",
 ];
 
 export const BLOG_CATEGORIES = [

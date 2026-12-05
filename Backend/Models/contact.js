@@ -26,6 +26,15 @@ const ContactSchema = new mongoose.Schema(
       required: [true, "Please select a service"],
       trim: true,
     },
+    pillars: {
+      type: [String],
+      default: [],
+    },
+    intent: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     budget: {
       type: String,
       trim: true,

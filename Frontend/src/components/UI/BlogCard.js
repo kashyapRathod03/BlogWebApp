@@ -152,7 +152,7 @@ const BlogCard = ({ story, index = 0 }) => {
 
         <div className="to-blog-card__footer">
           <span style={{ color: "var(--text-secondary)", fontSize: "0.84rem" }}>
-            {story.author?.username ? `By ${story.author.username}` : "TechOrcas Insights"}
+            TechOrcas Engineering Team
           </span>
           <Link to={`/blog/${story.slug}`} className="to-service-card__link">
             <span>Read Article</span>

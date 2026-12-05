@@ -298,19 +298,11 @@ const DetailStory = () => {
           : undefined,
         datePublished: story.publishedAt || story.createdAt,
         dateModified: story.updatedAt || story.publishedAt || story.createdAt,
-        author: story.author?.username
-          ? {
-              "@type": "Person",
-              name: story.author.username,
-              jobTitle: "Engineering Author",
-              url: "https://techorcas.com/about",
-              worksFor: { "@type": "Organization", name: "TechOrcas", url: "https://techorcas.com" },
-              sameAs: [
-                "https://github.com/kashyapRathod03/BlogWebApp",
-                "https://www.linkedin.com/company/techorcas",
-              ],
-            }
-          : { "@type": "Organization", name: "TechOrcas", url: "https://techorcas.com" },
+        author: {
+          "@type": "Organization",
+          name: "TechOrcas Engineering Team",
+          url: "https://techorcas.com/about",
+        },
         publisher: {
           "@type": "Organization",
           name: "TechOrcas",
@@ -392,15 +384,9 @@ const DetailStory = () => {
 
           <div className="to-article-meta-bar">
             <div className="to-article-author">
-              {story.author && (
-                <img
-                  src={getUserPhotoUrl(story.author?.photo)}
-                  alt={story.author?.username}
-                />
-              )}
               <div>
                 <div style={{ fontWeight: 600, fontSize: "0.95rem" }}>
-                  {story.author?.username || "TechOrcas Engineering"}
+                  TechOrcas Engineering Team
                 </div>
                 <div
                   style={{

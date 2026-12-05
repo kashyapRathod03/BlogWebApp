@@ -44,12 +44,10 @@ const FeaturedArticle = ({ story }) => {
         <p style={{ marginBottom: 0, fontSize: "0.98rem" }}>{getArticleExcerpt(story, 190)}</p>
 
         <div className="to-blog-card__meta" style={{ marginBottom: 4 }}>
-          {story.author?.username && (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <FiUser size={13} aria-hidden="true" />
-              {story.author.username}
-            </span>
-          )}
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <FiUser size={13} aria-hidden="true" />
+            TechOrcas Engineering Team
+          </span>
           {story.createdAt && (
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
               <FiCalendar size={13} aria-hidden="true" />

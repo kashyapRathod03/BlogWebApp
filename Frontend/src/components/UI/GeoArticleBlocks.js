@@ -1,5 +1,5 @@
 import React from "react";
-import { FiCheckCircle, FiGithub, FiLinkedin, FiUserCheck } from "react-icons/fi";
+import { FiCheckCircle, FiLinkedin, FiUserCheck } from "react-icons/fi";
 import { stripHtml, getArticleExcerpt } from "../../utils/articleUtils";
 
 /**
@@ -109,19 +109,19 @@ export const KeyTakeawaysBox = ({ takeaways = [] }) => {
   );
 };
 
-export const AuthorBioBox = ({ author }) => {
-  const authorName = author?.username || "TechOrcas Engineering Team";
+export const AuthorBioBox = () => {
+  const authorName = "TechOrcas Engineering Team";
 
   return (
     <aside
       className="to-author-bio-box"
-      aria-label="About the Author"
+      aria-label="About TechOrcas Editorial Team"
       style={{
         marginTop: 32,
         padding: "20px 22px",
         borderRadius: 14,
-        background: "rgba(15, 23, 42, 0.72)",
-        border: "1px solid rgba(148, 163, 184, 0.2)",
+        background: "var(--bg-card)",
+        border: "1px solid var(--border-subtle)",
         display: "flex",
         flexDirection: "column",
         gap: 10,
@@ -140,7 +140,7 @@ export const AuthorBioBox = ({ author }) => {
               {authorName}
             </strong>
             <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
-              Principal Full-Stack &amp; AI Systems Engineering · TechOrcas Studio
+              AI Engineering, Full-Stack Systems &amp; Growth Practice · TechOrcas
             </span>
           </div>
         </div>
@@ -154,20 +154,12 @@ export const AuthorBioBox = ({ author }) => {
           >
             <FiLinkedin size={14} /> LinkedIn
           </a>
-          <a
-            href="https://github.com/kashyapRathod03/BlogWebApp"
-            target="_blank"
-            rel="noreferrer"
-            className="to-btn to-btn--ghost"
-            style={{ padding: "6px 10px", fontSize: "0.8rem" }}
-          >
-            <FiGithub size={14} /> GitHub
-          </a>
         </div>
       </div>
       <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--text-secondary)", lineHeight: 1.55 }}>
         Every technical blueprint published on TechOrcas Insights is reviewed against live production
-        workloads spanning Java Spring Boot, Spring AI RAG pipelines, React/TypeScript, and Node.js architectures.
+        workloads spanning Java Spring Boot, Spring AI RAG pipelines, AI evaluation harnesses, n8n
+        automation, React/TypeScript, and Node.js architectures.
       </p>
     </aside>
   );

@@ -15,9 +15,7 @@ Keep every public profile and schema field strictly identical:
 - **Email:** `partners@techorcas.com`
 - **Location:** `Surat, Gujarat 395010, IN`
 - **Verified `sameAs` Profiles:**
-  - `https://github.com/kashyapRathod03/BlogWebApp`
   - `https://www.linkedin.com/company/techorcas`
-  - `https://x.com/techorcas`
 
 ---
 
@@ -27,14 +25,16 @@ Keep every public profile and schema field strictly identical:
 3. Confirm IndexNow / URL Inspection passes on:
    - `https://techorcas.com/`
    - `https://techorcas.com/tools/ai-visibility-checker`
-   - `https://techorcas.com/services/ai-powered-business-automation`
-   - `https://techorcas.com/services/web-application-development`
+   - `https://techorcas.com/services/ai-based-systems`
+   - `https://techorcas.com/services/ai-harness-engineering`
+   - `https://techorcas.com/services/n8n-workflow-automation`
+   - `https://techorcas.com/services/seo-and-ai-visibility`
 
 ---
 
 ## 3. Linkable Asset Distribution (`/tools/ai-visibility-checker`)
 Promote `https://techorcas.com/tools/ai-visibility-checker` natively where developers evaluate GEO/SEO tooling:
-- **GitHub READMEs & Releases:** Link the live hosted tool and `/.well-known/mcp/server-card.json` from `kashyapRathod03/BlogWebApp` and publish an open-source npm/CLI companion wrapper that calls or mirrors the rubric.
+- **Open Knowledge & CLI Companion:** Reference `https://techorcas.com/tools/ai-visibility-checker` and `/.well-known/mcp/server-card.json` in technical walkthroughs and package listings.
 - **Dev.to & Hashnode Canonical Cross-Posting:** Publish original architectural breakdowns on `techorcas.com/blog` first, wait for Google Search Console indexing, then syndicate on Dev.to and Hashnode **with `canonical_url` pointing back to `https://techorcas.com/blog/<slug>`**.
 - **Product Directories:** Submit `AI Visibility, llms.txt & robots.txt Readiness Checker` to **Product Hunt**, **AlternativeTo**, **SaaSHub**, and awesome-lists (`awesome-llms-txt`, `awesome-webmcp`, `awesome-seo-tools`).
 - **Agency Directories (DA Backlinks + Entity Trust):** Register matching profiles on **Clutch**, **GoodFirms**, **Sortlist**, and **LinkedIn Company Page** with identical studio location (`Surat, Gujarat 395010, IN`) and email (`partners@techorcas.com`).

@@ -26,7 +26,7 @@ const NAV_LINKS = [
     to: "/services",
     dropdown: HOME_SERVICES_BENTO.map((s) => ({
       title: s.title,
-      sub: "Engineering capability",
+      sub: s.shortTitle || "Agency practice",
       to: `/services/${s.slug}`,
     })),
   },

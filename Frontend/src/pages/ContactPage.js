@@ -1,5 +1,5 @@
 import React from "react";
-import { FiMail, FiLinkedin, FiGithub, FiMapPin, FiClock, FiShield } from "react-icons/fi";
+import { FiMail, FiLinkedin, FiMapPin, FiClock, FiShield } from "react-icons/fi";
 import PageHero from "../components/UI/PageHero";
 import ContactForm from "../components/UI/ContactForm";
 import SEOHead from "../components/UI/SEOHead";
@@ -9,14 +9,14 @@ const ContactPage = () => (
   <main>
     <SEOHead
       title="Contact TechOrcas | Request a Software or AI Proposal"
-      description="Contact TechOrcas at partners@techorcas.com or Surat, Gujarat 395010, IN to scope custom Spring AI, React TypeScript, or Node.js SaaS development."
+      description="Contact TechOrcas at partners@techorcas.com or Surat, Gujarat 395010, IN to scope AI systems, AI evaluation harnesses, n8n automation, web development, or SEO/growth sprints."
       canonicalPath="/contact"
     />
 
     <PageHero
       eyebrow="Get In Touch"
-      title="Let's Talk About What You're Building."
-      description="Tell us about your business challenge or project idea. We'll explore how the right technology can help."
+      title="Let's Build, Automate & Grow What Matters."
+      description="Start with a Free 20-Min Strategy & Technical Audit, a 1-week n8n/AI pilot, or a full engineering roadmap—with 100% client IP ownership."
       breadcrumbs={[{ label: "Home", to: "/" }, { label: "Contact" }]}
     />
 
@@ -73,24 +73,7 @@ const ContactPage = () => (
                   <span style={{ display: "block", fontSize: "0.78rem", color: "var(--text-muted)" }}>
                     LinkedIn
                   </span>
-                  <strong>TechOrcas Engineering Studio</strong>
-                </div>
-              </a>
-
-              <a
-                href="https://github.com/kashyapRathod03/BlogWebApp"
-                target="_blank"
-                rel="noreferrer"
-                style={{ display: "flex", alignItems: "center", gap: 12, color: "var(--text-primary)" }}
-              >
-                <span className="to-icon-box" style={{ marginBottom: 0, width: 40, height: 40 }}>
-                  <FiGithub size={17} />
-                </span>
-                <div>
-                  <span style={{ display: "block", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                    GitHub
-                  </span>
-                  <strong>kashyapRathod03/BlogWebApp</strong>
+                  <strong>TechOrcas Agency Profile</strong>
                 </div>
               </a>
             </div>

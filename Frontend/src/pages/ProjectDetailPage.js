@@ -1,6 +1,6 @@
 import React from "react";
 import { useParams } from "react-router-dom";
-import { FiArrowRight, FiCheckCircle, FiGithub } from "react-icons/fi";
+import { FiArrowRight, FiCheckCircle } from "react-icons/fi";
 import { PORTFOLIO_PROJECTS } from "../data/siteData";
 import PageHero from "../components/UI/PageHero";
 import Button from "../components/UI/Button";
@@ -66,16 +66,7 @@ const ProjectDetailPage = () => {
             <FiArrowRight size={16} aria-hidden="true" />
           </Button>
         )}
-        <a
-          href={project.repoUrl || "https://github.com/kashyapRathod03/BlogWebApp"}
-          target="_blank"
-          rel="noreferrer"
-          className="to-btn to-btn--ghost to-btn--lg"
-        >
-          <FiGithub size={16} aria-hidden="true" />
-          <span>GitHub Repository</span>
-        </a>
-        <Button to="/contact" variant={project.liveUrl ? "secondary" : "primary"} size="lg">
+        <Button to="/contact?intent=blueprint-sprint" variant={project.liveUrl ? "secondary" : "primary"} size="lg">
           Request Similar Architecture
         </Button>
       </PageHero>

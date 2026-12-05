@@ -23,9 +23,9 @@ const PortfolioPage = () => {
       />
 
       <PageHero
-        eyebrow="Portfolio & Blueprints"
-        title="Systems & Reference Builds Engineered by TechOrcas."
-        description="Every entry reflects our live platform capabilities and verified engineering blueprints—built without fabricated metrics or fictional client stories."
+        eyebrow="Portfolio & Leadership Systems"
+        title="Live Platforms, Leadership Builds & Blueprints."
+        description="Explore RestroHub, enterprise LDAP/SAML platforms built by TechOrcas leadership, our unified Node.js 22 architecture, AI harness systems, and multi-tenant SaaS blueprints."
         breadcrumbs={[{ label: "Home", to: "/" }, { label: "Portfolio" }]}
       />
 

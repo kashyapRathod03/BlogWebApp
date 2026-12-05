@@ -2,17 +2,17 @@ import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import { FiArrowRight, FiCheckCircle, FiSearch } from "react-icons/fi";
+import { FiArrowRight, FiSearch } from "react-icons/fi";
 import {
   TRUST_LABELS,
   HOME_SERVICES_BENTO,
   WHY_TECHORCAS,
   FEATURED_SOLUTIONS_SUMMARY,
   TECH_STACK_CATEGORIES,
-  DEVELOPMENT_PROCESS,
   PORTFOLIO_PROJECTS,
   HOME_FAQS,
 } from "../data/siteData";
+import { AGENCY_PILLARS, ENTRY_SPRINTS } from "../data/agencyConfig";
 import Button from "../components/UI/Button";
 import SectionHeading from "../components/UI/SectionHeading";
 import ServiceCard from "../components/UI/ServiceCard";
@@ -24,9 +24,16 @@ import CTASection from "../components/UI/CTASection";
 import EmptyState from "../components/UI/EmptyState";
 import LoadingState from "../components/UI/LoadingState";
 import SEOHead from "../components/UI/SEOHead";
+import {
+  ActiveEngagementsSection,
+  LiveEngineeringProof,
+  AgencyDeliveryFramework,
+  AgencyEntrySprints,
+  AgencyCommitments,
+} from "../components/UI/AgencyTrustSections";
 import TechorcasRobot from "../components/common/TechorcasRobot";
 import MagneticButton from "../components/common/MagneticButton";
-import AnimatedCounter from "../components/common/AnimatedCounter";
+import useCanHover from "../hooks/useCanHover";
 import "../Css/Pages.css";
 
 const HERO_HEADLINE_LINES = [
@@ -44,6 +51,7 @@ const HomePage = () => {
   const navigate = useNavigate();
   const heroRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+  const canHover = useCanHover();
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
@@ -73,8 +81,8 @@ const HomePage = () => {
   return (
     <main>
       <SEOHead
-        title="Spring AI, React & Node.js Engineering Studio | TechOrcas"
-        description="Custom AI software development company in Surat, Gujarat building Spring AI RAG systems, React TypeScript web apps, and Node.js platforms globally."
+        title="AI Engineering, n8n Automation, SEO & Growth Agency"
+        description="Full-service Technology, AI Systems, AI Evaluation Harnesses, n8n Automation, Full-Stack Software, and SEO/GEO Growth agency in Surat, India serving global B2B teams."
         canonicalPath="/"
         jsonLd={{
           "@context": "https://schema.org",
@@ -93,11 +101,31 @@ const HomePage = () => {
                 postalCode: "395010",
                 addressCountry: "IN",
               },
-              sameAs: [
-                "https://github.com/kashyapRathod03/BlogWebApp",
-                "https://www.linkedin.com/company/techorcas",
-                "https://x.com/techorcas",
-              ],
+              sameAs: ["https://www.linkedin.com/company/techorcas"],
+              hasOfferCatalog: {
+                "@type": "OfferCatalog",
+                name: "TechOrcas Agency Services & Entry Sprints",
+                itemListElement: [
+                  ...AGENCY_PILLARS.map((pillar) => ({
+                    "@type": "Offer",
+                    itemOffered: {
+                      "@type": "Service",
+                      name: pillar.title,
+                      url: `https://techorcas.com/services/${pillar.slug}`,
+                      description: pillar.description,
+                    },
+                  })),
+                  ...ENTRY_SPRINTS.map((sprint) => ({
+                    "@type": "Offer",
+                    itemOffered: {
+                      "@type": "Service",
+                      name: sprint.title,
+                      url: `https://techorcas.com${sprint.to}`,
+                      description: sprint.description,
+                    },
+                  })),
+                ],
+              },
             },
             {
               "@type": "WebSite",
@@ -142,7 +170,7 @@ const HomePage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: APPLE_EASE }}
             >
-              Software Engineering &amp; AI Solutions
+              Software, AI Systems, Automation &amp; Growth Agency
             </motion.span>
 
             <h1 className="to-hero__title">
@@ -176,9 +204,9 @@ const HomePage = () => {
                   ease: APPLE_EASE,
                 }}
               >
-                From custom enterprise software and full-stack React, Java Spring Boot &amp; Node.js
-                web applications to grounded Spring AI / RAG workflow automation, we turn ideas into
-                impactful digital experiences from Surat, Gujarat for clients across India and globally.
+                TechOrcas combines enterprise AI systems &amp; LLM evaluation harnesses, n8n workflow
+                automation, full-stack React/Node.js/Spring Boot software, and SEO &amp; AI Visibility
+                (GEO) to ship measurable growth from Surat, India to global B2B teams.
               </motion.p>
             </div>
 
@@ -211,9 +239,9 @@ const HomePage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.42, ease: APPLE_EASE }}
             >
-              <span className="to-badge to-badge--teal">Spring AI + RAG</span>
-              <span className="to-badge to-badge--purple">React + Node.js</span>
-              <span className="to-badge">MongoDB · Docker</span>
+              <span className="to-badge to-badge--teal">AI Harness &amp; RAG</span>
+              <span className="to-badge to-badge--purple">n8n Automation</span>
+              <span className="to-badge">SEO · React · Spring Boot</span>
             </motion.div>
           </div>
         </div>
@@ -244,9 +272,9 @@ const HomePage = () => {
       <section className="to-section">
         <div className="to-container">
           <SectionHeading
-            eyebrow="What We Do"
-            title="Technology That Moves Your Business Forward."
-            subtitle="Modular engineering capabilities designed to ship resilient web platforms, internal software, and intelligent automation."
+            eyebrow="6 Core Agency Practices"
+            title="Full-Service Engineering, AI & Growth Under One Roof."
+            subtitle="Explore all six core TechOrcas capabilities across AI systems, LLM evaluation harnesses, n8n workflow automation, full-stack software, SEO/GEO visibility, and performance marketing."
           />
 
           <div className="to-bento-grid">
@@ -262,7 +290,7 @@ const HomePage = () => {
                   delay: Math.min(idx, 5) * 0.07,
                   ease: APPLE_EASE,
                 }}
-                whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                whileHover={canHover && !shouldReduceMotion ? { y: -4 } : undefined}
               >
                 <ServiceCard service={service} />
               </motion.div>
@@ -321,7 +349,7 @@ const HomePage = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.45, delay: idx * 0.07, ease: APPLE_EASE }}
-                whileHover={shouldReduceMotion ? undefined : { y: -6, scale: 1.01 }}
+                whileHover={canHover && !shouldReduceMotion ? { y: -6, scale: 1.01 } : undefined}
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
               >
                 <span className="to-badge to-badge--purple" style={{ alignSelf: "flex-start" }}>
@@ -397,45 +425,23 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Section 7: Development Process */}
-      <section id="process" className="to-section">
-        <div className="to-container">
-          <SectionHeading
-            eyebrow="Engineering Workflow"
-            title="From Idea to Production."
-            subtitle="A transparent four-stage delivery cadence built to eliminate ambiguity early and keep systems dependable after launch."
-          />
+      {/* Section 7: Agency Delivery Framework (4-Stage Timeline) */}
+      <AgencyDeliveryFramework />
 
-          <div className="to-process-timeline">
-            {DEVELOPMENT_PROCESS.map((stage, idx) => (
-              <motion.div
-                key={stage.step}
-                className="to-process-step"
-                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.44, delay: idx * 0.07, ease: APPLE_EASE }}
-              >
-                <span className="to-process-step__num">
-                  <FiCheckCircle size={15} aria-hidden="true" />
-                  STEP <AnimatedCounter value={Number(stage.step) || idx + 1} duration={0.5} />
-                </span>
-                <h3 style={{ fontSize: "1.2rem", marginBottom: 8 }}>{stage.title}</h3>
-                <p style={{ fontSize: "0.92rem", marginBottom: 0 }}>{stage.description}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Section 8: Active Engagements & Live Builds (Replaces generic testimonials) */}
+      <ActiveEngagementsSection />
 
-      {/* Section 8: Featured Projects */}
+      {/* Section 9: Verifiable Engineering Standards */}
+      <LiveEngineeringProof />
+
+      {/* Section 10: Featured Architecture & Leadership Portfolio */}
       <section className="to-section to-section--secondary">
         <div className="to-container">
           <SectionHeading
-            eyebrow="Portfolio & Architectures"
+            eyebrow="Leadership & Reference Architectures"
             eyebrowTone="purple"
-            title="Ideas Turned Into Digital Products."
-            subtitle="Explore our live publishing platform and engineering reference architectures built with the TechOrcas stack."
+            title="Enterprise Systems & Production Blueprints."
+            subtitle="Explore live hospitality SaaS builds, LDAP/SAML enterprise portals, AI harnesses, and unified Node.js platforms built by TechOrcas leadership."
           />
 
           <div className="to-grid-3">
@@ -446,7 +452,7 @@ const HomePage = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.45, delay: idx * 0.07, ease: APPLE_EASE }}
-                whileHover={shouldReduceMotion ? undefined : { y: -5 }}
+                whileHover={canHover && !shouldReduceMotion ? { y: -5 } : undefined}
               >
                 <ProjectCard project={project} />
               </motion.div>
@@ -455,12 +461,18 @@ const HomePage = () => {
 
           <div style={{ marginTop: 32 }}>
             <Button to="/portfolio" variant="secondary">
-              <span>View All Projects</span>
+              <span>Explore Full Engineering Portfolio</span>
               <FiArrowRight size={15} aria-hidden="true" />
             </Button>
           </div>
         </div>
       </section>
+
+      {/* Section 11: Low-Risk Entry Sprints */}
+      <AgencyEntrySprints />
+
+      {/* Section 12: Agency Standards & Commitments */}
+      <AgencyCommitments />
 
       {/* Section 9: Blog Preview */}
       <section className="to-section">

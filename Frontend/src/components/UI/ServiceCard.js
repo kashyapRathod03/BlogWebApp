@@ -12,7 +12,7 @@ const ServiceCard = ({ service, className = "" }) => (
     <h3 className="to-service-card__title">{service.title}</h3>
     <p className="to-service-card__desc">{service.description || service.shortDesc}</p>
     <Link to={`/services/${service.slug}`} className="to-service-card__link">
-      <span>Learn More</span>
+      <span>Explore {service.shortTitle || service.title}</span>
       <FiArrowRight size={15} aria-hidden="true" />
     </Link>
   </article>

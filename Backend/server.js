@@ -58,7 +58,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// Recover DA/PA & backlink equity from legacy Techorcas_front HTML routes via 301 redirects
+// Recover DA/PA & backlink equity from legacy HTML routes via 301 redirects
 const LEGACY_REDIRECT_MAP = {
   "/home": "/",
   "/home.html": "/",

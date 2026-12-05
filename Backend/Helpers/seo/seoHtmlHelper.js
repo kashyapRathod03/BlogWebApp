@@ -5,6 +5,8 @@ const {
   SERVICES_CATALOG,
   SOLUTIONS_CATALOG,
   PORTFOLIO_CATALOG,
+  ACTIVE_ENGAGEMENTS,
+  ENTRY_SPRINTS,
   CORE_FAQS,
 } = require("./siteCatalog");
 
@@ -379,9 +381,34 @@ const buildArticleListHtml = (stories = [], baseUrl) => {
 
 const buildHomepageSeoData = async (baseUrl) => {
   const stories = await fetchLatestStoriesForCrawler(10);
-  const title = "Spring AI, React & Node.js Engineering Studio | TechOrcas";
+  const title = "TechOrcas | AI Engineering, n8n Automation, SEO & Growth Agency";
   const description =
-    "Custom AI software development company in Surat, Gujarat building Spring AI RAG systems, React TypeScript web apps, and Node.js platforms globally.";
+    "Full-service Technology, AI Systems, AI Evaluation Harnesses, n8n Automation, Full-Stack Software, and SEO/GEO Growth agency in Surat, India serving global B2B teams.";
+
+  const offerCatalog = {
+    "@type": "OfferCatalog",
+    name: "TechOrcas Agency Services & Focused Sprints",
+    itemListElement: [
+      ...SERVICES_CATALOG.filter((s) => s.isCorePillar).map((s) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: s.title,
+          url: `${baseUrl}/services/${s.slug}`,
+          description: s.shortDesc,
+        },
+      })),
+      ...ENTRY_SPRINTS.map((sp) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: sp.title,
+          url: `${baseUrl}${sp.url}`,
+          description: sp.scope,
+        },
+      })),
+    ],
+  };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -402,17 +429,19 @@ const buildHomepageSeoData = async (baseUrl) => {
           contactType: "customer service",
           availableLanguage: ["English"],
         },
+        hasOfferCatalog: offerCatalog,
         description,
       },
       {
         "@type": "ProfessionalService",
         "@id": `${baseUrl}/#service`,
-        name: "TechOrcas Software Engineering & AI Studio",
+        name: "TechOrcas Full-Service Technology, AI & Growth Agency",
         url: baseUrl,
         email: STUDIO_INFO.email,
         address: STUDIO_INFO.address,
         image: `${baseUrl}/logo512.png`,
         description,
+        hasOfferCatalog: offerCatalog,
         provider: {
           "@id": `${baseUrl}/#organization`,
         },
@@ -452,6 +481,14 @@ const buildHomepageSeoData = async (baseUrl) => {
     .map((s) => `<li><a href="/services/${escapeHtml(s.slug)}">${escapeHtml(s.title)}</a> — ${escapeHtml(s.shortDesc)}</li>`)
     .join("\n      ");
 
+  const engagementsHtml = ACTIVE_ENGAGEMENTS.map(
+    (eng) => `<li><a href="${escapeHtml(eng.url)}">${escapeHtml(eng.title)}</a> (${escapeHtml(eng.status)}) — ${escapeHtml(eng.scope)}</li>`
+  ).join("\n      ");
+
+  const sprintsHtml = ENTRY_SPRINTS.map(
+    (sp) => `<li><a href="${escapeHtml(sp.url)}">${escapeHtml(sp.title)}</a> (${escapeHtml(sp.tier)}) — ${escapeHtml(sp.scope)}</li>`
+  ).join("\n      ");
+
   const faqHtml = CORE_FAQS.map(
     (faq) => `<article><h3>${escapeHtml(faq.q)}</h3><p>${escapeHtml(faq.a)}</p></article>`
   ).join("\n      ");
@@ -459,7 +496,7 @@ const buildHomepageSeoData = async (baseUrl) => {
   const semanticHtml = `
 <main>
   <header>
-    <h1>TechOrcas — Turning Ideas into Impactful Digital Experiences</h1>
+    <h1>TechOrcas — Technology, AI Engineering, n8n Automation &amp; Growth Agency</h1>
     <p>${escapeHtml(description)}</p>
     <p>Studio Location: ${escapeHtml(STUDIO_INFO.addressLabel)} · Email: ${escapeHtml(STUDIO_INFO.email)}</p>
     <nav aria-label="Primary Navigation">
@@ -475,11 +512,22 @@ const buildHomepageSeoData = async (baseUrl) => {
       <a href="/llms.txt">LLMs Directory</a>
     </nav>
   </header>
-  <section aria-label="Core Engineering Services">
-    <h2>What Software &amp; AI Engineering Services Does TechOrcas Provide?</h2>
-    <p>TechOrcas helps B2B startups and enterprise teams build React and TypeScript web applications, Java Spring Boot microservices, grounded Spring AI RAG systems, and single-server Node.js platforms.</p>
+  <section aria-label="6 Core Agency Practices">
+    <h2>What Software, AI Harness, n8n &amp; Growth Services Does TechOrcas Provide?</h2>
     <ul>
       ${servicesLinks}
+    </ul>
+  </section>
+  <section aria-label="Active Engagements and Live Builds">
+    <h2>Active Engagements &amp; Live Builds</h2>
+    <ul>
+      ${engagementsHtml}
+    </ul>
+  </section>
+  <section aria-label="Focused Entry Sprints">
+    <h2>Start With a Focused Audit or 1-Week Sprint</h2>
+    <ul>
+      ${sprintsHtml}
     </ul>
   </section>
   <section aria-label="Latest Published Articles">
@@ -687,7 +735,7 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
   const ogImage = resolveStoryImageUrl(story.image, baseUrl);
   const datePublished = formatIsoDate(story.publishedAt || story.createdAt);
   const dateModified = formatIsoDate(story.updatedAt || story.publishedAt || story.createdAt);
-  const authorName = story.author?.username || "TechOrcas Engineering Team";
+  const authorName = "TechOrcas Engineering Team";
   const category = story.category || "Engineering Insights";
 
   const plainBody = stripHtml(story.content || "", { preserveParagraphs: true });
@@ -725,17 +773,10 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
       dateModified,
       articleSection: category,
       author: {
-        "@type": "Person",
+        "@type": "Organization",
+        "@id": `${baseUrl}/#organization`,
         name: authorName,
-        jobTitle: "Full-Stack & AI Software Engineer",
         url: `${baseUrl}/about`,
-        sameAs: STUDIO_INFO.sameAs,
-        worksFor: {
-          "@type": "Organization",
-          "@id": `${baseUrl}/#organization`,
-          name: "TechOrcas",
-          url: baseUrl,
-        },
       },
       publisher: {
         "@type": "Organization",

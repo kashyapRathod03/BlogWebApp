@@ -11,6 +11,8 @@ const {
   SERVICES_CATALOG,
   SOLUTIONS_CATALOG,
   PORTFOLIO_CATALOG,
+  ACTIVE_ENGAGEMENTS,
+  ENTRY_SPRINTS,
 } = require("../Helpers/seo/siteCatalog");
 
 const router = express.Router();
@@ -201,12 +203,27 @@ router.get("/llms.txt", async (req, res) => {
       (r) => `- [${r.title}](${baseUrl}${r.path}): ${r.desc}`
     ),
     "",
-    "## Engineering Services",
-    ...SERVICES_CATALOG.map(
+    "## Core Agency Practices",
+    ...SERVICES_CATALOG.filter((s) => s.isCorePillar).map(
       (s) => `- [${s.title}](${baseUrl}/services/${s.slug}): ${s.shortDesc}`
     ),
     "",
-    "## Portfolio & Reference Architectures",
+    "## Active Engagements & Live Builds",
+    ...ACTIVE_ENGAGEMENTS.map(
+      (eng) => `- [${eng.title}](${baseUrl}${eng.url}) (${eng.status}): ${eng.scope}`
+    ),
+    "",
+    "## Entry Sprints",
+    ...ENTRY_SPRINTS.map(
+      (sp) => `- [${sp.title}](${baseUrl}${sp.url}) (${sp.tier}): ${sp.scope}`
+    ),
+    "",
+    "## Specialized Engineering Services",
+    ...SERVICES_CATALOG.filter((s) => !s.isCorePillar).map(
+      (s) => `- [${s.title}](${baseUrl}/services/${s.slug}): ${s.shortDesc}`
+    ),
+    "",
+    "## Leadership Systems & Portfolio Architectures",
     ...PORTFOLIO_CATALOG.map(
       (p) => `- [${p.title}](${baseUrl}/portfolio/${p.slug}): ${p.shortDesc}`
     ),
@@ -268,6 +285,16 @@ router.get("/llms-full.txt", async (req, res) => {
     `- MCP Server Card: ${baseUrl}/.well-known/mcp/server-card.json`,
     `- Contact Email: ${STUDIO_INFO.email}`,
     "",
+    "## Active Engagements & Entry Sprints",
+    "",
+    ...ACTIVE_ENGAGEMENTS.map(
+      (eng) => `- ${eng.title} (${eng.status}) [${baseUrl}${eng.url}]: ${eng.scope}`
+    ),
+    "",
+    ...ENTRY_SPRINTS.map(
+      (sp) => `- ${sp.title} (${sp.tier}) [${baseUrl}${sp.url}]: ${sp.scope}`
+    ),
+    "",
     "## Engineering Services",
     "",
     ...SERVICES_CATALOG.flatMap((s) => [
@@ -320,7 +347,7 @@ router.get("/llms-full.txt", async (req, res) => {
           if (!slugOrId) continue;
           const url = `${baseUrl}/blog/${encodeURIComponent(String(slugOrId))}`;
           const published = formatLastMod(story.publishedAt || story.createdAt);
-          const authorName = story.author?.username || "TechOrcas Editorial";
+          const authorName = "TechOrcas Engineering Team";
           const category = story.category || "Engineering Insights";
           const bodyText = stripHtml(story.content || "", { preserveParagraphs: true });
 

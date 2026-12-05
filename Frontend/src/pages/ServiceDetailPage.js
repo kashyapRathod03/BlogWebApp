@@ -80,7 +80,7 @@ const ServiceDetailPage = () => {
           { label: service.title },
         ]}
       >
-        <Button to="/contact" variant="primary" size="lg">
+        <Button to={`/contact?service=${encodeURIComponent(service.slug)}`} variant="primary" size="lg">
           <span>Discuss {service.title}</span>
           <FiArrowRight size={16} aria-hidden="true" />
         </Button>
@@ -173,9 +173,22 @@ const ServiceDetailPage = () => {
               <p style={{ marginBottom: 0 }}>{service.approach}</p>
             </div>
 
+            {Array.isArray(service.useCases) && service.useCases.length > 0 && (
+              <div>
+                <span className="to-solution-card__block-label" style={{ marginBottom: 8 }}>
+                  Target Use Cases
+                </span>
+                <ul className="to-solution-card__benefits" style={{ fontSize: "0.92rem", margin: 0 }}>
+                  {service.useCases.map((uc) => (
+                    <li key={uc}>{uc}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <div>
               <span className="to-solution-card__block-label" style={{ marginBottom: 10 }}>
-                Technologies Used
+                Technologies &amp; Stack
               </span>
               <div className="to-tech-row">
                 {service.technologies.map((tech) => (
