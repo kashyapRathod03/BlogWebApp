@@ -4,8 +4,8 @@ const net = require("net");
 
 const router = express.Router();
 
-const MAX_BODY_CHARS = 250000;
-const FETCH_TIMEOUT_MS = 6500;
+const MAX_BODY_CHARS = 350000;
+const FETCH_TIMEOUT_MS = 7000;
 
 function isPrivateOrReservedIpv4(ip) {
   const parts = ip.split(".").map((n) => Number.parseInt(n, 10));
@@ -13,15 +13,15 @@ function isPrivateOrReservedIpv4(ip) {
     return true;
   }
   const [a, b] = parts;
-  if (a === 0) return true; // "This" network 0.0.0.0/8
-  if (a === 10) return true; // RFC1918 10.0.0.0/8
-  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64.0.0/10
-  if (a === 127) return true; // Loopback 127.0.0.0/8
-  if (a === 169 && b === 254) return true; // Link-local 169.254.0.0/16 (incl. AWS IMDS)
-  if (a === 172 && b >= 16 && b <= 31) return true; // RFC1918 172.16.0.0/12
-  if (a === 192 && b === 168) return true; // RFC1918 192.168.0.0/16
-  if (a === 192 && b === 0) return true; // IETF protocol / TEST-NET-1
-  if (a >= 224) return true; // Multicast & reserved
+  if (a === 0) return true;
+  if (a === 10) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a === 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 192 && b === 0) return true;
+  if (a >= 224) return true;
   return false;
 }
 
@@ -37,9 +37,9 @@ function isPrivateOrReservedIp(ip) {
     if (cleanIp.startsWith("::ffff:")) {
       return isPrivateOrReservedIpv4(cleanIp.slice(7));
     }
-    if (/^(fc|fd)/i.test(cleanIp)) return true; // ULA fc00::/7
-    if (/^fe[89ab]/i.test(cleanIp)) return true; // Link-local fe80::/10
-    if (/^ff/i.test(cleanIp)) return true; // Multicast
+    if (/^(fc|fd)/i.test(cleanIp)) return true;
+    if (/^fe[89ab]/i.test(cleanIp)) return true;
+    if (/^ff/i.test(cleanIp)) return true;
     return false;
   }
   return true;
@@ -66,7 +66,7 @@ function isBlockedHostname(hostname) {
 
 async function normalizeAndValidateTarget(rawInput) {
   if (!rawInput || typeof rawInput !== "string") {
-    return { error: "Please provide a public domain name (e.g. techorcas.com)." };
+    return { error: "Please provide a public domain or URL (e.g. techorcas.com)." };
   }
   let candidate = rawInput.trim();
   if (!/^https?:\/\//i.test(candidate)) {
@@ -112,10 +112,118 @@ async function normalizeAndValidateTarget(rawInput) {
     }
   }
 
+  const origin = `${parsed.protocol}//${hostname}`;
+  const pathPart = `${parsed.pathname || "/"}${parsed.search || ""}`;
   return {
-    origin: `${parsed.protocol}//${hostname}`,
+    origin,
     hostname,
+    targetUrl: `${origin}${pathPart}`,
   };
+}
+
+/**
+ * Strict soft-404 detector: catches SPAs returning 200 OK with HTML shell
+ * for non-HTML endpoints like /robots.txt, /sitemap.xml, /llms.txt, or MCP JSON.
+ */
+function isHtmlFallback(res, bodyText) {
+  const ct = String(res?.contentType || "").toLowerCase();
+  const sample = String(bodyText ?? res?.text ?? "")
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .slice(0, 512)
+    .toLowerCase();
+
+  if (ct.includes("text/html") || ct.includes("application/xhtml+xml")) {
+    return true;
+  }
+  if (
+    sample.startsWith("<!doctype html") ||
+    sample.startsWith("<html") ||
+    sample.startsWith("<head") ||
+    sample.startsWith("<body") ||
+    sample.startsWith("<meta") ||
+    sample.startsWith("<script")
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function classifyEndpointStatus(res, { expected = "text" } = {}) {
+  if (!res || res.status === 0) return res?.error || "timeout";
+  if (res.status === 403 || res.status === 401 || res.status === 429) {
+    return `${res.status} (WAF / blocked)`;
+  }
+  if (res.status >= 400) return `${res.status}`;
+  if (res.ok && isHtmlFallback(res)) {
+    return "soft404 (HTML fallback)";
+  }
+  if (expected === "xml" && !/<(urlset|sitemapindex)\b/i.test(res.text || "")) {
+    return `${res.status} (non-XML)`;
+  }
+  if (expected === "json") {
+    try {
+      JSON.parse(res.text || "");
+    } catch (_) {
+      return `${res.status} (non-JSON)`;
+    }
+  }
+  return `${res.status} OK`;
+}
+
+function isWafBlocked(res) {
+  if (!res) return false;
+  if ([401, 403, 429, 503].includes(res.status)) {
+    const bodyLower = String(res.text || "").toLowerCase();
+    const wafHeader = String(res.cfMitigated || res.server || "").toLowerCase();
+    if (
+      res.status === 403 ||
+      res.status === 429 ||
+      wafHeader.includes("challenge") ||
+      wafHeader.includes("cloudflare") ||
+      bodyLower.includes("just a moment") ||
+      bodyLower.includes("attention required") ||
+      bodyLower.includes("access denied") ||
+      bodyLower.includes("cf-browser-verification")
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function parseRobotsStanzas(robotsText = "") {
+  const stanzas = new Map();
+  let currentAgents = [];
+
+  for (const rawLine of String(robotsText).split(/\r?\n/)) {
+    const line = rawLine.replace(/#.*$/, "").trim();
+    if (!line) continue;
+    const colonIdx = line.indexOf(":");
+    if (colonIdx === -1) continue;
+
+    const directive = line.slice(0, colonIdx).trim().toLowerCase();
+    const value = line.slice(colonIdx + 1).trim();
+
+    if (directive === "user-agent") {
+      const agentKey = value.toLowerCase();
+      if (!stanzas.has(agentKey)) {
+        stanzas.set(agentKey, { allow: [], disallow: [] });
+      }
+      currentAgents.push(agentKey);
+    } else if (directive === "allow" || directive === "disallow") {
+      for (const agent of currentAgents) {
+        stanzas.get(agent)[directive].push(value);
+      }
+    } else {
+      // Non-agent directives (like Sitemap:) reset agent grouping cleanly
+      if (directive !== "crawl-delay") {
+        currentAgents = [];
+      }
+    }
+  }
+
+  return stanzas;
 }
 
 async function safeFetchText(url) {
@@ -127,8 +235,9 @@ async function safeFetchText(url) {
       redirect: "follow",
       signal: controller.signal,
       headers: {
-        "User-Agent": "TechOrcas-AI-Visibility-Checker/1.0 (+https://techorcas.com/tools/ai-visibility-checker)",
-        Accept: "text/html,text/plain,application/json,application/xml;q=0.9,*/*;q=0.8",
+        "User-Agent": "TechOrcas-AIVisibilityBot/1.0 (+https://techorcas.com/tools/ai-visibility-checker)",
+        Accept: "text/html,application/xhtml+xml,text/plain,text/markdown,application/json,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
       },
     });
 
@@ -140,11 +249,20 @@ async function safeFetchText(url) {
     }
 
     const contentType = response.headers.get("content-type") || "";
+    const linkHeader = response.headers.get("link") || "";
+    const varyHeader = response.headers.get("vary") || "";
+    const cfMitigated = response.headers.get("cf-mitigated") || "";
+    const serverHeader = response.headers.get("server") || "";
     const rawText = await response.text();
+
     return {
       ok: response.ok,
       status: response.status,
       contentType,
+      linkHeader,
+      varyHeader,
+      cfMitigated,
+      server: serverHeader,
       text: rawText.slice(0, MAX_BODY_CHARS),
       finalUrl: response.url || url,
     };
@@ -153,6 +271,10 @@ async function safeFetchText(url) {
       ok: false,
       status: 0,
       contentType: "",
+      linkHeader: "",
+      varyHeader: "",
+      cfMitigated: "",
+      server: "",
       text: "",
       error: err.name === "AbortError" ? "Request timed out" : err.message || "Network error",
     };
@@ -161,8 +283,10 @@ async function safeFetchText(url) {
   }
 }
 
-function evaluateVisibility({ robots, llms, llmsFull, sitemap, mcpCard, homepage, origin }) {
+function evaluateVisibility({ robots, llms, llmsFull, sitemap, mcpCard, targetPage, origin, targetUrl }) {
   const checks = [];
+  const warnings = [];
+
   const addCheck = (id, category, label, passed, maxPoints, details) => {
     checks.push({
       id,
@@ -175,142 +299,236 @@ function evaluateVisibility({ robots, llms, llmsFull, sitemap, mcpCard, homepage
     });
   };
 
+  if (isWafBlocked(targetPage)) {
+    warnings.push(
+      `Target page returned HTTP ${targetPage.status} (bot protection / WAF challenge). HTML SEO and Schema checks below reflect the blocked response rather than live browser content.`
+    );
+  } else if (targetPage.status === 0) {
+    warnings.push(
+      `Could not fetch target page (${targetPage.error || "network timeout"}).`
+    );
+  } else if (targetPage.status >= 400) {
+    warnings.push(`Target URL returned HTTP ${targetPage.status}.`);
+  }
+
+  // ------------------------------------------------------------------------
+  // 1. Core Crawlability & Indexability (30 pts: 10 + 10 + 10)
+  // ------------------------------------------------------------------------
   const robotsText = robots.text || "";
-  const robotsOk = robots.ok && /user-agent\s*:/i.test(robotsText);
-  const allowsSearchBots =
-    robotsOk &&
-    !/user-agent:\s*\*\s*[\r\n]+disallow:\s*\/\s*$/im.test(robotsText) &&
-    /(OAI-SearchBot|PerplexityBot|Googlebot|Allow:\s*\/)/i.test(robotsText);
-  const declaresSitemapInRobots = /sitemap\s*:\s*https?:\/\//i.test(robotsText);
+  const robotsIsHtml = robots.ok && isHtmlFallback(robots);
+  const robotsWaf = isWafBlocked(robots);
+  const robotsOk = robots.ok && !robotsIsHtml && /user-agent\s*:/i.test(robotsText);
+
+  if (robotsWaf) {
+    warnings.push(`robots.txt returned HTTP ${robots.status} (WAF/bot challenge).`);
+  }
 
   addCheck(
     "robots-txt",
     "Crawlability",
-    "robots.txt reachable with crawler rules",
+    "Valid robots.txt reachable",
     robotsOk,
     10,
-    robotsOk ? `HTTP ${robots.status} with User-agent directives` : "Missing or unreachable /robots.txt"
+    robotsOk
+      ? `HTTP ${robots.status} with User-agent directives`
+      : robotsWaf
+      ? `Blocked by WAF / HTTP ${robots.status}`
+      : robotsIsHtml
+      ? "Soft-404: /robots.txt returned HTML fallback instead of plain text"
+      : `Unavailable (${robots.error || `HTTP ${robots.status}`})`
   );
+
+  const stanzas = robotsOk ? parseRobotsStanzas(robotsText) : new Map();
+  const wildcardRules = stanzas.get("*") || { allow: [], disallow: [] };
+  const wildcardBlocksRoot =
+    wildcardRules.disallow.includes("/") && !wildcardRules.allow.includes("/");
+
+  const retrievalBots = ["oai-searchbot", "chatgpt-user", "perplexitybot", "claude-searchbot"];
+  const explicitlyBlockedBots = [];
+  const explicitlyAllowedBots = [];
+
+  for (const bot of retrievalBots) {
+    const botRule = stanzas.get(bot);
+    if (!botRule) continue;
+    const blocksBotRoot = botRule.disallow.includes("/") && !botRule.allow.includes("/");
+    if (blocksBotRoot) {
+      explicitlyBlockedBots.push(bot);
+    } else if (botRule.allow.includes("/") || botRule.disallow.length === 0) {
+      explicitlyAllowedBots.push(bot);
+    }
+  }
+
+  // Permitted when robots.txt does not block * AND does not block retrieval bots
+  // (or missing robots.txt means default allow unless blocked, though we require valid robots.txt or non-blocking status; wait—treat valid robots.txt with no global Disallow: / and retrieval bots not blocked as Permitted)
+  const aiBotsPermitted =
+    robotsWaf
+      ? false
+      : (!robotsOk && robots.status === 404)
+      ? true // No robots.txt = search crawlers allowed by default per spec
+      : robotsOk && !wildcardBlocksRoot && explicitlyBlockedBots.length === 0;
+
+  let aiBotsDetail = "AI search retrieval bots permitted";
+  if (robotsWaf) {
+    aiBotsDetail = `Cannot verify due to WAF HTTP ${robots.status}`;
+  } else if (!robotsOk && robots.status === 404) {
+    aiBotsDetail = "No robots.txt blocking crawlers (consider adding explicit AI search directives)";
+  } else if (explicitlyBlockedBots.length > 0) {
+    aiBotsDetail = `Blocked retrieval bots: ${explicitlyBlockedBots.join(", ")}`;
+  } else if (wildcardBlocksRoot) {
+    aiBotsDetail = "Global User-agent: * Disallow: / blocks search and AI crawlers";
+  } else if (explicitlyAllowedBots.length > 0) {
+    aiBotsDetail = `Explicitly allows retrieval bots (${explicitlyAllowedBots.join(", ")}) cleanly`;
+  } else {
+    aiBotsDetail = "Permitted via User-agent: * without global Disallow: / (bonus: add explicit OAI-SearchBot / PerplexityBot rules)";
+  }
+
   addCheck(
     "ai-search-bots",
     "Crawlability",
-    "AI search & retrieval bots permitted",
-    allowsSearchBots,
+    "AI search & retrieval bots not blocked",
+    aiBotsPermitted,
     10,
-    allowsSearchBots
-      ? "Search crawlers allowed without global Disallow: /"
-      : "No explicit AI retrieval allowance or blocked globally"
-  );
-  addCheck(
-    "robots-sitemap",
-    "Crawlability",
-    "Sitemap declared in robots.txt",
-    declaresSitemapInRobots,
-    5,
-    declaresSitemapInRobots ? "Sitemap directive detected" : "No Sitemap URL found inside robots.txt"
+    aiBotsDetail
   );
 
-  const sitemapOk = sitemap.ok && /<(urlset|sitemapindex)\b/i.test(sitemap.text || "");
+  const sitemapWaf = isWafBlocked(sitemap);
+  const sitemapIsHtml = sitemap.ok && isHtmlFallback(sitemap);
+  const sitemapXmlOk = sitemap.ok && !sitemapIsHtml && /<(urlset|sitemapindex)\b/i.test(sitemap.text || "");
+  const declaresSitemapInRobots = !robotsIsHtml && robotsOk && /^sitemap\s*:\s*https?:\/\//im.test(robotsText);
+  const sitemapPassed = sitemapXmlOk || declaresSitemapInRobots;
+
+  let sitemapDetails = "No valid XML /sitemap.xml or Sitemap directive in robots.txt";
+  if (sitemapXmlOk && declaresSitemapInRobots) {
+    sitemapDetails = "Valid XML /sitemap.xml verified and declared in robots.txt";
+  } else if (sitemapXmlOk) {
+    sitemapDetails = `Valid XML /sitemap.xml (HTTP ${sitemap.status}; add Sitemap line to robots.txt)`;
+  } else if (declaresSitemapInRobots) {
+    sitemapDetails = sitemapIsHtml
+      ? "Sitemap URL declared in robots.txt (/sitemap.xml itself returned HTML)"
+      : "Sitemap URL declared cleanly in robots.txt";
+  } else if (sitemapWaf) {
+    sitemapDetails = `Blocked by WAF / HTTP ${sitemap.status}`;
+  } else if (sitemapIsHtml) {
+    sitemapDetails = "Soft-404: /sitemap.xml returned HTML page instead of XML";
+  } else if (sitemap.status >= 400) {
+    sitemapDetails = `Not found (HTTP ${sitemap.status})`;
+  }
+
   addCheck(
     "sitemap-xml",
     "Crawlability",
-    "Valid XML Sitemap served at /sitemap.xml",
-    sitemapOk,
+    "Valid XML sitemap or robots.txt Sitemap directive",
+    sitemapPassed,
     10,
-    sitemapOk ? `HTTP ${sitemap.status} XML sitemap verified` : "Missing or non-XML /sitemap.xml"
+    sitemapDetails
   );
 
-  const llmsOk = llms.ok && /^#\s+.+/m.test(llms.text || "") && (llms.text || "").length > 40;
-  addCheck(
-    "llms-txt",
-    "GEO / AEO",
-    "Markdown index published at /llms.txt",
-    llmsOk,
-    15,
-    llmsOk ? `Found structured /llms.txt (${llms.text.length} chars)` : "No valid Markdown /llms.txt found"
-  );
+  // ------------------------------------------------------------------------
+  // 2. On-Page SEO & Semantic HTML (30 pts: 8 + 7 + 5 + 5 + 5)
+  // ------------------------------------------------------------------------
+  const pageWafBlocked = isWafBlocked(targetPage);
+  const html = targetPage.text || "";
+  const htmlWithoutNoscript = html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, " ");
+  const cleanTextOnly = (raw = "") =>
+    String(raw)
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&apos;/g, "'")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/\s+/g, " ")
+      .trim();
 
-  const llmsFullOk = llmsFull.ok && (llmsFull.text || "").length > 100;
-  addCheck(
-    "llms-full-txt",
-    "GEO / AEO",
-    "Expanded corpus available at /llms-full.txt",
-    llmsFullOk,
-    5,
-    llmsFullOk ? `Found /llms-full.txt (${llmsFull.text.length} chars)` : "Optional /llms-full.txt not detected"
-  );
-
-  let mcpValid = false;
-  if (mcpCard.ok && mcpCard.text) {
-    try {
-      const parsedMcp = JSON.parse(mcpCard.text);
-      mcpValid = Boolean(parsedMcp && (parsedMcp.name || parsedMcp.serverInfo || parsedMcp.tools));
-    } catch (_) {
-      mcpValid = false;
-    }
-  }
-  addCheck(
-    "mcp-server-card",
-    "Agent Readiness",
-    "MCP discovery manifest (/.well-known/mcp/server-card.json)",
-    mcpValid,
-    10,
-    mcpValid ? "Valid JSON server card detected" : "No /.well-known/mcp/server-card.json found"
-  );
-
-  const html = homepage.text || "";
   const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  const titleText = titleMatch ? titleMatch[1].trim() : "";
-  const hasGoodTitle = titleText.length >= 25 && titleText.length <= 75;
+  const titleText = cleanTextOnly(titleMatch ? titleMatch[1] : "");
+  const hasGoodTitle = !pageWafBlocked && titleText.length >= 15 && titleText.length <= 70;
   addCheck(
     "html-title",
     "On-Page SEO",
-    "Optimized homepage <title> (25–75 chars)",
+    "Optimized <title> tag (15–70 chars)",
     hasGoodTitle,
-    5,
-    titleText ? `"${titleText}" (${titleText.length} chars)` : "Missing <title> tag"
+    8,
+    pageWafBlocked
+      ? `Blocked by WAF / HTTP ${targetPage.status} ("${titleText || "challenge page"}")`
+      : titleText
+      ? `"${titleText}" (${titleText.length} chars)`
+      : "Missing <title> tag"
   );
 
   const descMatch =
     html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i) ||
     html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i);
-  const descText = descMatch ? descMatch[1].trim() : "";
-  const hasMetaDesc = descText.length >= 70;
+  const descText = cleanTextOnly(descMatch ? descMatch[1] : "");
+  const hasMetaDesc = descText.length >= 70 && descText.length <= 170;
   addCheck(
     "meta-description",
     "On-Page SEO",
-    "Descriptive meta description (>=70 chars)",
+    "Descriptive meta description (70–170 chars)",
     hasMetaDesc,
-    5,
-    descText ? `${descText.length} chars` : "Missing meta description"
+    7,
+    descText
+      ? `${descText.length} chars${descText.length > 170 ? " (slightly long >170)" : descText.length < 70 ? " (too short <70)" : ""}`
+      : "Missing <meta name=\"description\">"
   );
 
   const canonicalMatch =
     html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i) ||
     html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']canonical["']/i);
   const canonicalUrl = canonicalMatch ? canonicalMatch[1].trim() : "";
-  const hasCanonical = Boolean(canonicalUrl && canonicalUrl.startsWith("http"));
+  const hasCanonical = Boolean(canonicalUrl && /^https?:\/\//i.test(canonicalUrl));
   addCheck(
     "canonical-tag",
     "On-Page SEO",
     "Absolute <link rel=\"canonical\"> present",
     hasCanonical,
     5,
-    hasCanonical ? canonicalUrl : "Missing absolute canonical URL"
+    hasCanonical ? canonicalUrl : canonicalUrl ? `Relative canonical (${canonicalUrl})` : "Missing canonical URL"
+  );
+
+  const h1Matches = [...htmlWithoutNoscript.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)]
+    .map((m) => cleanTextOnly(m[1]))
+    .filter(Boolean);
+  const h2Matches = [...htmlWithoutNoscript.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)]
+    .map((m) => cleanTextOnly(m[1]))
+    .filter(Boolean);
+  const hasSemanticHeadings = h1Matches.length === 1 && h2Matches.length >= 1;
+  addCheck(
+    "semantic-headings",
+    "On-Page SEO",
+    "Single semantic <h1> and structured <h2> sections",
+    hasSemanticHeadings,
+    5,
+    `Found ${h1Matches.length} <h1> and ${h2Matches.length} <h2> in initial HTML`
   );
 
   const hasCraBoilerplate = /You need to enable JavaScript to run this application/i.test(html);
+  const strippedVisibleBody = html
+    .replace(/<head[^>]*>[\s\S]*?<\/head>/gi, " ")
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const hasSsrReadableText = Boolean(html) && !hasCraBoilerplate && strippedVisibleBody.length >= 120;
   addCheck(
     "no-cra-noscript",
     "On-Page SEO",
-    "Clean <noscript> without empty SPA boilerplate",
-    Boolean(html) && !hasCraBoilerplate,
+    "Clean SSR/semantic HTML without JS-only shell",
+    hasSsrReadableText,
     5,
     hasCraBoilerplate
-      ? "Contains default CRA 'enable JavaScript' boilerplate"
-      : "No CRA noscript boilerplate detected"
+      ? "Contains CRA 'enable JavaScript' boilerplate"
+      : !html
+      ? "No HTML body fetched"
+      : strippedVisibleBody.length < 120
+      ? `Thin initial HTML body (${strippedVisibleBody.length} text chars; client-rendered SPA)`
+      : `Readable initial HTML (${strippedVisibleBody.length} text chars) without CRA boilerplate`
   );
 
+  // ------------------------------------------------------------------------
+  // 3. Structured Data & Entity Signals (20 pts: 12 + 8)
+  // ------------------------------------------------------------------------
   const ldJsonMatches = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
   const schemaTypes = new Set();
   for (const match of ldJsonMatches) {
@@ -336,23 +554,128 @@ function evaluateVisibility({ robots, llms, llmsFull, sitemap, mcpCard, homepage
   const hasRichSchema = schemaTypes.size > 0;
   addCheck(
     "json-ld-schema",
-    "Schema & E-E-A-T",
-    "Structured Schema.org JSON-LD graph present",
+    "Structured Data",
+    "Valid Schema.org JSON-LD graph present",
     hasRichSchema,
-    10,
+    12,
     hasRichSchema ? `Types found: ${Array.from(schemaTypes).join(", ")}` : "No valid application/ld+json found"
   );
 
-  const hasWebMcpSignals = /modelContext|registerTool|toolname=/i.test(html);
+  const hasOgTitle =
+    /<meta[^>]+property=["']og:title["'][^>]+content=["'][^"']+["']/i.test(html) ||
+    /<meta[^>]+content=["'][^"']+["'][^>]+property=["']og:title["']/i.test(html);
+  const hasOgDesc =
+    /<meta[^>]+property=["']og:description["'][^>]+content=["'][^"']+["']/i.test(html) ||
+    /<meta[^>]+content=["'][^"']+["'][^>]+property=["']og:description["']/i.test(html);
+  const hasFavicon = /<link[^>]+rel=["'][^"']*(?:icon|apple-touch-icon)[^"']*["'][^>]+href=["'][^"']+["']/i.test(html);
+  const hasOgAndBrand = hasOgTitle && hasOgDesc && hasFavicon;
   addCheck(
-    "webmcp-signals",
-    "Agent Readiness",
-    "Declarative or imperative WebMCP readiness hooks",
-    hasWebMcpSignals,
+    "og-brand-signals",
+    "Structured Data",
+    "Open Graph metadata & favicon brand signals",
+    hasOgAndBrand,
+    8,
+    hasOgAndBrand
+      ? "og:title, og:description & favicon verified"
+      : `Missing: ${[
+          !hasOgTitle && "og:title",
+          !hasOgDesc && "og:description",
+          !hasFavicon && "favicon link",
+        ]
+          .filter(Boolean)
+          .join(", ")}`
+  );
+
+  // ------------------------------------------------------------------------
+  // 4. Modern AI & Agent Readiness (20 pts: 10 + 5 + 5)
+  // ------------------------------------------------------------------------
+  const llmsWaf = isWafBlocked(llms);
+  const llmsIsHtml = llms.ok && isHtmlFallback(llms);
+  const llmsCt = String(llms.contentType || "").toLowerCase();
+  const llmsCtValid = !llmsCt || llmsCt.includes("text/plain") || llmsCt.includes("text/markdown");
+  const llmsOk =
+    llms.ok &&
+    !llmsIsHtml &&
+    llmsCtValid &&
+    /^#\s+.+/m.test(llms.text || "") &&
+    (llms.text || "").trim().length > 40;
+
+  addCheck(
+    "llms-txt",
+    "AI & Agent Readiness",
+    "Markdown directory published at /llms.txt",
+    llmsOk,
+    10,
+    llmsOk
+      ? `Valid Markdown /llms.txt (${llms.text.length} chars)`
+      : llmsWaf
+      ? `Blocked by WAF / HTTP ${llms.status}`
+      : llmsIsHtml
+      ? "Soft-404: /llms.txt returned HTML shell instead of Markdown"
+      : `Not found (${llms.error || `HTTP ${llms.status}`})`
+  );
+
+  const llmsFullWaf = isWafBlocked(llmsFull);
+  const llmsFullIsHtml = llmsFull.ok && isHtmlFallback(llmsFull);
+  const llmsFullCt = String(llmsFull.contentType || "").toLowerCase();
+  const llmsFullCtValid = !llmsFullCt || llmsFullCt.includes("text/plain") || llmsFullCt.includes("text/markdown");
+  const llmsFullOk =
+    llmsFull.ok &&
+    !llmsFullIsHtml &&
+    llmsFullCtValid &&
+    !/^\s*[\[{]/.test(llmsFull.text || "") &&
+    (llmsFull.text || "").trim().length > 100;
+
+  addCheck(
+    "llms-full-txt",
+    "AI & Agent Readiness",
+    "Expanded corpus available at /llms-full.txt",
+    llmsFullOk,
     5,
-    hasWebMcpSignals
-      ? "WebMCP tool hooks detected in initial document"
-      : "Registered dynamically in JS bundle or not present on landing HTML"
+    llmsFullOk
+      ? `Valid Markdown /llms-full.txt (${llmsFull.text.length} chars)`
+      : llmsFullWaf
+      ? `Blocked by WAF / HTTP ${llmsFull.status}`
+      : llmsFullIsHtml
+      ? "Soft-404: /llms-full.txt returned HTML fallback instead of Markdown"
+      : `Not found (${llmsFull.error || `HTTP ${llmsFull.status}`})`
+  );
+
+  let mcpValid = false;
+  const mcpWaf = isWafBlocked(mcpCard);
+  const mcpIsHtml = mcpCard.ok && isHtmlFallback(mcpCard);
+  if (mcpCard.ok && !mcpIsHtml && mcpCard.text) {
+    try {
+      const parsedMcp = JSON.parse(mcpCard.text);
+      mcpValid = Boolean(parsedMcp && (parsedMcp.name || parsedMcp.serverInfo || parsedMcp.tools));
+    } catch (_) {
+      mcpValid = false;
+    }
+  }
+  const hasWebMcpSignals = /modelContext|registerTool|toolname=/i.test(html);
+  const hasDiscoveryHeader =
+    /rel=["']?(?:mcp-server-card|alternate)["']?/i.test(targetPage.linkHeader || "") ||
+    /mcp-server-card/i.test(html) ||
+    /text\/markdown/i.test(targetPage.varyHeader || "");
+  const agentDiscoveryPassed = mcpValid || hasWebMcpSignals || hasDiscoveryHeader;
+
+  addCheck(
+    "agent-discovery",
+    "AI & Agent Readiness",
+    "MCP server card, WebMCP or agent discovery headers",
+    agentDiscoveryPassed,
+    5,
+    mcpValid
+      ? "Valid /.well-known/mcp/server-card.json detected"
+      : hasWebMcpSignals
+      ? "WebMCP declarative/imperative signals present in HTML"
+      : hasDiscoveryHeader
+      ? "Agent discovery Link / Vary headers present"
+      : mcpWaf
+      ? `MCP manifest blocked by WAF / HTTP ${mcpCard.status}`
+      : mcpIsHtml
+      ? "Soft-404 on MCP manifest and no WebMCP discovery headers"
+      : `No MCP manifest (HTTP ${mcpCard.status || "error"}) or WebMCP signals detected`
   );
 
   const score = checks.reduce((sum, item) => sum + item.points, 0);
@@ -360,19 +683,25 @@ function evaluateVisibility({ robots, llms, llmsFull, sitemap, mcpCard, homepage
 
   return {
     origin,
+    auditedUrl: targetUrl,
     score,
     maxScore,
-    grade: score >= 90 ? "A" : score >= 75 ? "B" : score >= 55 ? "C" : "D",
+    grade: score >= 85 ? "A" : score >= 70 ? "B" : score >= 50 ? "C" : "D",
+    warnings,
     checks,
     summary: {
       title: titleText,
       descriptionLength: descText.length,
       canonicalUrl,
+      h1Count: h1Matches.length,
+      h2Count: h2Matches.length,
       schemaTypes: Array.from(schemaTypes),
-      robotsStatus: robots.status,
-      llmsStatus: llms.status,
-      sitemapStatus: sitemap.status,
-      mcpStatus: mcpCard.status,
+      targetStatus: isWafBlocked(targetPage) ? `${targetPage.status} (WAF / blocked)` : `${targetPage.status || "timeout"}`,
+      robotsStatus: classifyEndpointStatus(robots),
+      llmsStatus: classifyEndpointStatus(llms),
+      llmsFullStatus: classifyEndpointStatus(llmsFull),
+      sitemapStatus: classifyEndpointStatus(sitemap, { expected: "xml" }),
+      mcpStatus: classifyEndpointStatus(mcpCard, { expected: "json" }),
     },
   };
 }
@@ -384,15 +713,15 @@ router.post("/ai-visibility-audit", async (req, res) => {
     return res.status(400).json({ success: false, message: validated.error });
   }
 
-  const { origin } = validated;
+  const { origin, targetUrl } = validated;
 
-  const [robots, llms, llmsFull, sitemap, mcpCard, homepage] = await Promise.all([
+  const [robots, llms, llmsFull, sitemap, mcpCard, targetPage] = await Promise.all([
     safeFetchText(`${origin}/robots.txt`),
     safeFetchText(`${origin}/llms.txt`),
     safeFetchText(`${origin}/llms-full.txt`),
     safeFetchText(`${origin}/sitemap.xml`),
     safeFetchText(`${origin}/.well-known/mcp/server-card.json`),
-    safeFetchText(`${origin}/`),
+    safeFetchText(targetUrl),
   ]);
 
   const report = evaluateVisibility({
@@ -401,8 +730,9 @@ router.post("/ai-visibility-audit", async (req, res) => {
     llmsFull,
     sitemap,
     mcpCard,
-    homepage,
+    targetPage,
     origin,
+    targetUrl,
   });
 
   return res.status(200).json({
