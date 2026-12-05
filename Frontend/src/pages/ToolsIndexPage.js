@@ -150,8 +150,8 @@ const ToolsIndexPage = () => (
                       color: "var(--text-primary)",
                     }}
                   >
-                    <div>
-                      <strong style={{ display: "block", fontSize: "0.82rem", fontFamily: "var(--font-mono)", color: "var(--accent-primary)" }}>
+                    <div style={{ minWidth: 0 }}>
+                      <strong style={{ display: "block", fontSize: "0.82rem", fontFamily: "var(--font-mono)", color: "var(--accent-primary)", overflowWrap: "anywhere" }}>
                         {ep.path}
                       </strong>
                       <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>{ep.label}</span>

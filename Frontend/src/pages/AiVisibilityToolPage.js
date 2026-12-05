@@ -477,8 +477,13 @@ const AiVisibilityToolPage = () => {
           {report && (
             <div className="to-card" style={{ marginBottom: 28 }}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16, marginBottom: 18 }}>
-                <div>
-                  <span className="to-eyebrow">Audit Result · {report.auditedUrl || report.origin}</span>
+                <div style={{ minWidth: 0 }}>
+                  <span
+                    className="to-eyebrow"
+                    style={{ maxWidth: "100%", overflowWrap: "anywhere" }}
+                  >
+                    Audit Result · {report.auditedUrl || report.origin}
+                  </span>
                   <h2 style={{ fontSize: "1.65rem", margin: 0, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                     <span>
                       Score: {report.score} / {report.maxScore}
@@ -585,17 +590,17 @@ const AiVisibilityToolPage = () => {
                       border: `1px solid ${item.passed ? "rgba(52, 211, 153, 0.25)" : "rgba(248, 113, 113, 0.25)"}`,
                     }}
                   >
-                    <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                    <div style={{ display: "flex", gap: 10, alignItems: "flex-start", minWidth: 0 }}>
                       {item.passed ? (
                         <FiCheckCircle size={17} color="#34D399" style={{ marginTop: 2, flexShrink: 0 }} />
                       ) : (
                         <FiAlertCircle size={17} color="#F87171" style={{ marginTop: 2, flexShrink: 0 }} />
                       )}
-                      <div>
-                        <strong style={{ display: "block", fontSize: "0.94rem", color: "var(--text-primary)" }}>
+                      <div style={{ minWidth: 0 }}>
+                        <strong style={{ display: "block", fontSize: "0.94rem", color: "var(--text-primary)", overflowWrap: "anywhere" }}>
                           {item.label}
                         </strong>
-                        <span style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
+                        <span style={{ fontSize: "0.84rem", color: "var(--text-secondary)", overflowWrap: "anywhere" }}>
                           [{item.category}] {item.details}
                         </span>
                       </div>
@@ -697,36 +702,60 @@ const AiVisibilityToolPage = () => {
 
           {/* Starter Manifest Export */}
           <div className="to-grid-2" style={{ marginBottom: 32 }}>
-            <div className="to-card">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+            <div className="to-card" style={{ minWidth: 0 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 10 }}>
                 <h3 style={{ fontSize: "1.1rem", margin: 0 }}>Recommended robots.txt</h3>
                 <button
                   type="button"
                   className="to-btn to-btn--ghost to-btn--sm"
+                  style={{ flexShrink: 0 }}
                   onClick={() => handleCopy("robots", starter.robotsTxt)}
                 >
                   <FiDownload size={14} />
                   <span>{copiedKey === "robots" ? "Copied!" : "Copy"}</span>
                 </button>
               </div>
-              <pre style={{ fontSize: "0.8rem", margin: 0, overflowX: "auto", color: "var(--text-secondary)" }}>
+              <pre
+                style={{
+                  fontSize: "0.8rem",
+                  margin: 0,
+                  maxWidth: "100%",
+                  overflowX: "auto",
+                  whiteSpace: "pre-wrap",
+                  overflowWrap: "anywhere",
+                  wordBreak: "break-word",
+                  color: "var(--text-secondary)",
+                }}
+              >
                 <code>{starter.robotsTxt}</code>
               </pre>
             </div>
 
-            <div className="to-card">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+            <div className="to-card" style={{ minWidth: 0 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 10 }}>
                 <h3 style={{ fontSize: "1.1rem", margin: 0 }}>Starter /llms.txt Manifest</h3>
                 <button
                   type="button"
                   className="to-btn to-btn--ghost to-btn--sm"
+                  style={{ flexShrink: 0 }}
                   onClick={() => handleCopy("llms", starter.llmsTxt)}
                 >
                   <FiDownload size={14} />
                   <span>{copiedKey === "llms" ? "Copied!" : "Copy"}</span>
                 </button>
               </div>
-              <pre style={{ fontSize: "0.8rem", margin: 0, overflowX: "auto", color: "var(--text-secondary)" }}>
+              <pre
+                style={{
+                  fontSize: "0.8rem",
+                  margin: 0,
+                  maxWidth: "100%",
+                  overflowX: "auto",
+                  whiteSpace: "pre-wrap",
+                  overflowWrap: "anywhere",
+                  wordBreak: "break-word",
+                  color: "var(--text-secondary)",
+                }}
+              >
                 <code>{starter.llmsTxt}</code>
               </pre>
             </div>

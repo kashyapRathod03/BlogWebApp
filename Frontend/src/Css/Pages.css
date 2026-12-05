@@ -324,20 +324,26 @@
 /* Standard Responsive Grids */
 .to-grid-2 {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
 
 .to-grid-3 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 
 .to-grid-4 {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
+}
+
+.to-grid-2 > *,
+.to-grid-3 > *,
+.to-grid-4 > * {
+  min-width: 0;
 }
 
 /* Tech Stack Grid */
@@ -350,7 +356,7 @@
 /* Process Timeline */
 .to-process-timeline {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
   position: relative;
 }
@@ -710,12 +716,12 @@
 
 @media (max-width: 900px) {
   .to-hero__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .to-grid-3,
   .to-grid-4 {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -726,12 +732,12 @@
   .to-grid-3,
   .to-grid-4,
   .to-process-timeline {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-column: span 12;
   }
 
   .to-bento-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .to-bento-wide,
