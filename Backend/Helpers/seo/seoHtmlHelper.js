@@ -112,6 +112,39 @@ const resolveStoryImageUrl = (image, baseUrl) => {
   return `${cleanBase}/uploads/${trimmed}`;
 };
 
+const buildTitle = (raw = "", suffix = " | TechOrcas", max = 60) => {
+  const clean = String(raw || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "TechOrcas";
+  if (suffix && `${clean}${suffix}`.length <= max) {
+    return `${clean}${suffix}`;
+  }
+  if (clean.length <= max) {
+    return clean;
+  }
+  const budget = Math.max(10, max - 3);
+  const sliced = clean.slice(0, budget);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const boundary = lastSpace > Math.floor(budget * 0.5) ? sliced.slice(0, lastSpace) : sliced;
+  return `${boundary.trim()}...`;
+};
+
+const CLOUDINARY_FULL_TRANSFORM = "w_1400,c_limit,q_auto:best,f_auto";
+
+const getCloudinaryFullHeroUrl = (url = "") => {
+  if (!url || typeof url !== "string") return url || "";
+  if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) {
+    return url;
+  }
+  const uploadIndex = url.indexOf("/upload/");
+  if (uploadIndex === -1) return url;
+  const prefix = url.substring(0, uploadIndex + 8);
+  let remainder = url.substring(uploadIndex + 8);
+  if (/^[a-z]_[^/]+\//.test(remainder)) {
+    remainder = remainder.replace(/^[a-z]_[^/]+\//, "");
+  }
+  return `${prefix}${CLOUDINARY_FULL_TRANSFORM}/${remainder}`;
+};
+
 const formatIsoDate = (dateValue) => {
   const date = dateValue ? new Date(dateValue) : new Date();
   if (Number.isNaN(date.getTime())) {
@@ -201,6 +234,12 @@ const injectSeoIntoHtml = (html, seoData = {}) => {
     `  <meta name="twitter:description" content="${escapeHtml(description)}" />`,
     `  <meta name="twitter:image" content="${escapeHtml(ogImage)}" />`,
   ];
+
+  if (seoData.preloadHeroImage) {
+    headTags.push(
+      `  <link rel="preload" as="image" href="${escapeHtml(seoData.preloadHeroImage)}" fetchpriority="high" />`
+    );
+  }
 
   if (seoData.jsonLd) {
     headTags.push(
@@ -381,9 +420,9 @@ const buildArticleListHtml = (stories = [], baseUrl) => {
 
 const buildHomepageSeoData = async (baseUrl) => {
   const stories = await fetchLatestStoriesForCrawler(10);
-  const title = "TechOrcas | AI Engineering, n8n Automation, SEO & Growth Agency";
+  const title = buildTitle("TechOrcas | AI Engineering, n8n Automation & Growth", "", 60);
   const description =
-    "Full-service Technology, AI Systems, AI Evaluation Harnesses, n8n Automation, Full-Stack Software, and SEO/GEO Growth agency in Surat, India serving global B2B teams.";
+    "Full-service AI Systems, AI Evaluation Harnesses, n8n Automation, Full-Stack Software, and SEO/GEO Growth agency in Surat, India serving global B2B teams.";
 
   const offerCatalog = {
     "@type": "OfferCatalog",
@@ -732,11 +771,32 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
   const slugOrId = story.slug || story._id;
   const canonicalUrl = `${baseUrl}/blog/${encodeURIComponent(String(slugOrId))}`;
   const description = getCleanExcerpt(story, 155) || story.title;
-  const ogImage = resolveStoryImageUrl(story.image, baseUrl);
+  const rawImage = resolveStoryImageUrl(story.image, baseUrl);
+  const heroImageUrl = getCloudinaryFullHeroUrl(rawImage);
+  const ogImage = heroImageUrl;
   const datePublished = formatIsoDate(story.publishedAt || story.createdAt);
   const dateModified = formatIsoDate(story.updatedAt || story.publishedAt || story.createdAt);
   const authorName = "TechOrcas Engineering Team";
   const category = story.category || "Engineering Insights";
+
+  let relatedStories = [];
+  if (mongoose.connection.readyState === 1) {
+    try {
+      relatedStories = await Story.find({
+        status: { $ne: "draft" },
+        _id: { $ne: story._id },
+      })
+        .select("title slug category createdAt")
+        .sort({ createdAt: -1 })
+        .limit(6)
+        .maxTimeMS(2000)
+        .lean();
+      relatedStories.sort((a, b) => (a.category === category ? -1 : 0) - (b.category === category ? -1 : 0));
+      relatedStories = relatedStories.slice(0, 3);
+    } catch (err) {
+      relatedStories = [];
+    }
+  }
 
   const plainBody = stripHtml(story.content || "", { preserveParagraphs: true });
   const bodyParagraphs = plainBody
@@ -816,6 +876,15 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
         .join("")}</ul></aside>`
     : "";
 
+  const relatedLinksHtml = relatedStories.length
+    ? `<nav aria-label="Related Articles"><h2>Related Engineering Articles</h2><ul>${relatedStories
+        .map((rel) => {
+          const relSlug = rel.slug || rel._id;
+          return `<li><a href="/blog/${escapeHtml(encodeURIComponent(String(relSlug)))}">${escapeHtml(rel.title)}</a></li>`;
+        })
+        .join("")}</ul></nav>`
+    : "";
+
   const semanticHtml = `
 <main>
   <article>
@@ -823,12 +892,14 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
       <p>${escapeHtml(category)}</p>
       <h1>${escapeHtml(story.title)}</h1>
       <p>By ${escapeHtml(authorName)} · Published <time datetime="${escapeHtml(datePublished)}">${escapeHtml(datePublished.split("T")[0])}</time> · Last Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(dateModified.split("T")[0])}</time></p>
+      <img src="${escapeHtml(heroImageUrl)}" alt="${escapeHtml(story.title)}" width="1200" height="675" />
     </header>
     ${tldrHtml}
     <section>
       ${bodyParagraphs || `<p>${escapeHtml(description)}</p>`}
     </section>
     <footer>
+      ${relatedLinksHtml}
       <a href="/blog">Browse All TechOrcas Articles</a> | <a href="/services">Explore Engineering Services</a> | <a href="/contact">Contact TechOrcas</a>
     </footer>
   </article>
@@ -836,11 +907,12 @@ const buildArticleSeoData = async (slugParam, baseUrl) => {
 
   return {
     baseUrl,
-    title: `${story.title} | TechOrcas`,
+    title: buildTitle(story.title, " | TechOrcas", 60),
     description,
     canonicalUrl,
     ogType: "article",
     ogImage,
+    preloadHeroImage: heroImageUrl,
     jsonLd: { "@context": "https://schema.org", "@graph": graph },
     semanticHtml,
     markdown: [
@@ -901,6 +973,24 @@ const buildNotFoundSeoData = (reqPath, baseUrl) => {
   };
 };
 
+const buildServiceUnavailableSeoData = (reqPath, baseUrl) => {
+  const description = "TechOrcas content database is temporarily reconnecting. Please retry in a moment.";
+  return {
+    baseUrl,
+    statusCode: 503,
+    retryAfter: 30,
+    noindex: true,
+    title: "Service Temporarily Unavailable | TechOrcas",
+    description,
+    canonicalUrl: `${baseUrl}${reqPath}`,
+    ogType: "website",
+    ogImage: `${baseUrl}/logo512.png`,
+    jsonLd: null,
+    semanticHtml: `<main><h1>Service Temporarily Unavailable</h1><p>${escapeHtml(description)}</p><nav><a href="/">Back to Home</a> | <a href="/blog">Explore Blog</a></nav></main>`,
+    markdown: null,
+  };
+};
+
 const buildSeoDataForRequest = async (reqPath) => {
   const baseUrl = getBaseUrl();
   const normalizedPath = (reqPath || "/").split("?")[0];
@@ -926,21 +1016,22 @@ const buildSeoDataForRequest = async (reqPath) => {
 
   const articleMatch = cleanKey.match(/^\/(?:blog|article|story)\/([^/]+)$/i);
   if (articleMatch) {
+    if (mongoose.connection.readyState !== 1) {
+      return buildServiceUnavailableSeoData(cleanKey, baseUrl);
+    }
     const slugParam = decodeURIComponent(articleMatch[1]);
     const articleSeo = await buildArticleSeoData(slugParam, baseUrl);
     if (articleSeo) {
       return { ...articleSeo, noindex, statusCode: 200 };
     }
-    if (mongoose.connection.readyState === 1) {
-      return buildNotFoundSeoData(cleanKey, baseUrl);
-    }
+    return buildNotFoundSeoData(cleanKey, baseUrl);
   }
 
   if (lowerKey === "/blog") {
     const stories = await fetchLatestStoriesForCrawler(10);
-    const title = "TechOrcas Blog | Spring AI, React, Node.js & GEO Guides";
+    const title = buildTitle("TechOrcas Blog | Spring AI, React & Node.js Guides", "", 60);
     const description =
-      "Engineering tutorials and deep dives on Spring AI RAG architecture, React TypeScript web apps, Hostinger Node.js deployment, and AI visibility SEO.";
+      "Engineering tutorials and deep dives on Spring AI RAG architecture, React TypeScript web apps, Node.js deployment, and AI search visibility SEO by TechOrcas.";
     return {
       baseUrl,
       statusCode: 200,

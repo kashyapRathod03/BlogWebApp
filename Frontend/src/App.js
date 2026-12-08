@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import axios from "axios";
 import {
   BrowserRouter as Router,
@@ -12,6 +12,7 @@ import PrivateRoute from "./components/Routing/PrivateRoute";
 import Header from "./components/GeneralScreens/Header";
 import Footer from "./components/GeneralScreens/Footer";
 import ScrollToTop from "./components/UI/ScrollToTop";
+import LoadingState from "./components/UI/LoadingState";
 import SmoothScrollProvider from "./components/common/SmoothScrollProvider";
 import { initWebMcp } from "./utils/webMcp";
 
@@ -61,21 +62,20 @@ import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 import LegalPage from "./pages/LegalPage";
 import ToolsIndexPage from "./pages/ToolsIndexPage";
-import AiVisibilityToolPage from "./pages/AiVisibilityToolPage";
-
-import LoginScreen from "./components/AuthScreens/LoginScreen";
-import RegisterScreen from "./components/AuthScreens/RegisterScreen";
+import DetailStory from "./components/StoryScreens/DetailStory";
 import ForgotPasswordScreen from "./components/AuthScreens/ForgotPasswordScreen";
 import ResetPasswordScreen from "./components/AuthScreens/ResetPasswordScreen";
-
-import AddStory from "./components/StoryScreens/AddStory";
-import DetailStory from "./components/StoryScreens/DetailStory";
-import EditStory from "./components/StoryScreens/EditStory";
-import Profile from "./components/ProfileScreens/Profile";
-import EditProfile from "./components/ProfileScreens/EditProfile";
 import ChangePassword from "./components/ProfileScreens/ChangePassword";
 import ReadListPage from "./components/ProfileScreens/ReadListPage";
 import NotFound from "./components/GeneralScreens/NotFound";
+
+const AiVisibilityToolPage = lazy(() => import("./pages/AiVisibilityToolPage"));
+const LoginScreen = lazy(() => import("./components/AuthScreens/LoginScreen"));
+const RegisterScreen = lazy(() => import("./components/AuthScreens/RegisterScreen"));
+const AddStory = lazy(() => import("./components/StoryScreens/AddStory"));
+const EditStory = lazy(() => import("./components/StoryScreens/EditStory"));
+const Profile = lazy(() => import("./components/ProfileScreens/Profile"));
+const EditProfile = lazy(() => import("./components/ProfileScreens/EditProfile"));
 
 const PAGE_EASE = [0.22, 1, 0.36, 1];
 
@@ -130,6 +130,7 @@ const App = () => {
         <Router>
           <ScrollToTop />
           <div className="App">
+      <Suspense fallback={<LoadingState message="Loading..." />}>
       <Routes>
         <Route path="/" element={<LayoutsWithHeader />}>
           {/* Agency & Publication Routes */}
@@ -175,6 +176,7 @@ const App = () => {
         <Route path="/forgotpassword" element={<ForgotPasswordScreen />} />
         <Route path="/resetpassword" element={<ResetPasswordScreen />} />
           </Routes>
+      </Suspense>
           </div>
         </Router>
       </SmoothScrollProvider>

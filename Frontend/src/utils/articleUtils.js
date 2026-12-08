@@ -73,6 +73,14 @@ export const parseContentWithToc = (html = "") => {
     });
   });
 
+  doc.body.querySelectorAll("img").forEach((img) => {
+    if (!img.getAttribute("loading")) img.setAttribute("loading", "lazy");
+    if (!img.getAttribute("decoding")) img.setAttribute("decoding", "async");
+    if (!img.getAttribute("alt") || !img.getAttribute("alt").trim()) {
+      img.setAttribute("alt", "TechOrcas article illustration");
+    }
+  });
+
   return {
     processedHtml: doc.body.innerHTML,
     headings,

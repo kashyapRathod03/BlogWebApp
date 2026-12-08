@@ -67,6 +67,9 @@ const SEOHead = ({
     }
     canonicalEl.setAttribute("href", canonicalUrl);
 
+    const serverLd = document.getElementById("server-json-ld");
+    if (serverLd) serverLd.remove();
+
     const existingLd = document.getElementById("to-json-ld");
     if (existingLd) existingLd.remove();
 

@@ -69,9 +69,13 @@ router.get("/robots.txt", (req, res) => {
     "Disallow: /forgotpassword",
     "Disallow: /resetpassword",
     "Disallow: /profile",
+    "Disallow: /edit_profile",
+    "Disallow: /change_password",
+    "Disallow: /readlist",
     "Disallow: /addstory",
     "Disallow: /my-stories",
     "Disallow: /my-blogs",
+    "Disallow: /story/",
     "Disallow: /dashboard",
     "Disallow: /admin",
     "",
@@ -119,14 +123,15 @@ router.get("/robots.txt", (req, res) => {
   return res.status(200).send(robotsTxt);
 });
 
+const STATIC_LASTMOD = process.env.BUILD_DATE || "2026-12-01";
+
 router.get("/sitemap.xml", async (req, res) => {
   const baseUrl = getBaseUrl();
-  const today = formatLastMod(new Date());
 
   const urlEntries = STATIC_ROUTES.map(
     (route) => `  <url>
     <loc>${escapeXml(`${baseUrl}${route.path}`)}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_LASTMOD}</lastmod>
     <changefreq>${route.changefreq}</changefreq>
     <priority>${route.priority}</priority>
   </url>`
@@ -135,7 +140,7 @@ router.get("/sitemap.xml", async (req, res) => {
   for (const service of SERVICES_CATALOG) {
     urlEntries.push(`  <url>
     <loc>${escapeXml(`${baseUrl}/services/${service.slug}`)}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_LASTMOD}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>`);
@@ -144,7 +149,7 @@ router.get("/sitemap.xml", async (req, res) => {
   for (const project of PORTFOLIO_CATALOG) {
     urlEntries.push(`  <url>
     <loc>${escapeXml(`${baseUrl}/portfolio/${project.slug}`)}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${STATIC_LASTMOD}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>`);

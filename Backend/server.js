@@ -152,6 +152,17 @@ app.get(["/api/health", "/health"], cacheNoStore, (req, res) => {
 // Dynamic SEO Routes (MUST be mounted before express.static and SPA catch-all)
 app.use("/", seoRoute);
 
+// Redirect browser HTML requests on legacy /story/:slug to canonical /blog/:slug (301)
+app.get("/story/:slug", (req, res, next) => {
+  const accept = (req.headers.accept || "").toLowerCase();
+  if (accept.includes("text/html") && !req.xhr) {
+    const queryIndex = (req.originalUrl || "").indexOf("?");
+    const qs = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : "";
+    return res.redirect(301, `/blog/${encodeURIComponent(req.params.slug)}${qs}`);
+  }
+  return next();
+});
+
 // Mount API & Feature Routes
 app.use("/", IndexRoute);
 
@@ -228,6 +239,10 @@ if (distDir) {
       const baseUrl = getBaseUrl();
       const seoData = await buildSeoDataForRequest(req.path);
       const statusCode = seoData.statusCode || 200;
+
+      if (statusCode === 503) {
+        res.setHeader("Retry-After", String(seoData.retryAfter || 30));
+      }
 
       res.setHeader("Vary", "Accept");
       res.setHeader("Content-Signal", "search=yes, ai-input=yes, ai-train=no");

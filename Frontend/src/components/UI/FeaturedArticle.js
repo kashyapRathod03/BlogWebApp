@@ -28,7 +28,13 @@ const FeaturedArticle = ({ story }) => {
       transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
     >
       <Link to={`/blog/${story.slug}`} className="to-featured-article__media">
-        <OptimizedImage src={imageSrc} alt={story.title} variant="preview" />
+        <OptimizedImage
+          src={imageSrc}
+          alt={story.title}
+          variant="preview"
+          loading="eager"
+          fetchpriority="high"
+        />
       </Link>
 
       <motion.div

@@ -12,11 +12,8 @@ const ParallaxArticleHero = ({ src, alt }) => {
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
 
   return (
-    <motion.div
+    <div
       ref={containerRef}
-      initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
       style={{
         overflow: "hidden",
         borderRadius: "var(--radius-lg)",
@@ -33,9 +30,11 @@ const ParallaxArticleHero = ({ src, alt }) => {
           variant="full"
           fetchpriority="high"
           loading="eager"
+          width={1200}
+          height={675}
         />
       </motion.div>
-    </motion.div>
+    </div>
   );
 };
 

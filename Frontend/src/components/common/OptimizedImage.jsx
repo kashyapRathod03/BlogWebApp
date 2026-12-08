@@ -27,6 +27,8 @@ const OptimizedImage = ({
   style = {},
   loading,
   fetchpriority,
+  width,
+  height,
   onError,
   ...rest
 }) => {
@@ -50,6 +52,8 @@ const OptimizedImage = ({
 
   const defaultLoading = loading || (variant === "full" ? "eager" : "lazy");
   const defaultFetchPriority = fetchpriority || (variant === "full" ? "high" : "auto");
+  const resolvedWidth = width || (variant === "full" ? 1200 : 600);
+  const resolvedHeight = height || (variant === "full" ? 675 : 338);
 
   const handleError = (e) => {
     if (!hasError) {
@@ -71,11 +75,13 @@ const OptimizedImage = ({
       }}
     >
       {/* 1. Micro-LQIP Blurred Placeholder */}
-      {blurUrl && !isLoaded && (
+      {blurUrl && variant !== "full" && !isLoaded && (
         <img
           src={blurUrl}
           alt={alt}
           aria-hidden="true"
+          width={resolvedWidth}
+          height={resolvedHeight}
           style={{
             position: "absolute",
             top: 0,
@@ -95,6 +101,8 @@ const OptimizedImage = ({
       <img
         src={targetUrl}
         alt={alt}
+        width={resolvedWidth}
+        height={resolvedHeight}
         loading={defaultLoading}
         fetchpriority={defaultFetchPriority}
         decoding="async"
@@ -105,7 +113,7 @@ const OptimizedImage = ({
           height: "100%",
           objectFit: style.objectFit || "cover",
           display: "block",
-          opacity: isLoaded || !blurUrl ? 1 : 0,
+          opacity: variant === "full" || isLoaded || !blurUrl ? 1 : 0,
           transition: "opacity 0.35s ease-in-out",
         }}
         {...rest}

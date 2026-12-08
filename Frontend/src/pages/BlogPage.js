@@ -66,15 +66,22 @@ const BlogPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchKey, categoryParam, labelParam, pageParam]);
 
-  const updateQuery = (nextSearch, nextCategory, nextLabel, nextPage) => {
+  const buildBlogPageUrl = (nextSearch, nextCategory, nextLabel, nextPage) => {
     const qs = new URLSearchParams();
     if (nextSearch) qs.set("search", nextSearch);
     if (nextCategory && nextCategory !== "All") qs.set("category", nextCategory);
     if (nextLabel && nextLabel !== "All") qs.set("label", nextLabel);
     if (nextPage > 1) qs.set("page", String(nextPage));
     const queryStr = qs.toString();
-    navigate(`/blog${queryStr ? `?${queryStr}` : ""}`);
+    return `/blog${queryStr ? `?${queryStr}` : ""}`;
   };
+
+  const updateQuery = (nextSearch, nextCategory, nextLabel, nextPage) => {
+    navigate(buildBlogPageUrl(nextSearch, nextCategory, nextLabel, nextPage));
+  };
+
+  const blogCanonicalPath =
+    pageParam > 1 ? buildBlogPageUrl(searchKey, categoryParam, labelParam, pageParam) : "/blog";
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -94,9 +101,9 @@ const BlogPage = () => {
   return (
     <main>
       <SEOHead
-        title="TechOrcas Engineering Blog | Spring AI, React & Node.js Guides"
+        title="Engineering Blog: Spring AI, React & Node.js"
         description="Technical guides and architecture deep-dives on React, TypeScript, Node.js, Java Spring Boot, Spring AI RAG, and AI search readiness by TechOrcas."
-        canonicalPath="/blog"
+        canonicalPath={blogCanonicalPath}
       />
 
       <PageHero
@@ -216,7 +223,7 @@ const BlogPage = () => {
               }
               onAction={
                 searchKey || categoryParam !== "All"
-                  ? () => updateQuery("", "All", 1)
+                  ? () => updateQuery("", "All", "All", 1)
                   : undefined
               }
             />
@@ -243,37 +250,42 @@ const BlogPage = () => {
 
               {/* Pagination */}
               {pages > 1 && (
-                <div className="to-pagination" aria-label="Blog Pagination">
-                  <motion.button
-                    type="button"
-                    disabled={pageParam <= 1}
-                    onClick={() => updateQuery(searchKey, categoryParam, labelParam, pageParam - 1)}
-                    aria-label="Previous page"
-                    whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
-                  >
-                    <FiChevronLeft size={16} />
-                  </motion.button>
+                <nav className="to-pagination" aria-label="Blog Pagination">
+                  {pageParam <= 1 ? (
+                    <span className="to-page--disabled" aria-disabled="true" aria-label="Previous page">
+                      <FiChevronLeft size={16} />
+                    </span>
+                  ) : (
+                    <Link
+                      to={buildBlogPageUrl(searchKey, categoryParam, labelParam, pageParam - 1)}
+                      aria-label="Previous page"
+                    >
+                      <FiChevronLeft size={16} />
+                    </Link>
+                  )}
                   {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-                    <motion.button
+                    <Link
                       key={p}
-                      type="button"
+                      to={buildBlogPageUrl(searchKey, categoryParam, labelParam, p)}
                       className={p === pageParam ? "to-page--active" : ""}
-                      onClick={() => updateQuery(searchKey, categoryParam, labelParam, p)}
-                      whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
+                      aria-current={p === pageParam ? "page" : undefined}
                     >
                       {p}
-                    </motion.button>
+                    </Link>
                   ))}
-                  <motion.button
-                    type="button"
-                    disabled={pageParam >= pages}
-                    onClick={() => updateQuery(searchKey, categoryParam, labelParam, pageParam + 1)}
-                    aria-label="Next page"
-                    whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
-                  >
-                    <FiChevronRight size={16} />
-                  </motion.button>
-                </div>
+                  {pageParam >= pages ? (
+                    <span className="to-page--disabled" aria-disabled="true" aria-label="Next page">
+                      <FiChevronRight size={16} />
+                    </span>
+                  ) : (
+                    <Link
+                      to={buildBlogPageUrl(searchKey, categoryParam, labelParam, pageParam + 1)}
+                      aria-label="Next page"
+                    >
+                      <FiChevronRight size={16} />
+                    </Link>
+                  )}
+                </nav>
               )}
 
               {/* Popular Articles (only when multiple real articles exist) */}

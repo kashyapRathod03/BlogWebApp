@@ -316,7 +316,12 @@ const DetailStory = () => {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: "https://techorcas.com/" },
           { "@type": "ListItem", position: 2, name: "Blog", item: "https://techorcas.com/blog" },
-          { "@type": "ListItem", position: 3, name: story.title },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: story.title,
+            item: `https://techorcas.com/blog/${story.slug}`,
+          },
         ],
       },
       ...(extractedFaqs.length > 0
