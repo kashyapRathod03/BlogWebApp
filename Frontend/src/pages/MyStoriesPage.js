@@ -26,6 +26,19 @@ import SEOHead from "../components/UI/SEOHead";
 import "../Css/Pages.css";
 import "../Css/BloggerEditor.css";
 
+const formatDisplayTitle = (title) =>
+  String(title || "")
+    .trim()
+    .replace(/^["']+|["']+$/g, "")
+    .trim();
+
+const formatDisplaySlug = (slug) =>
+  String(slug || "")
+    .trim()
+    .replace(/^["']+|["']+$/g, "")
+    .split(/["'\s]/)[0]
+    .trim();
+
 const MyStoriesPage = () => {
   const { config, activeUser } = useContext(AuthContext);
   const location = useLocation();
@@ -286,13 +299,13 @@ const MyStoriesPage = () => {
               <table className="to-dashboard-table" aria-label="Creator Posts Table">
                 <thead>
                   <tr>
-                    <th style={{ width: 70 }}>Cover</th>
-                    <th>Post Title &amp; Metadata</th>
-                    <th>Status</th>
-                    <th>Labels</th>
-                    <th>Views</th>
-                    <th>Date</th>
-                    <th style={{ textAlign: "right" }}>Actions</th>
+                    <th className="to-dashboard-col--cover">Cover</th>
+                    <th className="to-dashboard-col--title">Post Title &amp; Metadata</th>
+                    <th className="to-dashboard-col--status">Status</th>
+                    <th className="to-dashboard-col--labels">Labels</th>
+                    <th className="to-dashboard-col--views">Views</th>
+                    <th className="to-dashboard-col--date">Date</th>
+                    <th className="to-dashboard-col--actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -303,60 +316,47 @@ const MyStoriesPage = () => {
                     const formattedDate = formatArticleDate(
                       story.publishedAt || story.createdAt
                     );
+                    const displayTitle = formatDisplayTitle(story.title) || "Untitled Post";
+                    const displaySlug = formatDisplaySlug(story.slug);
+                    const allLabels = Array.isArray(story.labels) ? story.labels : [];
+                    const visibleLabels = allLabels.slice(0, 3);
+                    const extraLabelCount = Math.max(0, allLabels.length - 3);
 
                     return (
                       <tr key={story._id || story.slug}>
                         {/* Thumbnail */}
-                        <td>
-                          <div
-                            style={{
-                              width: 52,
-                              height: 40,
-                              borderRadius: 6,
-                              overflow: "hidden",
-                              background: "var(--bg-secondary)",
-                            }}
-                          >
+                        <td className="to-dashboard-col--cover">
+                          <div className="to-dashboard-thumb">
                             <OptimizedImage
                               src={getImageUrl(story.image)}
-                              alt={story.title}
+                              alt={displayTitle}
                               variant="preview"
-                              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                             />
                           </div>
                         </td>
 
-                        {/* Title & Preview */}
-                        <td>
-                          <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                        {/* Title & Clean Slug Metadata */}
+                        <td className="to-dashboard-col--title">
+                          <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
                             <Link
                               to={isDraft ? `/story/${story.slug}/edit` : `/blog/${story.slug}`}
-                              style={{
-                                color: "var(--text-primary)",
-                                fontWeight: 600,
-                                fontSize: "0.96rem",
-                                textDecoration: "none",
-                              }}
+                              className="to-dashboard-title-link"
+                              title={displayTitle}
                             >
-                              {story.title}
+                              {displayTitle}
                             </Link>
                             <span
-                              style={{
-                                fontSize: "0.78rem",
-                                color: "var(--text-secondary)",
-                                maxWidth: 440,
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                              }}
+                              className="to-dashboard-slug-sub"
+                              title={displaySlug ? `/blog/${displaySlug}` : undefined}
                             >
-                              {story.searchDescription || story.excerpt || "No search description added"}
+                              {displaySlug ? `/blog/${displaySlug}` : "No slug"}
                             </span>
                           </div>
                         </td>
 
                         {/* Status Badge */}
-                        <td>
+                        <td className="to-dashboard-col--status">
                           {isDraft ? (
                             <span className="to-status-pill to-status-pill--draft">Draft</span>
                           ) : (
@@ -364,19 +364,28 @@ const MyStoriesPage = () => {
                           )}
                         </td>
 
-                        {/* Labels */}
-                        <td>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, maxWidth: 220 }}>
-                            {(story.labels || []).length > 0 ? (
-                              story.labels.map((lbl) => (
-                                <span
-                                  key={lbl}
-                                  className="to-sidebar-chip"
-                                  style={{ fontSize: "0.72rem", padding: "1px 7px" }}
-                                >
-                                  {lbl}
-                                </span>
-                              ))
+                        {/* Labels (Max 3 + +N counter with hover tooltip) */}
+                        <td className="to-dashboard-col--labels">
+                          <div
+                            className="to-dashboard-labels-list"
+                            title={allLabels.length > 0 ? allLabels.join(", ") : undefined}
+                          >
+                            {visibleLabels.length > 0 ? (
+                              <>
+                                {visibleLabels.map((lbl) => (
+                                  <span key={lbl} className="to-dashboard-label-pill">
+                                    {lbl}
+                                  </span>
+                                ))}
+                                {extraLabelCount > 0 && (
+                                  <span
+                                    className="to-dashboard-label-pill to-dashboard-label-pill--more"
+                                    title={allLabels.join(", ")}
+                                  >
+                                    +{extraLabelCount}
+                                  </span>
+                                )}
+                              </>
                             ) : (
                               <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
                                 —
@@ -386,43 +395,44 @@ const MyStoriesPage = () => {
                         </td>
 
                         {/* Views Count */}
-                        <td>
+                        <td className="to-dashboard-col--views">
                           <div
                             style={{
                               display: "inline-flex",
                               alignItems: "center",
                               gap: 6,
-                              fontSize: "0.88rem",
+                              whiteSpace: "nowrap",
+                              fontSize: "0.86rem",
                               color: "var(--text-primary)",
                             }}
                           >
-                            <FiEye size={14} color="var(--accent-primary)" />
+                            <FiEye size={14} color="var(--accent-primary)" aria-hidden="true" />
                             <span>{story.views || 0}</span>
                           </div>
                         </td>
 
                         {/* Date */}
-                        <td style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
+                        <td
+                          className="to-dashboard-col--date"
+                          style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}
+                        >
                           {formattedDate}
                         </td>
 
                         {/* Quick Actions */}
-                        <td style={{ textAlign: "right" }}>
+                        <td className="to-dashboard-col--actions">
                           {isConfirmingDelete ? (
-                            <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                            <div className="to-dashboard-actions-row">
                               <button
                                 type="button"
                                 onClick={() => handleDeleteStory(story.slug)}
                                 disabled={isActing}
+                                className="to-dashboard-action-btn"
                                 style={{
                                   background: "#EF4444",
                                   color: "#FFF",
-                                  border: "none",
-                                  borderRadius: 6,
-                                  padding: "4px 8px",
-                                  fontSize: "0.76rem",
+                                  borderColor: "#EF4444",
                                   fontWeight: 600,
-                                  cursor: "pointer",
                                 }}
                               >
                                 {isActing ? "Deleting..." : "Confirm"}
@@ -430,66 +440,47 @@ const MyStoriesPage = () => {
                               <button
                                 type="button"
                                 onClick={() => setDeleteConfirmSlug(null)}
-                                style={{
-                                  background: "rgba(255,255,255,0.1)",
-                                  color: "#FFF",
-                                  border: "none",
-                                  borderRadius: 6,
-                                  padding: "4px 8px",
-                                  fontSize: "0.76rem",
-                                  cursor: "pointer",
-                                }}
+                                className="to-dashboard-action-btn"
                               >
                                 Cancel
                               </button>
                             </div>
                           ) : (
-                            <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                              <Button
+                            <div className="to-dashboard-actions-row">
+                              <Link
                                 to={`/story/${story.slug}/edit`}
-                                variant="ghost"
-                                size="sm"
-                                style={{ padding: "4px 8px", fontSize: "0.8rem" }}
+                                className="to-dashboard-action-btn"
                                 title="Edit post in Blogger editor"
                               >
-                                <FiEdit3 size={13} />
+                                <FiEdit3 size={13} aria-hidden="true" />
                                 <span>Edit</span>
-                              </Button>
+                              </Link>
 
                               {!isDraft && (
-                                <Button
+                                <Link
                                   to={`/blog/${story.slug}`}
-                                  variant="ghost"
-                                  size="sm"
-                                  style={{ padding: "4px 8px", fontSize: "0.8rem" }}
+                                  className="to-dashboard-action-btn"
                                   title="View published article"
                                 >
-                                  <FiExternalLink size={13} />
+                                  <FiExternalLink size={13} aria-hidden="true" />
                                   <span>View</span>
-                                </Button>
+                                </Link>
                               )}
 
                               <button
                                 type="button"
                                 onClick={() => handleToggleStatus(story)}
                                 disabled={isActing}
-                                className="to-toolbar-btn"
-                                style={{
-                                  width: "auto",
-                                  padding: "4px 8px",
-                                  fontSize: "0.76rem",
-                                  borderRadius: 6,
-                                  border: "1px solid var(--border-subtle)",
-                                }}
+                                className="to-dashboard-action-btn"
                                 title={isDraft ? "Publish this draft" : "Revert article to draft"}
                               >
                                 {isDraft ? (
                                   <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#10B981" }}>
-                                    <FiCheckCircle size={12} /> Publish
+                                    <FiCheckCircle size={12} aria-hidden="true" /> Publish
                                   </span>
                                 ) : (
                                   <span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "#F59E0B" }}>
-                                    <FiRefreshCw size={12} /> Revert to Draft
+                                    <FiRefreshCw size={12} aria-hidden="true" /> Revert to Draft
                                   </span>
                                 )}
                               </button>
@@ -497,11 +488,12 @@ const MyStoriesPage = () => {
                               <button
                                 type="button"
                                 onClick={() => setDeleteConfirmSlug(story.slug)}
-                                className="to-toolbar-btn"
-                                style={{ color: "#FCA5A5", borderRadius: 6 }}
+                                className="to-dashboard-action-btn"
+                                style={{ color: "#FCA5A5", padding: "6px 8px" }}
                                 title="Delete post"
+                                aria-label="Delete post"
                               >
-                                <FiTrash2 size={13} />
+                                <FiTrash2 size={13} aria-hidden="true" />
                               </button>
                             </div>
                           )}
