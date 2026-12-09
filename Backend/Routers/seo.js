@@ -42,7 +42,7 @@ const sanitizeMarkdownLinkText = (str = "") =>
 
 const STATIC_ROUTES = [
   { path: "/", changefreq: "daily", priority: "1.0", title: "Home", desc: "TechOrcas engineering studio overview, core capabilities, and latest insights." },
-  { path: "/services", changefreq: "weekly", priority: "0.9", title: "Services", desc: "12 engineering services covering custom software, Spring AI RAG, React/Node.js, SaaS, and APIs." },
+  { path: "/services", changefreq: "weekly", priority: "0.9", title: "Services", desc: "6 core practices and 18 engineering services covering AI systems, eval harnesses, n8n, React/Node.js, Spring Boot, and GEO/SEO." },
   { path: "/solutions", changefreq: "weekly", priority: "0.9", title: "Solutions", desc: "Enterprise management systems, AI RAG assistants, workflow automation, and SaaS platforms." },
   { path: "/portfolio", changefreq: "weekly", priority: "0.8", title: "Portfolio", desc: "Production platforms and reference architectures engineered by TechOrcas." },
   { path: "/tools", changefreq: "weekly", priority: "0.8", title: "Developer Tools", desc: "Free engineering calculators and AI search visibility readiness tools built by TechOrcas." },
@@ -112,6 +112,12 @@ router.get("/robots.txt", (req, res) => {
     "Disallow: /",
     "",
     "User-agent: ClaudeBot",
+    "Disallow: /",
+    "",
+    "User-agent: Applebot-Extended",
+    "Disallow: /",
+    "",
+    "User-agent: Bytespider",
     "Disallow: /",
     "",
     `Sitemap: ${baseUrl}/sitemap.xml`,
@@ -204,7 +210,7 @@ router.get("/llms.txt", async (req, res) => {
     `- [Full LLM Knowledge Archive](${baseUrl}/llms-full.txt): Complete Markdown knowledge base of TechOrcas services, solutions, and latest published articles.`,
     `- [XML Sitemap](${baseUrl}/sitemap.xml): Machine-readable index of all public pages, services, portfolio builds, and articles.`,
     `- [MCP Server Card](${baseUrl}/.well-known/mcp/server-card.json): Model Context Protocol capability metadata and public read-only tools.`,
-    ...STATIC_ROUTES.filter((r) => r.path !== "/").map(
+    ...STATIC_ROUTES.filter((r) => r.path !== "/" && r.path !== "/privacy" && r.path !== "/terms").map(
       (r) => `- [${r.title}](${baseUrl}${r.path}): ${r.desc}`
     ),
     "",
@@ -212,6 +218,9 @@ router.get("/llms.txt", async (req, res) => {
     ...SERVICES_CATALOG.filter((s) => s.isCorePillar).map(
       (s) => `- [${s.title}](${baseUrl}/services/${s.slug}): ${s.shortDesc}`
     ),
+    "",
+    "## Flagship SaaS Product: RestroHub",
+    `- [RestroHub — Full-Stack Restaurant Ordering Platform](${baseUrl}/portfolio/restrohub-restaurant-ordering-platform): Spring Boot REST API SaaS with JWT RBAC, QR-code table ordering directly from digital menus, live white-label storefront theming, and real-time receptionist order and payment status tracking.`,
     "",
     "## Active Engagements & Live Builds",
     ...ACTIVE_ENGAGEMENTS.map(
@@ -241,7 +250,7 @@ router.get("/llms.txt", async (req, res) => {
       const stories = await Story.find({ status: { $ne: "draft" } })
         .select("title slug excerpt searchDescription content createdAt")
         .sort({ createdAt: -1 })
-        .limit(30)
+        .limit(12)
         .maxTimeMS(3000)
         .lean();
 
@@ -300,6 +309,10 @@ router.get("/llms-full.txt", async (req, res) => {
       (sp) => `- ${sp.title} (${sp.tier}) [${baseUrl}${sp.url}]: ${sp.scope}`
     ),
     "",
+    "## Flagship SaaS Product: RestroHub",
+    "",
+    `- [RestroHub — Full-Stack Restaurant Ordering Platform](${baseUrl}/portfolio/restrohub-restaurant-ordering-platform): Java Spring Boot REST API, JWT role-based authentication, QR-code table ordering, live storefront brand color/copy theming, and real-time receptionist order/payment tracking.`,
+    "",
     "## Engineering Services",
     "",
     ...SERVICES_CATALOG.flatMap((s) => [
@@ -352,9 +365,13 @@ router.get("/llms-full.txt", async (req, res) => {
           if (!slugOrId) continue;
           const url = `${baseUrl}/blog/${encodeURIComponent(String(slugOrId))}`;
           const published = formatLastMod(story.publishedAt || story.createdAt);
-          const authorName = "TechOrcas Engineering Team";
+          const authorName = story.author?.username || "TechOrcas Engineering Team";
           const category = story.category || "Engineering Insights";
-          const bodyText = stripHtml(story.content || "", { preserveParagraphs: true });
+          const rawBody = stripHtml(story.content || "", { preserveParagraphs: true });
+          const bodyText =
+            rawBody.length > 3000
+              ? `${rawBody.slice(0, 3000).trim()}...\n\n[Read full article](${url})`
+              : rawBody;
 
           sections.push("---");
           sections.push("");
@@ -416,9 +433,8 @@ router.get("/.well-known/mcp/server-card.json", (req, res) => {
       },
       {
         uri: "techorcas://services",
-        url: `${baseUrl}/services`,
         name: "TechOrcas Engineering Services",
-        description: "Structured catalog of TechOrcas software and AI services.",
+        description: "Structured JSON catalog of TechOrcas software and AI services (read via MCP resources/read).",
         mimeType: "application/json",
       },
     ],

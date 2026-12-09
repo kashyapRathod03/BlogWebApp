@@ -39,12 +39,15 @@ const ServiceDetailPage = () => {
           "@graph": [
             {
               "@type": "Service",
+              "@id": `https://techorcas.com/services/${service.slug}#service`,
               name: service.title,
               serviceType: service.category,
               description: service.shortDesc,
               url: `https://techorcas.com/services/${service.slug}`,
+              areaServed: "Worldwide",
               provider: {
                 "@type": "Organization",
+                "@id": "https://techorcas.com/#organization",
                 name: "TechOrcas",
                 url: "https://techorcas.com",
                 email: "partners@techorcas.com",
@@ -55,7 +58,7 @@ const ServiceDetailPage = () => {
               itemListElement: [
                 { "@type": "ListItem", position: 1, name: "Home", item: "https://techorcas.com/" },
                 { "@type": "ListItem", position: 2, name: "Services", item: "https://techorcas.com/services" },
-                { "@type": "ListItem", position: 3, name: service.title },
+                { "@type": "ListItem", position: 3, name: service.title, item: `https://techorcas.com/services/${service.slug}` },
               ],
             },
             ...(service.faqs?.length

@@ -2,7 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Story = require("../Models/story");
 const { getBaseUrl, getCleanExcerpt, stripHtml } = require("../Helpers/seo/seoHtmlHelper");
-const { STUDIO_INFO, SERVICES_CATALOG, SOLUTIONS_CATALOG } = require("../Helpers/seo/siteCatalog");
+const { STUDIO_INFO, SERVICES_CATALOG, SOLUTIONS_CATALOG, ENTRY_SPRINTS } = require("../Helpers/seo/siteCatalog");
 
 const router = express.Router();
 
@@ -186,7 +186,17 @@ router.post("/", async (req, res) => {
           "",
           `> ${STUDIO_INFO.description}`,
           "",
-          `Services: ${SERVICES_CATALOG.map((s) => `${s.title} (${baseUrl}/services/${s.slug})`).join("; ")}`,
+          "## Core Agency Practices",
+          ...SERVICES_CATALOG.filter((s) => s.isCorePillar).map(
+            (s) => `- [${s.title}](${baseUrl}/services/${s.slug}): ${s.shortDesc}`
+          ),
+          "",
+          "## Flagship SaaS Product",
+          `- [RestroHub](${baseUrl}/portfolio/restrohub-restaurant-ordering-platform): Spring Boot QR-code table ordering, live storefront theming, and real-time receptionist dashboard.`,
+          "",
+          "## Entry Sprints",
+          ...ENTRY_SPRINTS.map((sp) => `- [${sp.title}](${baseUrl}${sp.url}) (${sp.tier}): ${sp.scope}`),
+          "",
           `Contact: ${STUDIO_INFO.email}`,
         ].join("\n");
         return res.status(200).json({

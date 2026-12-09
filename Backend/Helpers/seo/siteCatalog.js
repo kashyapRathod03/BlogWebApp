@@ -14,7 +14,27 @@ const STUDIO_INFO = {
   },
   addressLabel: "Surat, Gujarat 395010, IN",
   url: "https://techorcas.com",
-  sameAs: ["https://www.linkedin.com/company/techorcas"],
+  sameAs: [
+    "https://www.linkedin.com/company/techorcas",
+    "https://www.linkedin.com/company/108806342",
+  ],
+  knowsAbout: [
+    "AI-Based Systems",
+    "Enterprise RAG",
+    "AI Harness Engineering",
+    "LLM Evaluation Harnesses",
+    "Model Context Protocol (MCP)",
+    "n8n Workflow Automation",
+    "Full-Stack Software Development",
+    "Java Spring Boot",
+    "Spring AI",
+    "React",
+    "Node.js",
+    "Technical SEO",
+    "Generative Engine Optimization (GEO)",
+    "Digital & Growth Marketing",
+    "RestroHub QR Restaurant Ordering SaaS",
+  ],
 };
 
 const SERVICES_CATALOG = [
@@ -32,6 +52,17 @@ const SERVICES_CATALOG = [
       "Intelligent document parsing & extraction",
       "Tenant-isolated pgvector & vector DB indexing",
     ],
+    tldr:
+      "TechOrcas builds production enterprise RAG knowledge bases, document intelligence pipelines, and multi-agent systems on Java Spring AI, Node.js, Python, and PostgreSQL pgvector with tenant-scoped RBAC, citation floors, and zero-data-retention model routing.",
+    comparisonTable: {
+      caption: "Custom Enterprise RAG vs. Generic Off-the-Shelf Chatbots",
+      headers: ["Capability", "TechOrcas Custom RAG", "Generic No-Code Chatbot"],
+      rows: [
+        ["Tenant & RBAC Isolation", "Database-level pgvector pre-filtering", "Shared index or coarse folder ACLs"],
+        ["Hallucination Control", "Cosine distance floor + mandatory citations", "Best-effort prompt instructions"],
+        ["Backend Ownership", "100% client-owned Spring AI / Node.js code", "Proprietary SaaS lock-in & per-seat fees"],
+      ],
+    },
     technologies: ["Spring AI", "Java", "Node.js", "Python", "PostgreSQL pgvector", "RAG", "LLM APIs"],
     faqs: [
       {
@@ -66,6 +97,17 @@ const SERVICES_CATALOG = [
       "MCP server integration & tool-calling orchestration",
       "Token cost, latency telemetry & fallback model routing",
     ],
+    tldr:
+      "TechOrcas engineers deterministic AI reliability harnesses—golden Q&A regression suites, JSON Schema guardrails, Model Context Protocol (MCP) tool servers, and OpenTelemetry cost/latency routing—so LLM updates never silently break production workflows.",
+    comparisonTable: {
+      caption: "AI Harness Engineering vs. Unverified Prompt Wrappers",
+      headers: ["Dimension", "TechOrcas AI Harness", "Raw Prompt Wrapper"],
+      rows: [
+        ["Pre-Deploy Verification", "Automated CI regression on golden datasets", "Manual ad-hoc spot checks"],
+        ["Output Reliability", "Strict JSON Schema + citation assertions", "Unvalidated free-text parsing"],
+        ["Resilience & Cost", "Token budgets, caching & fallback routing", "Single-provider rate-limit failures"],
+      ],
+    },
     technologies: ["LLM Evals", "MCP Servers", "JSON Schema Guardrails", "OpenTelemetry", "Spring AI", "Node.js"],
     faqs: [
       {
@@ -100,6 +142,17 @@ const SERVICES_CATALOG = [
       "AI-driven lead enrichment & ticket routing agents",
       "Idempotent error workflows, retries & health alerts",
     ],
+    tldr:
+      "TechOrcas deploys hardened self-hosted Docker n8n (PostgreSQL + Redis queue mode) and custom workflow pipelines connecting CRMs, ERPs, WhatsApp, Slack, and AI agents with idempotent retries, dead-letter logging, and zero per-task SaaS markups.",
+    comparisonTable: {
+      caption: "Self-Hosted n8n vs. Per-Task SaaS Automation (Zapier/Make)",
+      headers: ["Factor", "Self-Hosted n8n (TechOrcas)", "Per-Task SaaS Tools"],
+      rows: [
+        ["High-Volume Pricing", "Fixed VPS/Docker infra cost", "Compounding per-task/operation fees"],
+        ["Data Residency", "Private server & internal DB access", "Third-party cloud payload transit"],
+        ["Custom Logic", "Full JS/Python nodes + AI agent waits", "Limited code steps & rigid webhooks"],
+      ],
+    },
     technologies: ["n8n", "Docker", "JavaScript", "Python", "Webhooks", "PostgreSQL", "REST APIs"],
     faqs: [
       {
@@ -134,6 +187,17 @@ const SERVICES_CATALOG = [
       "Enterprise SSO (JWT, LDAP & SAML/CAS)",
       "Cross-platform mobile apps & cloud deployment",
     ],
+    tldr:
+      "TechOrcas architects full-stack multi-tenant SaaS products, custom CRM/ERP portals, and high-throughput REST/GraphQL APIs using React, TypeScript, Node.js, Java Spring Boot, PostgreSQL, and MongoDB—delivering 4–8 week MVPs with 100% client IP ownership.",
+    comparisonTable: {
+      caption: "Bespoke Portal & SaaS Engineering vs. Per-Seat Off-the-Shelf Software",
+      headers: ["Criteria", "TechOrcas Custom Build", "Per-Seat SaaS Subscriptions"],
+      rows: [
+        ["Licensing Cost", "Zero per-seat fees; 100% IP owned", "Escalating monthly per-user pricing"],
+        ["Enterprise Auth", "Native JWT RBAC, LDAP & SAML/CAS SSO", "Gated behind enterprise pricing tiers"],
+        ["Workflow Fit", "Exact domain schemas & audit ledgers", "Manual workarounds & spreadsheets"],
+      ],
+    },
     technologies: ["React", "TypeScript", "Node.js", "Java", "Spring Boot", "PostgreSQL", "MongoDB"],
     faqs: [
       {
@@ -168,6 +232,17 @@ const SERVICES_CATALOG = [
       "/llms.txt, /robots.txt & AI citation readiness setup",
       "Programmatic/content SEO & DA/PA recovery 301 maps",
     ],
+    tldr:
+      "TechOrcas engineers technical SEO and Generative Engine Optimization (GEO/AEO)—SSR HTML injection for React SPAs, @graph JSON-LD entities, /llms.txt, MCP discovery, Core Web Vitals tuning, and 301 equity recovery—to win citations in ChatGPT Search, Perplexity, and Google AI Overviews.",
+    comparisonTable: {
+      caption: "AI Visibility (GEO/AEO) vs. Traditional Blue-Link SEO",
+      headers: ["Signal", "GEO / AEO (TechOrcas)", "Legacy SEO Only"],
+      rows: [
+        ["Crawler Policy", "Allows OAI-SearchBot/PerplexityBot; blocks GPTBot", "Generic Allow/Disallow without AI split"],
+        ["Machine Discovery", "/llms.txt, /llms-full.txt & MCP server card", "XML sitemap only"],
+        ["Content Structure", "SSR TL;DRs, Q&A <h2>s & JSON-LD @graph", "Keyword density & client-rendered JS"],
+      ],
+    },
     technologies: ["Technical SEO", "GEO / AEO", "JSON-LD @graph", "llms.txt", "WebMCP", "Core Web Vitals"],
     faqs: [
       {
@@ -202,6 +277,17 @@ const SERVICES_CATALOG = [
       "GA4, Google Tag Manager & conversion attribution",
       "Editorial SEO & organic demand growth programs",
     ],
+    tldr:
+      "TechOrcas pairs search/social paid acquisition and conversion-engineered landing pages with automated n8n + CRM lead routing and GA4/GTM attribution—eliminating dropped leads and tying ad spend directly to qualified pipeline.",
+    comparisonTable: {
+      caption: "Engineering-Led Growth vs. Traditional Marketing Agencies",
+      headers: ["Workflow", "TechOrcas Growth + Engineering", "Traditional Agency"],
+      rows: [
+        ["Lead Capture", "Instant n8n enrichment, scoring & CRM sync", "CSV exports & delayed manual follow-up"],
+        ["Landing Pages", "Custom sub-second React/SSR funnels", "Slow drag-and-drop page builders"],
+        ["Attribution", "GA4/GTM + UTM-to-CRM deal tracking", "Vanity click & impression reports"],
+      ],
+    },
     technologies: ["GA4 / GTM", "Conversion CRO", "n8n Lead Routing", "CRM Pipelines", "Search Ads", "Landing Funnels"],
     faqs: [
       {
@@ -703,8 +789,17 @@ const PORTFOLIO_CATALOG = [
     title: "RestroHub — Full-Stack Restaurant Ordering Platform",
     category: "SaaS & Web Applications",
     badge: "Leadership Build",
+    schemaType: "SoftwareApplication",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
     shortDesc:
-      "Full-stack restaurant ordering platform powered by a Spring Boot REST API with JWT role-based auth, dynamic live storefront theming, QR-code table ordering, and a real-time receptionist operations dashboard.",
+      "Full-stack restaurant ordering SaaS platform powered by a Spring Boot REST API with JWT role-based auth, dynamic live storefront theming, QR-code table ordering, and a real-time receptionist operations dashboard.",
+    featureList: [
+      "QR-code contactless table ordering directly from digital menus",
+      "Live white-label storefront brand color, logo, and copy theming",
+      "Real-time receptionist dashboard for order and payment status tracking",
+      "Java Spring Boot REST API with JWT role-based access control (RBAC)",
+    ],
     technologies: ["Java", "Spring Boot", "REST APIs", "JWT Auth", "QR Ordering", "Live Theming"],
   },
   {

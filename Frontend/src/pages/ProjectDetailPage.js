@@ -31,19 +31,32 @@ const ProjectDetailPage = () => {
         jsonLd={{
           "@context": "https://schema.org",
           "@graph": [
-            {
-              "@type": "CreativeWork",
-              name: project.title,
-              description: project.shortDesc,
-              url: `https://techorcas.com/portfolio/${project.slug}`,
-              creator: { "@type": "Organization", name: "TechOrcas", url: "https://techorcas.com" },
-            },
+            project.slug === "restrohub-restaurant-ordering-platform"
+              ? {
+                  "@type": "SoftwareApplication",
+                  "@id": `https://techorcas.com/portfolio/${project.slug}#software`,
+                  name: project.title,
+                  description: project.shortDesc,
+                  url: `https://techorcas.com/portfolio/${project.slug}`,
+                  applicationCategory: "BusinessApplication",
+                  operatingSystem: "Web",
+                  featureList: project.features,
+                  author: { "@type": "Organization", "@id": "https://techorcas.com/#organization", name: "TechOrcas", url: "https://techorcas.com" },
+                }
+              : {
+                  "@type": "CreativeWork",
+                  "@id": `https://techorcas.com/portfolio/${project.slug}#work`,
+                  name: project.title,
+                  description: project.shortDesc,
+                  url: `https://techorcas.com/portfolio/${project.slug}`,
+                  creator: { "@type": "Organization", "@id": "https://techorcas.com/#organization", name: "TechOrcas", url: "https://techorcas.com" },
+                },
             {
               "@type": "BreadcrumbList",
               itemListElement: [
                 { "@type": "ListItem", position: 1, name: "Home", item: "https://techorcas.com/" },
                 { "@type": "ListItem", position: 2, name: "Portfolio", item: "https://techorcas.com/portfolio" },
-                { "@type": "ListItem", position: 3, name: project.title },
+                { "@type": "ListItem", position: 3, name: project.title, item: `https://techorcas.com/portfolio/${project.slug}` },
               ],
             },
           ],

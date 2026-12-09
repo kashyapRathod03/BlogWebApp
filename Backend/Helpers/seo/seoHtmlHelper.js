@@ -266,12 +266,12 @@ const injectSeoIntoHtml = (html, seoData = {}) => {
 
 const STATIC_PAGE_META = {
   "/services": {
-    title: "Custom Software, Spring AI & React Engineering Services",
+    title: "Custom Software, AI Harness, n8n & SEO/GEO Services",
     description:
-      "Explore 12 TechOrcas services including Spring AI RAG architecture, React TypeScript web apps, Node.js microservices, SaaS platforms, and API delivery.",
-    heading: "Custom Software, Spring AI & React Engineering Services",
+      "Explore 6 core agency practices & 18 engineering services covering AI systems, LLM eval harnesses, n8n automation, React/Node.js, Spring Boot, and GEO/SEO.",
+    heading: "Custom Software, AI Engineering, n8n & Growth Services",
     summary:
-      "TechOrcas delivers 12 focused engineering services spanning custom software development, Spring AI RAG automation, React TypeScript web apps, Node.js platforms, SaaS architecture, and API integrations.",
+      "TechOrcas delivers 6 core agency practices and 18 specialized engineering services spanning AI-based RAG systems, AI harness engineering, n8n workflow automation, full-stack React/Node.js/Spring Boot development, and Technical SEO (GEO/AEO).",
     faqs: [
       {
         q: "How does TechOrcas scope custom software and Spring AI projects?",
@@ -306,7 +306,7 @@ const STATIC_PAGE_META = {
     heading: "Free Developer & AI Visibility Engineering Tools",
     summary:
       "Interactive technical SEO, GEO, AEO, and agentic-web diagnostic utilities engineered by TechOrcas for modern web teams.",
-    isTool: true,
+    schemaType: "CollectionPage",
     faqs: [
       {
         q: "What developer tools does TechOrcas provide?",
@@ -322,6 +322,16 @@ const STATIC_PAGE_META = {
     summary:
       "Run a live or client-side audit of any website for llms.txt, llms-full.txt, robots.txt AI crawler rules, /.well-known/mcp/server-card.json, canonical URLs, and structured JSON-LD schema.",
     isTool: true,
+    extraHtml: `<section aria-label="100-Point AI Visibility Scoring Rubric"><h2>How Is the 100-Point AI Visibility Score Calculated?</h2><p>The checker evaluates live HTTP responses and rejects SPA HTML soft-404s across four weighted categories totaling 100 points.</p><table><thead><tr><th>Category</th><th>Max Points</th><th>Verified Signals</th></tr></thead><tbody><tr><td>Crawlability</td><td>30</td><td>Non-HTML robots.txt (10), OAI-SearchBot/PerplexityBot permitted (10), XML sitemap or Sitemap directive (10)</td></tr><tr><td>On-Page SEO</td><td>30</td><td>Title 15–70 chars (8), meta description 70–170 chars (7), canonical URL (5), H1+H2 hierarchy (5), SSR HTML (5)</td></tr><tr><td>Structured Data</td><td>20</td><td>Schema.org JSON-LD @graph entities (12), Open Graph &amp; favicon brand signals (8)</td></tr><tr><td>AI &amp; Agent Readiness</td><td>20</td><td>Markdown /llms.txt (10), expanded /llms-full.txt (5), /.well-known/mcp/server-card.json or Link headers (5)</td></tr></tbody></table></section>`,
+    extraMarkdown: [
+      "## 100-Point AI Visibility Scoring Rubric",
+      "| Category | Max Points | Verified Signals |",
+      "| :--- | :--- | :--- |",
+      "| Crawlability | 30 | Non-HTML robots.txt (10), OAI-SearchBot/PerplexityBot permitted (10), XML sitemap (10) |",
+      "| On-Page SEO | 30 | Title 15-70 chars (8), meta description 70-170 chars (7), canonical (5), H1+H2 (5), SSR HTML (5) |",
+      "| Structured Data | 20 | Schema.org JSON-LD @graph (12), Open Graph & favicon signals (8) |",
+      "| AI & Agent Readiness | 20 | /llms.txt (10), /llms-full.txt (5), /.well-known/mcp/server-card.json or Link headers (5) |",
+    ].join("\n"),
     faqs: [
       {
         q: "How does the AI Visibility Readiness Checker work?",
@@ -462,6 +472,7 @@ const buildHomepageSeoData = async (baseUrl) => {
         logo: `${baseUrl}/logo192.png`,
         image: `${baseUrl}/logo512.png`,
         sameAs: STUDIO_INFO.sameAs,
+        knowsAbout: STUDIO_INFO.knowsAbout,
         contactPoint: {
           "@type": "ContactPoint",
           email: STUDIO_INFO.email,
@@ -617,22 +628,63 @@ const buildHomepageSeoData = async (baseUrl) => {
   };
 };
 
+const renderComparisonTableHtml = (table) => {
+  if (!table || !Array.isArray(table.headers) || !Array.isArray(table.rows)) return "";
+  const ths = table.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+  const trs = table.rows
+    .map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+    .join("");
+  const caption = table.caption ? `<caption>${escapeHtml(table.caption)}</caption>` : "";
+  return `<section aria-label="Comparison"><h2>${escapeHtml(table.caption || "Architecture Comparison")}</h2><table>${caption}<thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></section>`;
+};
+
+const renderComparisonTableMd = (table) => {
+  if (!table || !Array.isArray(table.headers) || !Array.isArray(table.rows)) return [];
+  return [
+    `## ${table.caption || "Architecture Comparison"}`,
+    `| ${table.headers.join(" | ")} |`,
+    `| ${table.headers.map(() => ":---").join(" | ")} |`,
+    ...table.rows.map((row) => `| ${row.join(" | ")} |`),
+    "",
+  ];
+};
+
+const renderFaqsHtml = (faqs = []) => {
+  if (!Array.isArray(faqs) || !faqs.length) return "";
+  const items = faqs
+    .map((faq) => `<article><h2>${escapeHtml(faq.q)}</h2><p>${escapeHtml(faq.a)}</p></article>`)
+    .join("\n      ");
+  return `<section aria-label="Frequently Asked Questions">\n      ${items}\n    </section>`;
+};
+
 const buildServiceDetailSeoData = (slug, baseUrl) => {
   const service = SERVICES_CATALOG.find((s) => s.slug === slug);
   if (!service) return null;
   const canonicalUrl = `${baseUrl}/services/${service.slug}`;
+  const tldrText = service.tldr || service.shortDesc;
   const graph = [
     {
       "@type": "Service",
+      "@id": `${canonicalUrl}#service`,
       name: service.title,
       serviceType: service.category,
       description: service.shortDesc,
       url: canonicalUrl,
+      areaServed: "Worldwide",
       provider: {
         "@type": "Organization",
+        "@id": `${baseUrl}/#organization`,
         name: "TechOrcas",
         url: baseUrl,
         email: STUDIO_INFO.email,
+      },
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: `${service.title} Deliverables`,
+        itemListElement: service.deliverables.map((d) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: d },
+        })),
       },
     },
     {
@@ -655,6 +707,23 @@ const buildServiceDetailSeoData = (slug, baseUrl) => {
     });
   }
 
+  const semanticHtml = [
+    `<main>`,
+    `  <header>`,
+    `    <p>${escapeHtml(service.category)}</p>`,
+    `    <h1>${escapeHtml(service.title)}</h1>`,
+    `    <p>${escapeHtml(service.shortDesc)}</p>`,
+    `  </header>`,
+    `  <aside aria-label="TL;DR"><h2>TL;DR</h2><p>${escapeHtml(tldrText)}</p></aside>`,
+    `  <section aria-label="Engineering Approach"><h2>How Does TechOrcas Deliver ${escapeHtml(service.title)}?</h2><p>${escapeHtml(tldrText)}</p><h3>Core Deliverables</h3><ul>${service.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul><p><strong>Technologies:</strong> ${escapeHtml(service.technologies.join(", "))}</p></section>`,
+    renderComparisonTableHtml(service.comparisonTable),
+    renderFaqsHtml(service.faqs),
+    `  <footer><a href="/contact?intent=audit">Book Free 20-Min Technical Audit</a> | <a href="/contact?intent=automation-sprint">1-Week Automation Pilot</a> | <a href="/services">All Services</a></footer>`,
+    `</main>`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   return {
     baseUrl,
     title: `${service.title} | TechOrcas`,
@@ -663,11 +732,13 @@ const buildServiceDetailSeoData = (slug, baseUrl) => {
     ogType: "website",
     ogImage: `${baseUrl}/logo512.png`,
     jsonLd: { "@context": "https://schema.org", "@graph": graph },
-    semanticHtml: `<main><h1>${escapeHtml(service.title)}</h1><p>${escapeHtml(service.shortDesc)}</p><h2>Deliverables</h2><ul>${service.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul></main>`,
+    semanticHtml,
     markdown: [
       `# ${service.title}`,
       "",
       `Category: ${service.category}`,
+      "",
+      `> **TL;DR:** ${tldrText}`,
       "",
       service.shortDesc,
       "",
@@ -677,6 +748,7 @@ const buildServiceDetailSeoData = (slug, baseUrl) => {
       "## Technologies",
       service.technologies.join(", "),
       "",
+      ...renderComparisonTableMd(service.comparisonTable),
       ...(service.faqs?.length
         ? ["## Frequently Asked Questions", ...service.faqs.flatMap((f) => [`### ${f.q}`, f.a, ""])]
         : []),
@@ -688,6 +760,32 @@ const buildPortfolioDetailSeoData = (slug, baseUrl) => {
   const project = PORTFOLIO_CATALOG.find((p) => p.slug === slug);
   if (!project) return null;
   const canonicalUrl = `${baseUrl}/portfolio/${project.slug}`;
+  const isSoftware = project.schemaType === "SoftwareApplication";
+  const primaryEntity = isSoftware
+    ? {
+        "@type": "SoftwareApplication",
+        "@id": `${canonicalUrl}#software`,
+        name: project.title,
+        description: project.shortDesc,
+        url: canonicalUrl,
+        applicationCategory: project.applicationCategory || "BusinessApplication",
+        operatingSystem: project.operatingSystem || "Web",
+        ...(Array.isArray(project.featureList) ? { featureList: project.featureList } : {}),
+        author: { "@type": "Organization", "@id": `${baseUrl}/#organization`, name: "TechOrcas", url: baseUrl },
+      }
+    : {
+        "@type": "CreativeWork",
+        "@id": `${canonicalUrl}#work`,
+        name: project.title,
+        description: project.shortDesc,
+        url: canonicalUrl,
+        creator: { "@type": "Organization", "@id": `${baseUrl}/#organization`, name: "TechOrcas", url: baseUrl },
+      };
+
+  const featuresHtml = Array.isArray(project.featureList)
+    ? `<section><h2>Key Capabilities</h2><ul>${project.featureList.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul></section>`
+    : "";
+
   return {
     baseUrl,
     title: `${project.title} | TechOrcas`,
@@ -698,13 +796,7 @@ const buildPortfolioDetailSeoData = (slug, baseUrl) => {
     jsonLd: {
       "@context": "https://schema.org",
       "@graph": [
-        {
-          "@type": "CreativeWork",
-          name: project.title,
-          description: project.shortDesc,
-          url: canonicalUrl,
-          creator: { "@type": "Organization", name: "TechOrcas", url: baseUrl },
-        },
+        primaryEntity,
         {
           "@type": "BreadcrumbList",
           itemListElement: [
@@ -715,7 +807,7 @@ const buildPortfolioDetailSeoData = (slug, baseUrl) => {
         },
       ],
     },
-    semanticHtml: `<main><h1>${escapeHtml(project.title)}</h1><p>${escapeHtml(project.shortDesc)}</p><p>Technologies: ${escapeHtml(project.technologies.join(", "))}</p></main>`,
+    semanticHtml: `<main><h1>${escapeHtml(project.title)}</h1><p>${escapeHtml(project.shortDesc)}</p>${featuresHtml}<p><strong>Technologies:</strong> ${escapeHtml(project.technologies.join(", "))}</p><nav><a href="/contact?intent=blueprint-sprint">Request Similar Architecture</a> | <a href="/portfolio">All Portfolio Builds</a></nav></main>`,
     markdown: [
       `# ${project.title}`,
       "",
@@ -723,6 +815,9 @@ const buildPortfolioDetailSeoData = (slug, baseUrl) => {
       "",
       project.shortDesc,
       "",
+      ...(Array.isArray(project.featureList)
+        ? ["## Key Capabilities", ...project.featureList.map((f) => `- ${f}`), ""]
+        : []),
       `Technologies: ${project.technologies.join(", ")}`,
     ].join("\n"),
   };
@@ -1081,6 +1176,7 @@ const buildSeoDataForRequest = async (reqPath) => {
     const staticGraph = [
       {
         "@type": staticMeta.isTool ? "WebApplication" : staticMeta.schemaType || "WebPage",
+        ...(staticMeta.isTool ? { "@id": `${canonicalUrl}#webapp` } : {}),
         name: staticMeta.title,
         description: staticMeta.description,
         url: canonicalUrl,
@@ -1088,6 +1184,7 @@ const buildSeoDataForRequest = async (reqPath) => {
           ? {
               applicationCategory: "DeveloperApplication",
               operatingSystem: "Any",
+              browserRequirements: "Requires JavaScript",
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               publisher: { "@type": "Organization", "@id": `${baseUrl}/#organization`, name: "TechOrcas", url: baseUrl },
             }
@@ -1138,12 +1235,16 @@ const buildSeoDataForRequest = async (reqPath) => {
       ogImage: `${baseUrl}/logo512.png`,
       noindex,
       jsonLd: { "@context": "https://schema.org", "@graph": staticGraph },
-      semanticHtml: `<main><h1>${escapeHtml(staticMeta.heading)}</h1><p>${escapeHtml(staticMeta.summary)}</p><nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/portfolio">Portfolio</a> | <a href="/tools/ai-visibility-checker">AI Visibility Checker</a> | <a href="/blog">Blog</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms &amp; Conditions</a></nav></main>`,
+      semanticHtml: `<main><h1>${escapeHtml(staticMeta.heading)}</h1><p>${escapeHtml(staticMeta.summary)}</p>${staticMeta.extraHtml || ""}${renderFaqsHtml(staticMeta.faqs)}<nav><a href="/">Home</a> | <a href="/services">Services</a> | <a href="/solutions">Solutions</a> | <a href="/portfolio">Portfolio</a> | <a href="/tools/ai-visibility-checker">AI Visibility Checker</a> | <a href="/blog">Blog</a> | <a href="/about">About</a> | <a href="/contact">Contact</a> | <a href="/privacy">Privacy Policy</a> | <a href="/terms">Terms &amp; Conditions</a></nav></main>`,
       markdown: [
         `# ${staticMeta.heading}`,
         "",
         staticMeta.summary,
         "",
+        ...(staticMeta.extraMarkdown ? [staticMeta.extraMarkdown, ""] : []),
+        ...(Array.isArray(staticMeta.faqs) && staticMeta.faqs.length
+          ? ["## Frequently Asked Questions", ...staticMeta.faqs.flatMap((f) => [`### ${f.q}`, f.a, ""])]
+          : []),
         `URL: ${canonicalUrl}`,
       ].join("\n"),
     };
