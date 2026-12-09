@@ -699,6 +699,7 @@ const buildServiceDetailSeoData = (slug, baseUrl) => {
   if (Array.isArray(service.faqs) && service.faqs.length > 0) {
     graph.push({
       "@type": "FAQPage",
+      "@id": `${canonicalUrl}#faq`,
       mainEntity: service.faqs.map((faq) => ({
         "@type": "Question",
         name: faq.q,
@@ -707,6 +708,14 @@ const buildServiceDetailSeoData = (slug, baseUrl) => {
     });
   }
 
+  const tldrBlockHtml = Array.isArray(service.tldrBullets) && service.tldrBullets.length
+    ? `<aside aria-label="TL;DR"><h2>TL;DR</h2><ul>${service.tldrBullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul></aside>`
+    : `<aside aria-label="TL;DR"><h2>TL;DR</h2><p>${escapeHtml(tldrText)}</p></aside>`;
+
+  const tldrBlockMd = Array.isArray(service.tldrBullets) && service.tldrBullets.length
+    ? ["## TL;DR", ...service.tldrBullets.map((b) => `- ${b}`), ""]
+    : [`> **TL;DR:** ${tldrText}`, ""];
+
   const semanticHtml = [
     `<main>`,
     `  <header>`,
@@ -714,11 +723,11 @@ const buildServiceDetailSeoData = (slug, baseUrl) => {
     `    <h1>${escapeHtml(service.title)}</h1>`,
     `    <p>${escapeHtml(service.shortDesc)}</p>`,
     `  </header>`,
-    `  <aside aria-label="TL;DR"><h2>TL;DR</h2><p>${escapeHtml(tldrText)}</p></aside>`,
+    `  ${tldrBlockHtml}`,
     `  <section aria-label="Engineering Approach"><h2>How Does TechOrcas Deliver ${escapeHtml(service.title)}?</h2><p>${escapeHtml(tldrText)}</p><h3>Core Deliverables</h3><ul>${service.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul><p><strong>Technologies:</strong> ${escapeHtml(service.technologies.join(", "))}</p></section>`,
     renderComparisonTableHtml(service.comparisonTable),
     renderFaqsHtml(service.faqs),
-    `  <footer><a href="/contact?intent=audit">Book Free 20-Min Technical Audit</a> | <a href="/contact?intent=automation-sprint">1-Week Automation Pilot</a> | <a href="/services">All Services</a></footer>`,
+    `  <footer><a href="/tools/ai-visibility-checker">AI Visibility &amp; llms.txt Readiness Checker</a> | <a href="/contact?intent=audit">Book Free 20-Min Technical Audit</a> | <a href="/services">All Services</a></footer>`,
     `</main>`,
   ]
     .filter(Boolean)
@@ -738,8 +747,7 @@ const buildServiceDetailSeoData = (slug, baseUrl) => {
       "",
       `Category: ${service.category}`,
       "",
-      `> **TL;DR:** ${tldrText}`,
-      "",
+      ...tldrBlockMd,
       service.shortDesc,
       "",
       "## Deliverables",

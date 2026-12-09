@@ -89,7 +89,7 @@ const SERVICES_CATALOG = [
     category: "AI Reliability & Evals",
     isCorePillar: true,
     shortDesc:
-      "Production AI reliability infrastructure—automated LLM evaluation harnesses, prompt and model regression pipelines, deterministic guardrails, hallucination checks, tool-calling & MCP server orchestration, and token/latency observability.",
+      "Production AI reliability infrastructure: automated LLM evaluation harnesses, prompt and model regression pipelines, deterministic guardrails, hallucination checks, tool-calling and MCP server orchestration, and token/latency observability.",
     deliverables: [
       "Automated LLM evaluation harnesses & golden datasets",
       "Prompt, model & retrieval regression testing CI",
@@ -98,33 +98,43 @@ const SERVICES_CATALOG = [
       "Token cost, latency telemetry & fallback model routing",
     ],
     tldr:
-      "TechOrcas engineers deterministic AI reliability harnesses—golden Q&A regression suites, JSON Schema guardrails, Model Context Protocol (MCP) tool servers, and OpenTelemetry cost/latency routing—so LLM updates never silently break production workflows.",
+      "TechOrcas engineers deterministic AI reliability harnesses with golden Q&A regression suites, JSON Schema guardrails, Model Context Protocol (MCP) tool servers, and OpenTelemetry cost/latency routing so LLM updates never silently break production workflows.",
+    tldrBullets: [
+      "Deterministic LLM reliability: Wrap Spring AI, Node.js, and Python model calls with typed JSON Schema validators, citation checks, and fallback routing.",
+      "CI regression gates: Score every prompt and model change against curated golden Q&A datasets before code ships to production.",
+      "Auditable MCP & cost telemetry: Enforce scoped Model Context Protocol (MCP) tool permissions, per-tenant token budgets, and OpenTelemetry latency tracing.",
+    ],
     comparisonTable: {
-      caption: "AI Harness Engineering vs. Unverified Prompt Wrappers",
-      headers: ["Dimension", "TechOrcas AI Harness", "Raw Prompt Wrapper"],
+      caption: "Ad-Hoc AI Wrappers vs. Production AI Harness Engineering",
+      headers: ["Engineering Dimension", "Ad-Hoc AI Wrapper", "TechOrcas AI Harness Engineering"],
       rows: [
-        ["Pre-Deploy Verification", "Automated CI regression on golden datasets", "Manual ad-hoc spot checks"],
-        ["Output Reliability", "Strict JSON Schema + citation assertions", "Unvalidated free-text parsing"],
-        ["Resilience & Cost", "Token budgets, caching & fallback routing", "Single-provider rate-limit failures"],
+        ["Evaluation Gates", "Manual spot checks after prompt edits", "Automated CI regression suite on golden datasets (faithfulness, recall, JSON validity)"],
+        ["Deterministic Tool Guardrails", "Unvalidated text parsing and open tool access", "Strict JSON Schema validation, scoped auth, read/write separation, and approval checkpoints"],
+        ["Latency & Cost Telemetry", "Aggregate monthly provider billing only", "Per-request OpenTelemetry spans, tenant token budgets, and normalized query caching"],
+        ["Failure Recovery", "Unhandled timeouts or HTTP 429 errors", "Automated secondary model failover and deterministic fallback execution paths"],
       ],
     },
     technologies: ["LLM Evals", "MCP Servers", "JSON Schema Guardrails", "OpenTelemetry", "Spring AI", "Node.js"],
     faqs: [
       {
-        q: "What is AI harness engineering and why do production LLMs need it?",
-        a: "AI harness engineering wraps nondeterministic language models with repeatable test harnesses, golden Q&A evaluation suites, typed schema validation, deterministic fallback routes, and telemetry so prompt or model updates never silently break live business workflows.",
+        q: "What is AI harness engineering for production LLM systems?",
+        a: "AI harness engineering wraps nondeterministic language models in deterministic software controls before traffic reaches users. TechOrcas builds versioned evaluation suites, typed JSON Schema validators, citation checks, fallback model routers, and OpenTelemetry tracing around Spring AI, Node.js, and Python services so prompt or model updates ship without silent regressions.",
       },
       {
-        q: "How do you measure hallucination and tool-calling accuracy before deploy?",
-        a: "We curate labeled regression datasets from real production inputs and run automated faithfulness, retrieval recall, JSON validity, and latency assertions on every prompt or model revision before promoting changes.",
+        q: "How do automated LLM evaluation gates prevent prompt and model regressions?",
+        a: "Automated evaluation gates run curated golden Q&A datasets and retrieval test cases in CI before every prompt or model deployment. Each build is scored for faithfulness, retrieval recall, JSON validity, and latency budgets. If accuracy drops or schema checks fail, the pipeline blocks release before broken outputs reach production.",
       },
       {
-        q: "Can your team integrate Model Context Protocol (MCP) tools cleanly?",
-        a: "Yes. We build hardened read and guarded write MCP servers and WebMCP browser tools with strict input schemas, scoped auth permissions, rate limits, and auditable execution logs across internal enterprise systems.",
+        q: "How does TechOrcas secure Model Context Protocol (MCP) tool calling?",
+        a: "TechOrcas isolates MCP servers and tool-calling agents behind strict input schemas, scoped authentication tokens, rate limits, and read-versus-write separation. Read tools query tenant-filtered records directly, while state-changing writes require explicit human approval checkpoints and produce auditable execution logs across internal APIs, databases, and webhooks.",
       },
       {
-        q: "How do fallback routing and cost guardrails work under LLM rate limits?",
-        a: "Every production harness tracks per-request token budgets, caches normalized frequent queries, detects provider timeouts automatically, and fails over gracefully to secondary models or deterministic rule paths without blocking end users.",
+        q: "How do fallback routing and cost guardrails handle LLM rate limits?",
+        a: "Every request passes through a budget and health gateway that tracks token usage per tenant, caches repeated normalized queries, and monitors provider timeouts or HTTP 429 errors. When a primary model degrades, traffic routes automatically to a secondary model or deterministic rule path without blocking users.",
+      },
+      {
+        q: "When should a team choose AI harness engineering over an ad-hoc AI wrapper?",
+        a: "Choose AI harness engineering as soon as an LLM feature affects customer answers, internal operations, or external system writes. Ad-hoc wrappers suffice for prototypes, but production teams need regression CI, schema enforcement, token telemetry, and automated failover to keep costs predictable and prevent silent output drift.",
       },
     ],
   },

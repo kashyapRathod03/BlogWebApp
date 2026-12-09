@@ -111,11 +111,19 @@ const ServiceDetailPage = () => {
             <h2 style={{ fontSize: "1.45rem", marginBottom: 10 }}>
               How does TechOrcas deliver {service.title}?
             </h2>
-            <p style={{ marginBottom: 16, fontSize: "0.98rem", color: "var(--text-primary)", lineHeight: 1.6 }}>
-              {service.approach} Each {service.title.toLowerCase()} engagement pairs clean modular code
-              with verifiable production milestones using {(service.technologies || []).slice(0, 4).join(", ")},
-              eliminating technical debt and maintaining strict operational visibility.
-            </p>
+            {Array.isArray(service.tldrBullets) && service.tldrBullets.length > 0 ? (
+              <ul style={{ marginBottom: 16, paddingLeft: 20, color: "var(--text-primary)", lineHeight: 1.65 }}>
+                {service.tldrBullets.map((bullet) => (
+                  <li key={bullet} style={{ marginBottom: 6 }}>{bullet}</li>
+                ))}
+              </ul>
+            ) : (
+              <p style={{ marginBottom: 16, fontSize: "0.98rem", color: "var(--text-primary)", lineHeight: 1.6 }}>
+                {service.approach} Each {service.title.toLowerCase()} engagement pairs clean modular code
+                with verifiable production milestones using {(service.technologies || []).slice(0, 4).join(", ")},
+                eliminating technical debt and maintaining strict operational visibility.
+              </p>
+            )}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
               {(service.deliverables || []).slice(0, 3).map((item, idx) => (
                 <motion.div
@@ -254,32 +262,44 @@ const ServiceDetailPage = () => {
           >
             <span className="to-eyebrow to-eyebrow--purple">Architecture Comparison</span>
             <h2 style={{ fontSize: "1.35rem", marginBottom: 14 }}>
-              Ad-Hoc Build vs. TechOrcas {service.title}
+              {service.comparisonTable?.title || `Ad-Hoc Build vs. TechOrcas ${service.title}`}
             </h2>
             <table className="to-geo-table" style={{ margin: 0 }}>
               <thead>
                 <tr>
-                  <th>Dimension</th>
-                  <th>Unstructured Outsourcing</th>
-                  <th>TechOrcas Engineering Delivery</th>
+                  {(service.comparisonTable?.headers || ["Dimension", "Unstructured Outsourcing", "TechOrcas Engineering Delivery"]).map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>Architecture &amp; Contracts</td>
-                  <td>Undocumented endpoints and tightly coupled logic</td>
-                  <td>Explicit REST/API schemas and typed boundaries</td>
-                </tr>
-                <tr>
-                  <td>Core Stack</td>
-                  <td>Fragile script patches</td>
-                  <td>{(service.technologies || []).slice(0, 4).join(" · ")}</td>
-                </tr>
-                <tr>
-                  <td>Maintainability</td>
-                  <td>High regression risk on updates</td>
-                  <td>Modular deliverables ready for internal handoff</td>
-                </tr>
+                {service.comparisonTable?.rows ? (
+                  service.comparisonTable.rows.map((row) => (
+                    <tr key={row[0]}>
+                      {row.map((cell, idx) => (
+                        <td key={idx}>{cell}</td>
+                      ))}
+                    </tr>
+                  ))
+                ) : (
+                  <>
+                    <tr>
+                      <td>Architecture &amp; Contracts</td>
+                      <td>Undocumented endpoints and tightly coupled logic</td>
+                      <td>Explicit REST/API schemas and typed boundaries</td>
+                    </tr>
+                    <tr>
+                      <td>Core Stack</td>
+                      <td>Fragile script patches</td>
+                      <td>{(service.technologies || []).slice(0, 4).join(" · ")}</td>
+                    </tr>
+                    <tr>
+                      <td>Maintainability</td>
+                      <td>High regression risk on updates</td>
+                      <td>Modular deliverables ready for internal handoff</td>
+                    </tr>
+                  </>
+                )}
               </tbody>
             </table>
           </motion.div>
@@ -345,10 +365,10 @@ const ServiceDetailPage = () => {
       <CTASection
         title={`Ready to Start ${service.title}?`}
         description="Speak directly with our engineers to scope architecture, milestones, and integration details."
-        primaryLabel="Request Consultation"
-        primaryTo="/contact"
-        secondaryLabel="Explore All Services"
-        secondaryTo="/services"
+        primaryLabel={service.ctaPrimary?.label || "Request Consultation"}
+        primaryTo={service.ctaPrimary?.to || "/contact"}
+        secondaryLabel={service.ctaSecondary?.label || "Explore All Services"}
+        secondaryTo={service.ctaSecondary?.to || "/services"}
       />
     </main>
   );
