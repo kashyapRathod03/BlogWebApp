@@ -1,10 +1,20 @@
 const fs = require("fs");
 const path = require("path");
-const dotenv = require("dotenv");
 
 const envPath = path.resolve(__dirname, "../.env");
 if (fs.existsSync(envPath)) {
-  dotenv.config({ path: envPath });
+  const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eqIdx = trimmed.indexOf("=");
+    if (eqIdx <= 0) continue;
+    const k = trimmed.slice(0, eqIdx).trim();
+    const v = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, "");
+    if (!(k in process.env)) {
+      process.env[k] = v;
+    }
+  }
 }
 
 const { SITE_URL, getIndexNowKey } = require("../Backend/Helpers/seo/indexNowConfig");
