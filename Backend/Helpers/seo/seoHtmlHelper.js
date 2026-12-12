@@ -13,7 +13,7 @@ const {
 const DEFAULT_BASE_URL = "https://techorcas.com";
 
 const getBaseUrl = () => {
-  const raw = (process.env.FRONTEND_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+  const raw = (process.env.FRONTEND_URL || process.env.SITE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
   return raw.replace(/^https?:\/\/www\./i, "https://");
 };
 
@@ -126,6 +126,33 @@ const buildTitle = (raw = "", suffix = " | TechOrcas", max = 60) => {
   const lastSpace = sliced.lastIndexOf(" ");
   const boundary = lastSpace > Math.floor(budget * 0.5) ? sliced.slice(0, lastSpace) : sliced;
   return `${boundary.trim()}...`;
+};
+
+const buildSeoServiceTitle = (serviceTitle = "") => {
+  const clean = String(serviceTitle || "").replace(/\s+/g, " ").trim();
+  const baseSuffix = " | TechOrcas";
+  const richSuffix = " Services | TechOrcas";
+  if (`${clean}${richSuffix}`.length >= 50 && `${clean}${richSuffix}`.length <= 60) {
+    return `${clean}${richSuffix}`;
+  }
+  const agencySuffix = " | TechOrcas Agency";
+  if (`${clean}${agencySuffix}`.length >= 48 && `${clean}${agencySuffix}`.length <= 60) {
+    return `${clean}${agencySuffix}`;
+  }
+  if (`${clean}${baseSuffix}`.length <= 60) {
+    return `${clean}${baseSuffix}`;
+  }
+  return buildTitle(clean, "", 60);
+};
+
+const buildMetaDescription = (raw = "", maxLen = 155) => {
+  const clean = String(raw || "").replace(/\s+/g, " ").trim();
+  if (!clean) return STUDIO_INFO.description.slice(0, maxLen);
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const boundary = lastSpace > Math.floor(maxLen * 0.65) ? sliced.slice(0, lastSpace) : sliced;
+  return `${boundary.replace(/[,:;.\s-]+$/, "").trim()}.`;
 };
 
 const CLOUDINARY_FULL_TRANSFORM = "w_1400,c_limit,q_auto:best,f_auto";
@@ -735,8 +762,8 @@ const buildServiceDetailSeoData = (slug, baseUrl) => {
 
   return {
     baseUrl,
-    title: `${service.title} | TechOrcas`,
-    description: service.shortDesc,
+    title: buildSeoServiceTitle(service.title),
+    description: buildMetaDescription(service.shortDesc, 155),
     canonicalUrl,
     ogType: "website",
     ogImage: `${baseUrl}/logo512.png`,
@@ -794,10 +821,12 @@ const buildPortfolioDetailSeoData = (slug, baseUrl) => {
     ? `<section><h2>Key Capabilities</h2><ul>${project.featureList.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul></section>`
     : "";
 
+  const portfolioTitle = buildTitle(project.title, " | TechOrcas", 60);
+
   return {
     baseUrl,
-    title: `${project.title} | TechOrcas`,
-    description: project.shortDesc,
+    title: portfolioTitle,
+    description: buildMetaDescription(project.shortDesc, 155),
     canonicalUrl,
     ogType: "article",
     ogImage: `${baseUrl}/logo512.png`,
@@ -1133,8 +1162,10 @@ const buildSeoDataForRequest = async (reqPath) => {
   if (lowerKey === "/blog") {
     const stories = await fetchLatestStoriesForCrawler(10);
     const title = buildTitle("TechOrcas Blog | Spring AI, React & Node.js Guides", "", 60);
-    const description =
-      "Engineering tutorials and deep dives on Spring AI RAG architecture, React TypeScript web apps, Node.js deployment, and AI search visibility SEO by TechOrcas.";
+    const description = buildMetaDescription(
+      "Engineering guides on Spring AI RAG architecture, React TypeScript web apps, Node.js deployment, and AI search visibility SEO by TechOrcas.",
+      155
+    );
     return {
       baseUrl,
       statusCode: 200,

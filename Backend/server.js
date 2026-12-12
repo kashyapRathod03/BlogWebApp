@@ -30,17 +30,26 @@ const {
   buildSeoDataForRequest,
   getBaseUrl,
 } = require("./Helpers/seo/seoHtmlHelper");
+const { SITE_URL, getIndexNowKey } = require("./Helpers/seo/indexNowConfig");
 
 connectDatabase();
 
 const app = express();
 app.set("trust proxy", true);
 
-// Security & Canonical Host Redirect (www -> apex https://techorcas.com 301)
+// Security, Canonical Host Redirect (www -> https://techorcas.com 301) & Trailing Slash Normalization
 app.disable("x-powered-by");
 app.use((req, res, next) => {
   const rawHost = (req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
   const hostName = rawHost.split(":")[0].toLowerCase();
+  const isGetOrHead = req.method === "GET" || req.method === "HEAD";
+  const queryIndex = (req.originalUrl || "").indexOf("?");
+  const qs = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : "";
+  const cleanPath =
+    req.path && req.path.length > 1 && req.path.endsWith("/")
+      ? req.path.replace(/\/+$/, "") || "/"
+      : req.path || "/";
+
   if (
     hostName &&
     hostName !== "localhost" &&
@@ -48,8 +57,20 @@ app.use((req, res, next) => {
     hostName.startsWith("www.")
   ) {
     const apexDomain = hostName.replace(/^www\./, "");
-    const targetDomain = apexDomain.includes("techorcas") ? "techorcas.com" : apexDomain;
-    return res.redirect(301, `https://${targetDomain}${req.originalUrl || "/"}`);
+    const targetBase = apexDomain.includes("techorcas") ? SITE_URL : `https://${apexDomain}`;
+    return res.redirect(301, `${targetBase}${cleanPath}${qs}`);
+  }
+
+  if (
+    isGetOrHead &&
+    req.path &&
+    req.path.length > 1 &&
+    req.path.endsWith("/") &&
+    !req.path.startsWith("/api/") &&
+    !req.path.startsWith("/assets/") &&
+    !req.path.startsWith("/uploads/")
+  ) {
+    return res.redirect(301, `${cleanPath}${qs}`);
   }
 
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -217,11 +238,13 @@ if (distDir) {
   const indexHtmlPath = path.join(distDir, "index.html");
 
   app.get("*", async (req, res, next) => {
+    const indexNowTxtPath = `/${getIndexNowKey()}.txt`;
     if (
       req.path === "/sitemap.xml" ||
       req.path === "/robots.txt" ||
       req.path === "/llms.txt" ||
       req.path === "/llms-full.txt" ||
+      req.path === indexNowTxtPath ||
       req.path.startsWith("/.well-known") ||
       req.path.startsWith("/api") ||
       req.path.startsWith("/auth") ||

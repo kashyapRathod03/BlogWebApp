@@ -16,7 +16,6 @@ const STUDIO_INFO = {
   url: "https://techorcas.com",
   sameAs: [
     "https://www.linkedin.com/company/techorcas",
-    "https://www.linkedin.com/company/108806342",
   ],
   knowsAbout: [
     "AI-Based Systems",

@@ -14,6 +14,7 @@ const {
   ACTIVE_ENGAGEMENTS,
   ENTRY_SPRINTS,
 } = require("../Helpers/seo/siteCatalog");
+const { getIndexNowKey } = require("../Helpers/seo/indexNowConfig");
 
 const router = express.Router();
 
@@ -538,6 +539,14 @@ router.get("/.well-known/agent-skills/index.json", (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Cache-Control", "public, max-age=3600");
   return res.status(200).json(payload);
+});
+
+const INDEXNOW_KEY = getIndexNowKey();
+
+router.get(`/${INDEXNOW_KEY}.txt`, (req, res) => {
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  return res.status(200).send(INDEXNOW_KEY);
 });
 
 module.exports = router;

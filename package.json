@@ -10,6 +10,7 @@
     "client": "cd Frontend && npm run dev",
     "install:all": "npm install && cd Backend && npm install && cd ../Frontend && npm install",
     "postinstall": "cd Backend && npm install",
+    "ping:indexnow": "node scripts/ping-indexnow.js",
     "test": "echo \"No test specified\" && exit 0"
   },
   "dependencies": {
