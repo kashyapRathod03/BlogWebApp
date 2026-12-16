@@ -40,6 +40,9 @@ const SERVICES_CATALOG = [
   {
     slug: "ai-based-systems",
     title: "AI-Based Systems",
+    seoTitle: "Spring AI Enterprise RAG & Custom AI Agents | TechOrcas",
+    seoDescription:
+      "Spring AI enterprise RAG development and custom RAG knowledge base agency. Build grounded AI agent integrations for business with pgvector and RBAC.",
     category: "AI & Automation",
     isCorePillar: true,
     shortDesc:
@@ -85,6 +88,9 @@ const SERVICES_CATALOG = [
   {
     slug: "ai-harness-engineering",
     title: "AI Harness Engineering",
+    seoTitle: "AI Harness Engineering & LLM Guardrails Agency | TechOrcas",
+    seoDescription:
+      "AI harness engineering agency for production AI agent testing, automated LLM evaluation suites, JSON Schema guardrails, MCP tools, and OpenTelemetry.",
     category: "AI Reliability & Evals",
     isCorePillar: true,
     shortDesc:
@@ -140,6 +146,9 @@ const SERVICES_CATALOG = [
   {
     slug: "n8n-workflow-automation",
     title: "n8n Workflow Automation",
+    seoTitle: "n8n Workflow Automation Agency & CRM AI Agents | TechOrcas",
+    seoDescription:
+      "Self-hosted n8n workflow automation agency building CRM integrations, n8n AI agent lead pipelines, Docker queue workers, and webhook error recovery.",
     category: "Workflow Automation",
     isCorePillar: true,
     shortDesc:
@@ -185,6 +194,9 @@ const SERVICES_CATALOG = [
   {
     slug: "software-and-web-development",
     title: "Full-Stack Software & Web Development",
+    seoTitle: "Multi-Tenant SaaS & Custom CRM/ERP Development | TechOrcas",
+    seoDescription:
+      "React, Node.js, and Spring Boot agency for multi-tenant SaaS development, custom CRM and ERP software, REST/GraphQL APIs, and enterprise SSO.",
     category: "Core Engineering",
     isCorePillar: true,
     shortDesc:
@@ -230,6 +242,9 @@ const SERVICES_CATALOG = [
   {
     slug: "seo-and-ai-visibility",
     title: "SEO & AI Visibility (GEO/AEO)",
+    seoTitle: "Technical SEO & AI Visibility (GEO/AEO) Agency | TechOrcas",
+    seoDescription:
+      "Technical SEO and AI visibility agency for GEO/AEO optimization, React SSR metadata, @graph JSON-LD, and AI visibility checker audits for B2B sites.",
     category: "SEO & GEO",
     isCorePillar: true,
     shortDesc:
@@ -518,7 +533,12 @@ const SERVICES_CATALOG = [
   {
     slug: "crm-and-erp-development",
     title: "CRM & ERP Development",
+    seoTitle: "Custom CRM and ERP Software Development Agency | TechOrcas",
+    seoDescription:
+      "Eliminate per-seat SaaS fees with custom CRM and ERP software development on Java Spring Boot, PostgreSQL, React, and n8n workflow automation.",
     category: "Enterprise Systems",
+    tldr:
+      "TechOrcas engineers bespoke CRM and ERP portals on Java Spring Boot, PostgreSQL, and React with immutable audit ledgers, role-scoped approvals, and n8n WhatsApp/email automation—eliminating escalating per-seat SaaS licensing fees.",
     shortDesc:
       "Custom CRM and ERP software development tailored to eliminate per-seat SaaS fees while unifying inventory, order management, sales pipelines, and executive reporting.",
     deliverables: [

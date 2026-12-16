@@ -284,8 +284,8 @@ const AiVisibilityToolPage = () => {
   return (
     <main>
       <SEOHead
-        title="Free AI Visibility, llms.txt & robots.txt Readiness Tool"
-        description="Audit any domain for llms.txt, robots.txt AI crawler policies, JSON-LD schema, canonicals, and WebMCP readiness with an instant shareable report."
+        title="llms.txt Checker & AI Visibility Audit Tool | TechOrcas"
+        description="Free llms.txt checker and AI visibility readiness tool for React & web apps. Audit robots.txt AI crawlers, JSON-LD schema, canonicals, and WebMCP signals."
         canonicalPath="/tools/ai-visibility-checker"
         jsonLd={{
           "@context": "https://schema.org",

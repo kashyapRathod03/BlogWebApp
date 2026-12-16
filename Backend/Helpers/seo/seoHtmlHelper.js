@@ -25,6 +25,14 @@ const escapeHtml = (str = "") =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
+const safeDecodeURIComponent = (value = "") => {
+  try {
+    return decodeURIComponent(String(value));
+  } catch {
+    return String(value);
+  }
+};
+
 const safeJsonLd = (obj) =>
   JSON.stringify(obj)
     .replace(/</g, "\\u003c")
@@ -299,6 +307,7 @@ const STATIC_PAGE_META = {
     heading: "Custom Software, AI Engineering, n8n & Growth Services",
     summary:
       "TechOrcas delivers 6 core agency practices and 18 specialized engineering services spanning AI-based RAG systems, AI harness engineering, n8n workflow automation, full-stack React/Node.js/Spring Boot development, and Technical SEO (GEO/AEO).",
+    extraHtml: `<section aria-label="All TechOrcas Services"><h2>Core Practices &amp; Specialized Engineering Services</h2><ul>${SERVICES_CATALOG.map((s) => `<li><a href="/services/${escapeHtml(s.slug)}">${escapeHtml(s.title)}</a> (${escapeHtml(s.category)}) — ${escapeHtml(s.shortDesc)}</li>`).join("")}</ul></section>`,
     faqs: [
       {
         q: "How does TechOrcas scope custom software and Spring AI projects?",
@@ -317,6 +326,7 @@ const STATIC_PAGE_META = {
     heading: "Enterprise AI Solutions, SaaS & Workflow Automation",
     summary:
       "From grounded RAG knowledge systems and workflow automation to enterprise management hubs and multi-tenant SaaS platforms, TechOrcas builds scalable domain-specific software.",
+    extraHtml: `<section aria-label="Enterprise Solutions Catalog"><h2>Production Solutions by Industry &amp; Architecture</h2><ul>${SOLUTIONS_CATALOG.map((sol) => `<li><strong>${escapeHtml(sol.title)}</strong> (${escapeHtml(sol.sector)}) — ${escapeHtml(sol.summary)}</li>`).join("")}</ul></section>`,
   },
   "/portfolio": {
     title: "Software Engineering Portfolio & Reference Blueprints",
@@ -325,6 +335,7 @@ const STATIC_PAGE_META = {
     heading: "Software Engineering Portfolio & Reference Blueprints",
     summary:
       "Production systems, Spring AI RAG blueprints, and unified Node.js and React platforms designed and shipped by the TechOrcas engineering studio.",
+    extraHtml: `<section aria-label="Portfolio Case Studies"><h2>Featured Platforms &amp; Reference Architectures</h2><ul>${PORTFOLIO_CATALOG.map((p) => `<li><a href="/portfolio/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a> (${escapeHtml(p.category)}) — ${escapeHtml(p.shortDesc)}</li>`).join("")}</ul></section>`,
   },
   "/tools": {
     title: "Free Developer & AI Visibility Engineering Tools Suite",
@@ -342,10 +353,10 @@ const STATIC_PAGE_META = {
     ],
   },
   "/tools/ai-visibility-checker": {
-    title: "Free AI Visibility, llms.txt & robots.txt Readiness Tool",
+    title: "llms.txt Checker & AI Visibility Audit Tool | TechOrcas",
     description:
-      "Audit any domain for llms.txt, robots.txt AI crawler policies, JSON-LD schema, canonicals, and WebMCP readiness with an instant shareable report.",
-    heading: "AI Visibility, llms.txt & robots.txt Readiness Checker",
+      "Free llms.txt checker and AI visibility readiness tool for React & web apps. Audit robots.txt AI crawlers, JSON-LD schema, canonicals, and WebMCP signals.",
+    heading: "llms.txt Checker & AI Visibility Readiness Tool",
     summary:
       "Run a live or client-side audit of any website for llms.txt, llms-full.txt, robots.txt AI crawler rules, /.well-known/mcp/server-card.json, canonical URLs, and structured JSON-LD schema.",
     isTool: true,
@@ -423,9 +434,12 @@ const fetchLatestStoriesForCrawler = async (limit = 10) => {
 const findStoryBySlugOrId = async (slugParam) => {
   if (!slugParam || mongoose.connection.readyState !== 1) return null;
   try {
+    const slugCandidates = Array.from(
+      new Set([String(slugParam), safeDecodeURIComponent(slugParam), encodeURIComponent(String(slugParam))])
+    );
     const queryFilter = mongoose.Types.ObjectId.isValid(slugParam)
-      ? { $or: [{ slug: slugParam }, { _id: slugParam }], status: { $ne: "draft" } }
-      : { slug: slugParam, status: { $ne: "draft" } };
+      ? { $or: [{ slug: { $in: slugCandidates } }, { _id: slugParam }], status: { $ne: "draft" } }
+      : { slug: { $in: slugCandidates }, status: { $ne: "draft" } };
 
     return await Story.findOne(queryFilter)
       .populate("author", "username")
@@ -762,8 +776,8 @@ const buildServiceDetailSeoData = (slug, baseUrl) => {
 
   return {
     baseUrl,
-    title: buildSeoServiceTitle(service.title),
-    description: buildMetaDescription(service.shortDesc, 155),
+    title: service.seoTitle || buildSeoServiceTitle(service.title),
+    description: service.seoDescription || buildMetaDescription(service.shortDesc, 155),
     canonicalUrl,
     ogType: "website",
     ogImage: `${baseUrl}/logo512.png`,
@@ -1136,13 +1150,13 @@ const buildSeoDataForRequest = async (reqPath) => {
 
   const serviceMatch = cleanKey.match(/^\/services\/([^/]+)$/i);
   if (serviceMatch) {
-    const serviceSeo = buildServiceDetailSeoData(decodeURIComponent(serviceMatch[1]), baseUrl);
+    const serviceSeo = buildServiceDetailSeoData(safeDecodeURIComponent(serviceMatch[1]), baseUrl);
     return serviceSeo || buildNotFoundSeoData(cleanKey, baseUrl);
   }
 
   const portfolioMatch = cleanKey.match(/^\/portfolio\/([^/]+)$/i);
   if (portfolioMatch) {
-    const projectSeo = buildPortfolioDetailSeoData(decodeURIComponent(portfolioMatch[1]), baseUrl);
+    const projectSeo = buildPortfolioDetailSeoData(safeDecodeURIComponent(portfolioMatch[1]), baseUrl);
     return projectSeo || buildNotFoundSeoData(cleanKey, baseUrl);
   }
 
@@ -1151,7 +1165,7 @@ const buildSeoDataForRequest = async (reqPath) => {
     if (mongoose.connection.readyState !== 1) {
       return buildServiceUnavailableSeoData(cleanKey, baseUrl);
     }
-    const slugParam = decodeURIComponent(articleMatch[1]);
+    const slugParam = safeDecodeURIComponent(articleMatch[1]);
     const articleSeo = await buildArticleSeoData(slugParam, baseUrl);
     if (articleSeo) {
       return { ...articleSeo, noindex, statusCode: 200 };
